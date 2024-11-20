@@ -44,7 +44,7 @@
 *16:44-16:46*
 Everyone has some experience in coding, from Java and SQL to C++/C/C#
 
-## Code of Conduct
+## [Code of conduct](https://brightspace.tudelft.nl/d2l/le/content/680691/viewContent/4045720/View)
 *16:47-16:57*
 - Aiming for a grade as high as possible, everyone should try their best and learn from others
 - We should all keep everyone in check, ask for help if needed & mention if something feels wrong
@@ -59,12 +59,12 @@ Everyone has some experience in coding, from Java and SQL to C++/C/C#
 
 ## Planning the project
 *16:58-16:59*
-- Try to overview the work, use issues (make the explicit, break them down) on gitlab, meet the basic requirements
+- Try to overview the work, use issues (make the explicit, break them down) on GitLab, meet the basic requirements
 - During the meetings we should show our code and projects
 - Check the product backlog, planning, testing, Assignments/Process/Task & Planning
 - **TODO**: 
-	- **Read Backlog**
+	- [Read Backlog](https://brightspace.tudelft.nl/d2l/le/content/680691/viewContent/4042422/View)
 	- **Finish the introductive steps (JavaFX, Spring, templates) until next meeting**
 - Tip from TA: Design a schema for the database
 
-## Finished *17:12*
+## Finished 17:12

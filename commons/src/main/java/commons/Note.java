@@ -26,7 +26,7 @@ public class Note {
             joinColumns = @JoinColumn(name = "note_id"),
             inverseJoinColumns = @JoinColumn(name = "file_id")
     )
-    private List<File> files = new ArrayList<>();
+    private List<File> files;
 
     @ManyToMany
     @JoinTable(
@@ -34,10 +34,10 @@ public class Note {
             joinColumns = @JoinColumn(name = "note_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private HashSet<Tag> tags = new HashSet<>();
+    private HashSet<Tag> tags;
 
     @ManyToMany(mappedBy = "notes")
-    private List<NoteCollection> collections = new ArrayList<>();
+    private List<NoteCollection> collections;
 
     protected Note() {
 
@@ -46,13 +46,16 @@ public class Note {
     public Note(String title, String text) {
         this.title = title;
         this.text = text;
+        this.files = new ArrayList<>();
+        this.tags = new HashSet<>();
+        this.collections = new ArrayList<>();
     }
 
     public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 

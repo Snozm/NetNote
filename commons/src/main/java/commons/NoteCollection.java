@@ -24,13 +24,14 @@ public class NoteCollection {
             joinColumns = @JoinColumn(name = "col_id"),
             inverseJoinColumns = @JoinColumn(name = "note_id")
     )
-    private List<Note> notes = new ArrayList<>();
+    private List<Note> notes;
 
     protected NoteCollection() {}
 
     public NoteCollection(String title, boolean isDefault) {
         this.title = title;
         this.isDefault = isDefault;
+        this.notes = new ArrayList<>();
     }
 
     public long getId() {

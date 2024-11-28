@@ -3,9 +3,6 @@ package commons;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
@@ -14,7 +11,7 @@ public class NoteTest {
     Note n1;
     Note n2;
     Note n3;
-    List<NoteCollection> collections = new ArrayList<>();
+    NoteCollection collection = new NoteCollection("Recipes", false);
 
     @BeforeEach
     public void setUp() {
@@ -22,15 +19,15 @@ public class NoteTest {
                 "browned. Stir in the seasonings (garlic, curry powder, cinnamon, paprika, bay leaf, ginger, " +
                 "sugar and salt). Add the chicken pieces, tomato paste, yogurt, and coconut milk. Bring to a boil, " +
                 "reduce the heat, and simmer for 20 to 25 minutes. Remove the bay leaf and stir in the lemon juice " +
-                "and cayenne pepper. Continue simmering for about 5 more minutes.",
-                null, null, collections);
+                "and cayenne pepper. Continue simmering for about 5 more minutes.");
+        n1.addCollection(collection);
         n2 = n1;
         n3 = new Note("Chicken Curry Recipe", "Saute a diced onion in olive oil until lightly" +
                 "browned. Stir in the seasonings (garlic, curry powder, cinnamon, paprika, bay leaf, ginger, " +
                 "sugar and salt). Add the chicken pieces, tomato paste, yogurt, and coconut milk. Bring to a boil, " +
                 "reduce the heat, and simmer for 20 to 25 minutes. Remove the bay leaf and stir in the lemon juice " +
-                "and cayenne pepper. Continue simmering for about 5 more minutes.",
-                null, null, collections);
+                "and cayenne pepper. Continue simmering for about 5 more minutes.");
+        n3.addCollection(collection);
     }
 
     @Test
@@ -54,7 +51,7 @@ public class NoteTest {
 
     @Test
     public void getCollectionsTest() {
-        assertEquals(collections, n1.getCollections());
+        assertEquals(collection, n1.getCollections().getFirst());
     }
 
     @Test

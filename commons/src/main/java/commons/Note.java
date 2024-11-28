@@ -7,6 +7,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -25,7 +26,7 @@ public class Note {
             joinColumns = @JoinColumn(name = "note_id"),
             inverseJoinColumns = @JoinColumn(name = "file_id")
     )
-    private List<File> files;
+    private List<File> files = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(
@@ -33,21 +34,18 @@ public class Note {
             joinColumns = @JoinColumn(name = "note_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private HashSet<Tag> tags;
+    private HashSet<Tag> tags = new HashSet<>();
 
     @ManyToMany(mappedBy = "notes")
-    private List<NoteCollection> collections;
+    private List<NoteCollection> collections = new ArrayList<>();
 
     protected Note() {
 
     }
 
-    public Note(String title, String text, List<File> files, HashSet<Tag> tags, List<NoteCollection> collections) {
+    public Note(String title, String text) {
         this.title = title;
         this.text = text;
-        this.files = files;
-        this.tags = tags;
-        this.collections = collections;
     }
 
     public long getId() {
@@ -78,24 +76,36 @@ public class Note {
         return files;
     }
 
-    public void setFiles(List<File> files) {
-        this.files = files;
+    public void addFile(File file) {
+        files.add(file);
+    }
+
+    public void removeFile(File file) {
+        files.remove(file);
     }
 
     public HashSet<Tag> getTags() {
         return tags;
     }
 
-    public void setTags(HashSet<Tag> tags) {
-        this.tags = tags;
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
     }
 
     public List<NoteCollection> getCollections() {
         return collections;
     }
 
-    public void setCollections(List<NoteCollection> collections) {
-        this.collections = collections;
+    public void addCollection(NoteCollection collection) {
+        collections.add(collection);
+    }
+
+    public void removeCollection(NoteCollection collection) {
+        collections.remove(collection);
     }
 
     @Override

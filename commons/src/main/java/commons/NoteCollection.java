@@ -6,6 +6,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -23,14 +24,13 @@ public class NoteCollection {
             joinColumns = @JoinColumn(name = "col_id"),
             inverseJoinColumns = @JoinColumn(name = "note_id")
     )
-    private List<Note> notes;
+    private List<Note> notes = new ArrayList<>();
 
     protected NoteCollection() {}
 
-    public NoteCollection(String title, boolean isDefault, List<Note> notes) {
+    public NoteCollection(String title, boolean isDefault) {
         this.title = title;
         this.isDefault = isDefault;
-        this.notes = notes;
     }
 
     public long getId() {
@@ -61,8 +61,12 @@ public class NoteCollection {
         return notes;
     }
 
-    public void setNotes(List<Note> notes) {
-        this.notes = notes;
+    public void addNote(Note note) {
+        notes.add(note);
+    }
+
+    public void removeNote(Note note) {
+        notes.remove(note);
     }
 
     @Override

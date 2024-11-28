@@ -39,6 +39,9 @@ public class NoteCollectionTest {
         c1 = new NoteCollection("Recipes", false);
         c2 = c1;
         c3 = new NoteCollection("recipes", false);
+        c3.addNote(n1);
+        c3.addNote(n2);
+        c3.addNote(n3);
     }
 
     @Test
@@ -58,7 +61,7 @@ public class NoteCollectionTest {
 
     @Test
     public void getNotesTest() {
-        assertEquals(notes, c1.getNotes());
+        assertEquals(notes, c3.getNotes());
     }
 
     @Test

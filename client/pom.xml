@@ -49,6 +49,13 @@
 			<version>7.0.0</version>
 		</dependency>
 
+		<!-- Flexmark -->
+		<dependency>
+			<groupId>com.vladsch.flexmark</groupId>
+			<artifactId>flexmark-all</artifactId>
+			<version>0.64.8</version>
+		</dependency>
+
 		<!-- JavaFX -->
 		<dependency>
 			<groupId>org.openjfx</groupId>

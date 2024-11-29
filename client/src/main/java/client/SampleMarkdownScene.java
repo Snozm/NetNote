@@ -1,16 +1,24 @@
 package client;
 
-import javafx.fxml.FXML;
-import javafx.scene.control.TextArea;
-import javafx.scene.web.WebView;
-import java.net.URL;
-import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-
+import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
+import com.vladsch.flexmark.ext.footnotes.FootnoteExtension;
+import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
+import com.vladsch.flexmark.ext.gfm.tasklist.TaskListExtension;
+import com.vladsch.flexmark.ext.typographic.TypographicExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.data.MutableDataSet;
+import javafx.application.Application;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.TextArea;
+import javafx.scene.web.WebView;
+import javafx.stage.Stage;
+
+import java.net.URL;
+import java.util.Arrays;
+
 
 public class SampleMarkdownScene extends Application {
     @FXML
@@ -18,8 +26,15 @@ public class SampleMarkdownScene extends Application {
     @FXML
     public WebView renderBox;
 
-    private Parser parser = Parser.builder().build();
-    private HtmlRenderer renderer = HtmlRenderer.builder().build();
+    final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
+            AutolinkExtension.create(),
+            StrikethroughExtension.create(),
+            TaskListExtension.create(),
+            FootnoteExtension.create(),
+            TypographicExtension.create()));
+
+    final Parser parser = Parser.builder(options).build();
+    final HtmlRenderer renderer = HtmlRenderer.builder().build();
 
     public static void main(String[] args) {
         launch(args);

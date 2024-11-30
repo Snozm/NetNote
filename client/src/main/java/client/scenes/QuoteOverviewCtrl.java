@@ -21,6 +21,7 @@ import java.util.ResourceBundle;
 import com.google.inject.Inject;
 
 import client.utils.ServerUtils;
+import commons.Note;
 import commons.Quote;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -35,10 +36,10 @@ public class QuoteOverviewCtrl implements Initializable {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
-    private ObservableList<Quote> data;
+    private ObservableList<Note> data;
 
     @FXML
-    private TableView<Quote> table;
+    private TableView<Note> table;
     @FXML
     private TableColumn<Quote, String> colFirstName;
     @FXML
@@ -64,8 +65,8 @@ public class QuoteOverviewCtrl implements Initializable {
     }
 
     public void refresh() {
-        var quotes = server.getQuotes();
-        data = FXCollections.observableList(quotes);
+        var notes = server.getNotes();
+        data = FXCollections.observableList(notes);
         table.setItems(data);
     }
 }

@@ -25,9 +25,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
-import commons.Quote;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -37,8 +37,8 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public void getQuotesTheHardWay() throws IOException, URISyntaxException {
-		var url = new URI("http://localhost:8080/api/quotes").toURL();
+	public void getNotesTheHardWay() throws IOException, URISyntaxException {
+		var url = new URI("http://localhost:8080/api/notes").toURL();
 		var is = url.openConnection().getInputStream();
 		var br = new BufferedReader(new InputStreamReader(is));
 		String line;
@@ -47,16 +47,16 @@ public class ServerUtils {
 		}
 	}
 
-	public List<Quote> getQuotes() {
+	public List<Note> getNotes() {
 		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
+				.target(SERVER).path("api/notes") //
 				.request(APPLICATION_JSON) //
-				.get(new GenericType<List<Quote>>() {});
+				.get(new GenericType<List<Note>>() {});
 	}
 
-	public Quote addQuote(Quote quote) {
+	public Note addNote(Note quote) {
 		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
+				.target(SERVER).path("api/notes") //
 				.request(APPLICATION_JSON) //
 				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
 	}

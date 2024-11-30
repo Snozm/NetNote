@@ -1,9 +1,11 @@
 package client;
 
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
+import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.footnotes.FootnoteExtension;
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
 import com.vladsch.flexmark.ext.gfm.tasklist.TaskListExtension;
+import com.vladsch.flexmark.ext.tables.TablesExtension;
 import com.vladsch.flexmark.ext.typographic.TypographicExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
@@ -28,13 +30,15 @@ public class SampleMarkdownScene extends Application {
 
     final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
             AutolinkExtension.create(),
-            StrikethroughExtension.create(),
-            TaskListExtension.create(),
+            EmojiExtension.create(),
             FootnoteExtension.create(),
+            StrikethroughExtension.create(),
+            TablesExtension.create(),
+            TaskListExtension.create(),
             TypographicExtension.create()));
 
     final Parser parser = Parser.builder(options).build();
-    final HtmlRenderer renderer = HtmlRenderer.builder().build();
+    final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
 
     public static void main(String[] args) {
         launch(args);

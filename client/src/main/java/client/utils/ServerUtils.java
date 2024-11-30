@@ -58,7 +58,7 @@ public class ServerUtils {
 		return ClientBuilder.newClient(new ClientConfig()) //
 				.target(SERVER).path("api/notes") //
 				.request(APPLICATION_JSON) //
-				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
+				.post(Entity.entity(quote, APPLICATION_JSON), Note.class);
 	}
 
 	public boolean isServerAvailable() {

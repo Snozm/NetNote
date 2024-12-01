@@ -15,8 +15,10 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
-    @Autowired
     private NoteRepository noteRepository;
+    public NoteController(NoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
 
     @PostMapping
     public Note createNote(Note note) {
@@ -29,7 +31,7 @@ public class NoteController {
 
     private List<Note> noteHistory = new ArrayList<>();
 
-    @PatchMapping
+    @PatchMapping("/updateNote")
     public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
         if(id == null){
             return ResponseEntity.badRequest().build();
@@ -39,7 +41,7 @@ public class NoteController {
         return ResponseEntity.ok(newNote);
     }
 
-    @PatchMapping
+    @PatchMapping("/updateTitle")
     public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
         if(id == null){
             return ResponseEntity.badRequest().build();

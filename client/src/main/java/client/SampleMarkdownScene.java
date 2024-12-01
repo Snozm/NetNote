@@ -1,5 +1,6 @@
 package client;
 
+import client.utils.NoteServerUtils;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.footnotes.FootnoteExtension;
@@ -10,19 +11,26 @@ import com.vladsch.flexmark.ext.typographic.TypographicExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.data.MutableDataSet;
+import commons.Note;
+import jakarta.ws.rs.WebApplicationException;
 import javafx.application.Application;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
 import javafx.scene.web.WebView;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Scanner;
 
 
 public class SampleMarkdownScene extends Application {
+    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+
     @FXML
     public TextArea textBox;
     @FXML
@@ -55,6 +63,30 @@ public class SampleMarkdownScene extends Application {
 
     private static URL getLocation(String path){
         return SampleMarkdownScene.class.getClassLoader().getResource(path);
+    }
+
+    public void addNote() {
+        try {
+            noteServerUtils.addNote(getNote());
+        } catch (WebApplicationException e) {
+
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    public Note getNote() {
+        var title = this.getTitle();
+        var text = textBox.getText();
+        return new Note(title, text);
+    }
+
+    public String getTitle() {
+        Scanner scanner = new Scanner(textBox.getText());
+        scanner.useDelimiter("\n");
+        return scanner.next();
     }
 
     public void updateRender(){

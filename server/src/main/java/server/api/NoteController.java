@@ -4,44 +4,67 @@ import commons.Note;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.UpdateNoteService;
 import server.database.NoteRepository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.ArrayList;
 
 @RestController
 @RequestMapping("api/notes")
 public class NoteController {
 
-    private final NoteRepository noteRepository;
+    @Autowired
+    private NoteRepository noteRepository;
 
-    public NoteController(NoteRepository repo) {
-        this.noteRepository = repo;
+    @PostMapping
+    public Note createNote(Note note) {
+        noteHistory.add(note);
+        return noteRepository.save(note);
     }
 
-    @PostMapping(path = "/")
-    public ResponseEntity<Note> createNote(@RequestBody Note note) {
-        if(nullOrEmpty(note.getText()) || nullOrEmpty(note.getTitle())){
+    @Autowired
+    private UpdateNoteService updateNoteService;
+
+    private List<Note> noteHistory = new ArrayList<>();
+
+    @PatchMapping
+    public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
+        if(id == null){
             return ResponseEntity.badRequest().build();
         }
-
-        Note saved = noteRepository.save(note);
-        return ResponseEntity.ok(saved);
+        Note newNote = updateNoteService.updateNoteContent(id, text);
+        noteHistory.add(newNote);
+        return ResponseEntity.ok(newNote);
     }
 
-    public static boolean nullOrEmpty(String s){
-        return s == null || s.isEmpty();
+    @PatchMapping
+    public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
+        if(id == null){
+            return ResponseEntity.badRequest().build();
+        }
+        Note newNote = updateNoteService.updateNoteTitle(id, title);
+        noteHistory.add(newNote);
+        return ResponseEntity.ok(newNote);
     }
 
-    @GetMapping(path ="/all")
+    @PutMapping
+    public ResponseEntity<Note> undoLastUpdate(Long id){
+        if(id == null){
+            return ResponseEntity.badRequest().build();
+        }
+        Note newNote = updateNoteService.resetNote(id, noteHistory);
+        return ResponseEntity.ok(newNote);
+    }
+
+    @GetMapping
     public List<Note> getAllNotes() {
         return noteRepository.findAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Note> getNote(@PathVariable long id) {
-        if (id < 0 || !noteRepository.existsById(id)) {
-            return ResponseEntity.badRequest().build();
-        }
-        return ResponseEntity.ok(noteRepository.findById(id).get());
+    public Optional<Note> getNote(@PathVariable long id) {
+        return noteRepository.findById(id);
     }
 }

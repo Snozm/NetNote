@@ -15,6 +15,7 @@ Agenda Items :
 - Announcements by the TA (3 min )
 - Presentation of the current app to TA (5 min )
 - Talking Points : ( Inform / brainstorm / decision making / discuss)
+    - 'Refactoring' the code of conduct, what went wrong (15 min)
     - Showing the current state of the app to the TA (5 min )
         - Asking for clarification on the markdown warnings from the backlog (2 min)
         - Discussing possible changes (5 min)

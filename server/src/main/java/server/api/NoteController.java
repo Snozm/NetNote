@@ -28,7 +28,6 @@ public class NoteController {
     @PostMapping("/add")
     public Note createNote(@RequestBody Note note) {
         noteHistory.add(note);
-        System.out.println(noteRepository.save(note));
         return noteRepository.save(note);
     }
 

@@ -15,21 +15,22 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
+    @Autowired
+    private UpdateNoteService updateNoteService;
+
+    private List<Note> noteHistory = new ArrayList<>();
+
     private NoteRepository noteRepository;
     public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }
 
-    @PostMapping
-    public Note createNote(Note note) {
+    @PostMapping("/add")
+    public Note createNote(@RequestBody Note note) {
         noteHistory.add(note);
+        System.out.println(noteRepository.save(note));
         return noteRepository.save(note);
     }
-
-    @Autowired
-    private UpdateNoteService updateNoteService;
-
-    private List<Note> noteHistory = new ArrayList<>();
 
     @PatchMapping("/updateNote")
     public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){

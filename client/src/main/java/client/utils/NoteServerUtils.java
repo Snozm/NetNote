@@ -45,7 +45,7 @@ public class NoteServerUtils {
 
     public Note addNote(Note note) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes") //
+                .target(SERVER).path("api/notes/add") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }

@@ -90,7 +90,7 @@ public class SampleMarkdownScene extends Application {
     }
 
     public void updateRender(){
-        String outputHtml = renderer.render(parser.parse(textBox.getText()));
+        String outputHtml = renderer.render(parser.parse("# " + textBox.getText()));
         renderBox.getEngine().loadContent(outputHtml);
     }
 }

@@ -10,6 +10,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 public class Note {
@@ -34,7 +35,7 @@ public class Note {
             joinColumns = @JoinColumn(name = "note_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private HashSet<Tag> tags;
+    private Set<Tag> tags;
 
     @ManyToMany(mappedBy = "notes")
     private List<NoteCollection> collections;
@@ -87,7 +88,7 @@ public class Note {
         files.remove(file);
     }
 
-    public HashSet<Tag> getTags() {
+    public Set<Tag> getTags() {
         return tags;
     }
 

@@ -4,8 +4,8 @@
 | Time : | 16:45 - ? |
 | Location : | DW PC1 Cubicle 2 |
 | Chair | Pascal Gierejkiewicz |
-| Minute Taker | Mike van Huet |
-| Attendees : | David Dumitrică, Finn Duivesteijn, Diego Gaander, Andrey Petrov |
+| Minute Taker | Finn Duivesteijn |
+| Attendees : | David Dumitrică, Mike van Huet, Diego Gaander, Andrey Petrov |
 Agenda Items :
 - Opening by chair (1 min )
 - Check - in : How is everyone doing ? (5 min)

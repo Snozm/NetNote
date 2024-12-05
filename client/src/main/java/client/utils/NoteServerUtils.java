@@ -24,6 +24,7 @@ import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Optional;
 
 import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
@@ -58,6 +59,13 @@ public class NoteServerUtils {
                 .delete();
     }
 
+    public Note getNoteByTitle(String title) {
+        String path = "api/notes/getByTitle/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<Note>() {});
+    }
 
     public boolean isServerAvailable() {
         try {

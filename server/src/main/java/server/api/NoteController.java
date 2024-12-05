@@ -85,4 +85,17 @@ public class NoteController {
     public Optional<Note> getNote(@PathVariable long id) {
         return noteRepository.findById(id);
     }
+
+    /**
+     * gets the note that is saved in the database with a certain title
+     * @param title - the title that needs to be searched for
+     * @return - returns the note that was found
+     */
+    @GetMapping("/getByTitle/{title}")
+    public Note getNoteByTitle(@PathVariable String title) {
+        if(noteRepository.findByTitle(title).isPresent()) {
+            return noteRepository.findByTitle(title).get();
+        }
+        return null;
+    }
 }

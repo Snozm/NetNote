@@ -10,5 +10,6 @@
       <TextArea fx:id="textBox" layoutX="55.0" layoutY="37.0" onKeyTyped="#updateRender" prefHeight="200.0" prefWidth="200.0" promptText="Text goes here" />
       <WebView fx:id="renderBox" layoutX="358.0" layoutY="37.0" prefHeight="200.0" prefWidth="200.0" />
       <Button fx:id="addButton" layoutX="255.0" layoutY="277.0" mnemonicParsing="false" onAction="#addNote" text="+" />
+      <Button fx:id="addButton1" layoutX="326.0" layoutY="277.0" mnemonicParsing="false" onAction="#deleteNote" text="-" />
    </children>
 </Pane>

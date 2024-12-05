@@ -50,6 +50,15 @@ public class NoteServerUtils {
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }
 
+    public void deleteNote(String title) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/delete")
+                .queryParam("title", title)
+                .request(APPLICATION_JSON)
+                .delete();
+    }
+
+
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //

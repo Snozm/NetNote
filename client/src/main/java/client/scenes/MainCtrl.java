@@ -26,10 +26,10 @@ public class MainCtrl {
 
     private Scene overview;
 
-    private AddNoteCtrl addCtrl;
+    //private AddNoteCtrl addCtrl;
     private Scene add;
 
-    public void initialize(Stage primaryStage,
+    /*public void initialize(Stage primaryStage,
             Pair<AddNoteCtrl, Parent> addNote) {
         this.primaryStage = primaryStage;
 
@@ -37,11 +37,5 @@ public class MainCtrl {
         this.add = new Scene(addNote.getValue());
 
         primaryStage.show();
-    }
-
-    public void showAddNote() {
-        primaryStage.setTitle("Notes: Adding Note");
-        primaryStage.setScene(add);
-        add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
-    }
+    }*/
 }

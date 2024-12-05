@@ -19,14 +19,17 @@ import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
 
-import client.scenes.AddNoteCtrl;
 import client.scenes.MainCtrl;
 
 public class MyModule implements Module {
 
+    /**
+     * Configures bindings and other settings for the dependency injection framework.
+     * @param binder the Binder instance used to define bindings and configure dependencies
+     */
     @Override
     public void configure(Binder binder) {
         binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
-        binder.bind(AddNoteCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(SampleMarkdownScene.class).in(Scopes.SINGLETON);
     }
 }

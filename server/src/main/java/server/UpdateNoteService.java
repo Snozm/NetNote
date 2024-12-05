@@ -14,6 +14,12 @@ public class UpdateNoteService {
     @Autowired
     private NoteRepository noteRepository;
 
+    /**
+     * updates the note text and saves it in the database
+     * @param id - the id of the note that needs to be updated
+     * @param text - the new text
+     * @return - returns the updated that is saved in the database
+     */
     public Note updateNoteContent(Long id, String text){
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
@@ -21,6 +27,12 @@ public class UpdateNoteService {
         return noteRepository.save(note);
     }
 
+    /**
+     * updates the note title and saves it in the database
+     * @param id - the id of the note that needs to be updated
+     * @param title - the new title
+     * @return - returns the updated that is saved in the database
+     */
     public Note updateNoteTitle(Long id, String title){
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
@@ -28,11 +40,18 @@ public class UpdateNoteService {
         return noteRepository.save(note);
     }
 
+    /**
+     * resets the note  and saves it in the database
+     * @param id - the id of the note that needs to be reverted
+     * @param noteHistory - the history of the note
+     * @return - returns the reverted that is saved in the database
+     */
     public Note resetNote(Long id, List<Note> noteHistory){
-        Note note = noteRepository.findById(id)
+        noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
+        Note note;
         note = noteHistory.get(noteHistory.size()-2);
-        noteHistory.remove(noteHistory.size()-1);
+        noteHistory.removeLast();
         return noteRepository.save(note);
     }
 }

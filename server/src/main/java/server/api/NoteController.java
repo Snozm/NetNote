@@ -18,19 +18,33 @@ public class NoteController {
     @Autowired
     private UpdateNoteService updateNoteService;
 
-    private List<Note> noteHistory = new ArrayList<>();
+    private final List<Note> noteHistory = new ArrayList<>();
 
-    private NoteRepository noteRepository;
+    private final NoteRepository noteRepository;
+    /**
+     * constructor of the notecontroller
+     * @param noteRepository - the noterepo that will be used
+     */
     public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }
 
+    /**
+     * saves a new note in the database
+     * @param note - the note that needs to be saved
+     * @return - returns the note that was saved
+     */
     @PostMapping("/add")
     public Note createNote(@RequestBody Note note) {
         noteHistory.add(note);
         return noteRepository.save(note);
     }
-
+    /**
+     * updates the text of a note in the database
+     * @param id - the id of the note that needs to be updated
+     * @param text - the new text of the note
+     * @return - returns the note that was updated as a ResponseEntity
+     */
     @PatchMapping("/updateNote")
     public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
         if(id == null){
@@ -41,6 +55,12 @@ public class NoteController {
         return ResponseEntity.ok(newNote);
     }
 
+    /**
+     * updates the title of a note in the database
+     * @param id - the id of the note that needs to be updated
+     * @param title - the new title of the note
+     * @return - returns the note that was updated as a ResponseEntity
+     */
     @PatchMapping("/updateTitle")
     public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
         if(id == null){
@@ -51,6 +71,11 @@ public class NoteController {
         return ResponseEntity.ok(newNote);
     }
 
+    /**
+     * reverts the last update of the note
+     * @param id - the id of the note that needs to be reverted
+     * @return - returns the note that was reverted as a ResponseEntity
+     */
     @PutMapping
     public ResponseEntity<Note> undoLastUpdate(Long id){
         if(id == null){
@@ -59,12 +84,20 @@ public class NoteController {
         Note newNote = updateNoteService.resetNote(id, noteHistory);
         return ResponseEntity.ok(newNote);
     }
-
+    /**
+     * gets all the notes stored in the database
+     * @return - returns all the notes stored in the database
+     */
     @GetMapping
     public List<Note> getAllNotes() {
         return noteRepository.findAll();
     }
 
+    /**
+     * gets a note with the id stored in the database
+     * @param id - the id of the note that is being requested
+     * @return - returns the note with the id
+     */
     @GetMapping("/{id}")
     public Optional<Note> getNote(@PathVariable long id) {
         return noteRepository.findById(id);

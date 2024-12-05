@@ -17,7 +17,7 @@ package client.scenes;
 
 import com.google.inject.Inject;
 
-import client.utils.ServerUtils;
+import client.utils.NoteServerUtils;
 import commons.Note;
 import jakarta.ws.rs.WebApplicationException;
 import javafx.fxml.FXML;
@@ -28,7 +28,7 @@ import javafx.stage.Modality;
 
 public class AddNoteCtrl {
 
-    private final ServerUtils server;
+    private final NoteServerUtils server;
     private final MainCtrl mainCtrl;
 
     @FXML
@@ -38,7 +38,7 @@ public class AddNoteCtrl {
     private TextField text;
 
     @Inject
-    public AddNoteCtrl(ServerUtils server, MainCtrl mainCtrl) {
+    public AddNoteCtrl(NoteServerUtils server, MainCtrl mainCtrl) {
         this.mainCtrl = mainCtrl;
         this.server = server;
 
@@ -46,7 +46,6 @@ public class AddNoteCtrl {
 
     public void cancel() {
         clearFields();
-        mainCtrl.showOverview();
     }
 
     public void ok() {
@@ -62,7 +61,6 @@ public class AddNoteCtrl {
         }
 
         clearFields();
-        mainCtrl.showOverview();
     }
 
     private Note getNote() {
@@ -76,14 +74,14 @@ public class AddNoteCtrl {
 
     public void keyPressed(KeyEvent e) {
         switch (e.getCode()) {
-        case ENTER:
-            ok();
-            break;
-        case ESCAPE:
-            cancel();
-            break;
-        default:
-            break;
+            case ENTER:
+                ok();
+                break;
+            case ESCAPE:
+                cancel();
+                break;
+            default:
+                break;
         }
     }
 }

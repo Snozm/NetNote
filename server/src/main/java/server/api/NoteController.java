@@ -28,7 +28,6 @@ public class NoteController {
 
     @PostMapping("/add")
     public Note createNote(@RequestBody Note note) {
-        System.out.println("You have reached the createNote method");
         noteHistory.add(note);
         return noteRepository.save(note);
     }
@@ -40,13 +39,10 @@ public class NoteController {
     @DeleteMapping("/delete")
     public void deleteNote(@RequestParam String title) {
         var note = noteRepository.findByTitle(title);
-        System.out.println("you have reached the deleteNote method");
         if (note.isPresent()) { //cannot provide an optional to the remove method
             noteHistory.remove(note.get());
             noteRepository.delete(note.get());
-            System.out.println("note has been deleted");
         } else {
-            System.out.println("note not found");
             throw new NoteNotFoundException("Could not find note with title " + title);
         }
     }

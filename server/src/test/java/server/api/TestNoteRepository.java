@@ -165,4 +165,9 @@ public class TestNoteRepository implements NoteRepository {
     public <S extends Note, R> R findBy(Example<S> example, Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
         return null;
     }
+
+    @Override
+    public Optional<Note> findByTitle(String title) {
+        return Optional.empty();
+    }
 }

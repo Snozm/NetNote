@@ -1,0 +1,3 @@
+2024-12-06 19:17:37.881334+01:00 jdbc[14]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "INSERT INTO note (id, text, title) VALUES (3, hello [*]world, hello)"; expected "(, ., [, ., ::, AT, FORMAT, *, /, %, +, -, ||, NOT, IS, ILIKE, REGEXP, AND, OR, ,, )"; SQL statement:
+INSERT INTO note (id, text, title) VALUES (3, hello world, hello) [42001-224]

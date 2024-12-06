@@ -14,6 +14,12 @@ public class UpdateNoteService {
     @Autowired
     private NoteRepository noteRepository;
 
+    public void updateNote(Note note, String title, String text) {
+        note.setText(text);
+        note.setTitle(title);
+        noteRepository.save(note);
+    }
+
     public Note updateNoteContent(Long id, String text){
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));

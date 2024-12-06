@@ -41,7 +41,8 @@ public class NoteServerUtils {
         return ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/notes") //
                 .request(APPLICATION_JSON) //
-                .get(new GenericType<List<Note>>() {});
+                .get(new GenericType<>() {
+                });
     }
 
     public Note addNote(Note note) {
@@ -57,6 +58,15 @@ public class NoteServerUtils {
                 .queryParam("title", title)
                 .request(APPLICATION_JSON)
                 .delete();
+    }
+
+    public void updateNote(String title, String text) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/update")
+                .queryParam("title", title)
+                .queryParam("text", text)
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(text, APPLICATION_JSON));
     }
 
     public Note getNoteByTitle(String title) {

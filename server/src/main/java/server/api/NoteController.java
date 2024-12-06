@@ -47,6 +47,16 @@ public class NoteController {
         }
     }
 
+    @PutMapping("/update")
+    public void updateNoteByTitle(@RequestParam String title, @RequestParam String text) {
+        var note = noteRepository.findByTitle(title);
+        if (note.isPresent()) { //cannot provide an optional to the remove method
+            updateNoteService.updateNote(note.get(), title, text);
+        } else {
+            throw new NoteNotFoundException("Could not find note with title " + title);
+        }
+    }
+
     @PatchMapping("/updateNote")
     public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
         if(id == null){

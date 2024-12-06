@@ -133,12 +133,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     public void updateNote() {
         try {
-            System.out.println("reached updateNote method");
             if (textBox != null) {
-                System.out.println("The textbox is not null");
                 noteServerUtils.updateNote(getTitle(), textBox.getText());
-            } else {
-                System.out.println("null");
             }
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);

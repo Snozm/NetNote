@@ -56,6 +56,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     /**
      * Starts the program.
+     * @param args arguments
      */
     public static void main(String[] args) {
         launch(args);

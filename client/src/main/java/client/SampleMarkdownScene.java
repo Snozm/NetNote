@@ -1,5 +1,5 @@
-
 package client;
+
 import client.utils.NoteServerUtils;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -54,10 +54,17 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     final Parser parser = Parser.builder(options).build();
     final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
 
+    /**
+     * Starts the program.
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
+
+    /**
+     * Initializes the listView and loads the appropriate note into the textbox when a note is selected from the list.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         for(Note note : noteServerUtils.getNotes()){
@@ -79,6 +86,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         });
     }
 
+    /**
+     * Loads the JavaFX scene, starts the polling thread.
+     */
     @Override
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
@@ -93,16 +103,23 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         pollingThread.start();
     }
 
+     /**
+     * Gets the location of the fxml scene.
+     */
     private static URL getLocation(String path){
         return SampleMarkdownScene.class.getClassLoader().getResource(path);
     }
 
+    /**
+     * Tries to add a note into the database, and shows an alert if it fails
+     */
     public void addNote() {
         try {
             noteServerUtils.addNote(getNote());
             getNotesFromServer();
             refreshNoteList();
         } catch (WebApplicationException e) {
+
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText(e.getMessage());
@@ -110,6 +127,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+    /**
+     * Gets a list of all notes from the database.
+     */
     public void getNotesFromServer() {
         for(Note note : noteServerUtils.getNotes()){
             if(!myListView.getItems().contains(note.getTitle())){
@@ -118,6 +138,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+    /**
+     * Tries to delete a note from the database, and shows an alert if it fails
+     */
     public void deleteNote() {
         try {
             noteServerUtils.deleteNote(getTitle());
@@ -131,6 +154,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+    /**
+     * Tries to update a note in the database, and shows an alert if it fails.
+     */
     public void updateNote() {
         try {
             if (textBox != null) {
@@ -144,12 +170,21 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+
+    /**
+     * Makes a new note that has the same title and text as the main text field
+     * @return the Note constructed from the title and text within the text box
+     */
     public Note getNote() {
         var title = this.getTitle();
         var text = textBox.getText();
         return new Note(title, text);
     }
 
+    /**
+     * Takes the first line of the text field and returns it
+     * @return the String representation of the title of the note
+     */
     public String getTitle() {
         Scanner scanner = new Scanner(textBox.getText());
         scanner.useDelimiter("\n");
@@ -159,6 +194,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             return null;
         }
     }
+
+    /**
+     * Refreshes the markdown renderer and makes the first line, representing the title, a header
+     */
     public void updateRender(){
         String outputHtml = renderer.render(parser.parse("# " + textBox.getText()));
         renderBox.getEngine().loadContent(outputHtml);
@@ -172,6 +211,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         myListView.getItems().setAll(noteTitles);
     }
 
+    /**
+     * Sends the state of the note to the database and refreshes the note listView every 5 seconds.
+     */
     @Override
     public void run() {
         FXMLLoader loader = new FXMLLoader();

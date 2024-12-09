@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.UpdateNoteService;
+import server.api.Exceptions.NoteNotFoundException;
 import server.database.NoteRepository;
 
 import java.util.List;
@@ -39,6 +40,22 @@ public class NoteController {
         noteHistory.add(note);
         return noteRepository.save(note);
     }
+
+    /**
+     * Deletes notes from the server
+     * @param title : title by which the note is removed
+     */
+    @DeleteMapping("/delete")
+    public void deleteNote(@RequestParam String title) {
+        var note = noteRepository.findByTitle(title);
+        if (note.isPresent()) { //cannot provide an optional to the remove method
+            noteHistory.remove(note.get());
+            noteRepository.delete(note.get());
+        } else {
+            throw new NoteNotFoundException("Could not find note with title " + title);
+        }
+    }
+
     /**
      * updates the text of a note in the database
      * @param id - the id of the note that needs to be updated

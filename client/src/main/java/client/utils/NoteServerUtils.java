@@ -15,27 +15,26 @@
  */
 package client.utils;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.ConnectException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.List;
-
 import commons.Note;
-import org.glassfish.jersey.client.ClientConfig;
-
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import org.glassfish.jersey.client.ClientConfig;
+
+import java.net.ConnectException;
+import java.util.List;
+
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 public class NoteServerUtils {
 
     private static final String SERVER = "http://localhost:8080/";
+
+    /**
+     * Sends a GET request to the server to get all the notes in the database
+     * @return List<Note> of all the fetched notes from the database
+     */
     public List<Note> getNotes() {
         return ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/notes") //
@@ -43,11 +42,27 @@ public class NoteServerUtils {
                 .get(new GenericType<List<Note>>() {});
     }
 
-    public Note addNote(Note note) {
-        return ClientBuilder.newClient(new ClientConfig()) //
+    /**
+     * Sends a POST request to the server to add a new note in the database
+     * @param note the Note to be added to the database
+     */
+    public void addNote(Note note) {
+        ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/notes/add") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
+    }
+
+    /**
+     * Sends a DELETE request to the server to delete a note from the database
+     * @param title the title of the Note that should be deleted from the database
+     */
+    public void deleteNote(String title) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/delete")
+                .queryParam("title", title)
+                .request(APPLICATION_JSON)
+                .delete();
     }
 
     public boolean isServerAvailable() {

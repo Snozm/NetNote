@@ -26,27 +26,28 @@ import javafx.stage.Stage;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.Scanner;
-
-
 public class SampleMarkdownScene extends Application {
+
     private final NoteServerUtils noteServerUtils = new NoteServerUtils();
 
     @FXML
-    public TextArea textBox;
+    private TextArea textBox;
     @FXML
-    public WebView renderBox;
+    private WebView renderBox;
 
-    final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
-            AutolinkExtension.create(),
-            EmojiExtension.create(),
-            FootnoteExtension.create(),
-            StrikethroughExtension.create(),
-            TablesExtension.create(),
-            TaskListExtension.create(),
-            TypographicExtension.create()));
+    final private MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS,
+            Arrays.asList(
+                AutolinkExtension.create(),
+                EmojiExtension.create(),
+                FootnoteExtension.create(),
+                StrikethroughExtension.create(),
+                TablesExtension.create(),
+                TaskListExtension.create(),
+                TypographicExtension.create())
+            );
 
-    final Parser parser = Parser.builder(options).build();
-    final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
+    final private Parser parser = Parser.builder(options).build();
+    final private HtmlRenderer renderer = HtmlRenderer.builder(options).build();
 
     public static void main(String[] args) {
         launch(args);
@@ -65,6 +66,9 @@ public class SampleMarkdownScene extends Application {
         return SampleMarkdownScene.class.getClassLoader().getResource(path);
     }
 
+    /**
+     * Tries to add a note into the database, and shows an alert if it fails
+     */
     public void addNote() {
         try {
             noteServerUtils.addNote(getNote());
@@ -77,18 +81,43 @@ public class SampleMarkdownScene extends Application {
         }
     }
 
+    /**
+     * Tries to delete a note from the database, and shows an alert if it fails
+     */
+    public void deleteNote() {
+        try {
+            noteServerUtils.deleteNote(getTitle());
+        } catch (WebApplicationException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * Makes a new note that has the same title and text as the main text field
+     * @return the Note constructed from the title and text within the text box
+     */
     public Note getNote() {
         var title = this.getTitle();
         var text = textBox.getText();
         return new Note(title, text);
     }
 
+    /**
+     * Takes the first line of the text field and returns it
+     * @return the String representation of the title of the note
+     */
     public String getTitle() {
         Scanner scanner = new Scanner(textBox.getText());
         scanner.useDelimiter("\n");
         return scanner.next();
     }
 
+    /**
+     * Refreshes the markdown renderer and makes the first line, representing the title, a header
+     */
     public void updateRender(){
         String outputHtml = renderer.render(parser.parse("# " + textBox.getText()));
         renderBox.getEngine().loadContent(outputHtml);

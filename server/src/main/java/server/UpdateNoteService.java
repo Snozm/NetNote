@@ -14,6 +14,13 @@ public class UpdateNoteService {
     @Autowired
     private NoteRepository noteRepository;
 
+
+    public void updateNote(Note note, String title, String text) {
+        note.setText(text);
+        note.setTitle(title);
+        noteRepository.save(note);
+    }
+
     /**
      * updates the note text and saves it in the database
      * @param id - the id of the note that needs to be updated

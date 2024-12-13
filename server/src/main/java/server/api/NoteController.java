@@ -56,6 +56,16 @@ public class NoteController {
         }
     }
 
+    @PutMapping("/update")
+    public void updateNoteByTitle(@RequestParam String title, @RequestParam String text) {
+        var note = noteRepository.findByTitle(title);
+        if (note.isPresent()) { //cannot provide an optional to the remove method
+            updateNoteService.updateNote(note.get(), title, text);
+        } else {
+            throw new NoteNotFoundException("Could not find note with title " + title);
+        }
+    }
+
     /**
      * updates the text of a note in the database
      * @param id - the id of the note that needs to be updated
@@ -118,5 +128,18 @@ public class NoteController {
     @GetMapping("/{id}")
     public Optional<Note> getNote(@PathVariable long id) {
         return noteRepository.findById(id);
+    }
+
+    /**
+     * gets the note that is saved in the database with a certain title
+     * @param title - the title that needs to be searched for
+     * @return - returns the note that was found
+     */
+    @GetMapping("/getByTitle/{title}")
+    public Note getNoteByTitle(@PathVariable String title) {
+        if(noteRepository.findByTitle(title).isPresent()) {
+            return noteRepository.findByTitle(title).get();
+        }
+        return null;
     }
 }

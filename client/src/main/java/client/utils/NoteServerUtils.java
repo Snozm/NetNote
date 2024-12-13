@@ -15,6 +15,17 @@
  */
 package client.utils;
 
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.ConnectException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Optional;
+
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -39,7 +50,8 @@ public class NoteServerUtils {
         return ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/notes") //
                 .request(APPLICATION_JSON) //
-                .get(new GenericType<List<Note>>() {});
+                .get(new GenericType<>() {
+                });
     }
 
     /**
@@ -63,6 +75,23 @@ public class NoteServerUtils {
                 .queryParam("title", title)
                 .request(APPLICATION_JSON)
                 .delete();
+    }
+
+    public void updateNote(String title, String text) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/update")
+                .queryParam("title", title)
+                .queryParam("text", text)
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(text, APPLICATION_JSON));
+    }
+
+    public Note getNoteByTitle(String title) {
+        String path = "api/notes/getByTitle/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<Note>() {});
     }
 
     public boolean isServerAvailable() {

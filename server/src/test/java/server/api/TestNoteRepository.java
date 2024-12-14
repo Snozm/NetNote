@@ -172,7 +172,7 @@ public class TestNoteRepository implements NoteRepository {
     }
 
     @Override
-    public Long getMaxId() {
-        return 0l;
+    public Optional<Long> getMaxId() {
+        return Optional.empty();
     }
 }

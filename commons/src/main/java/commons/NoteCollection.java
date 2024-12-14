@@ -54,6 +54,10 @@ public class NoteCollection {
         return isDefault;
     }
 
+    public boolean getIsDefault() {
+        return isDefault;
+    }
+
     public void setDefault() {
         this.isDefault = true;
     }

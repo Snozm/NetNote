@@ -30,7 +30,6 @@ import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 
@@ -48,6 +47,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private TextField searchTextBox;
 
     private boolean isSearching = false;
+
+    // this boolean keeps track whether the textbox needs to be disabled or not
+    private boolean initialized = false;
+    private Note currentNote;
+    // this boolean keeps track whether a note is added to the database or not,
+    // notes cannot be immediately added because that would add an empty note
+    private boolean noteAdded = false;
 
     final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
             AutolinkExtension.create(),
@@ -75,19 +81,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        for(Note note : noteServerUtils.getNotes()){
-            if(!myListView.getItems().contains(note.getTitle())){
-                noteTitles.add(note.getTitle());
-            }
-        }
         refreshNoteList();
         myListView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> observableValue, String s, String t1) {
+                if(!initialized){
+                    textBox.setDisable(initialized);
+                    initialized = true;
+                }
+                updateNote();
                 if(myListView.getSelectionModel().getSelectedItem()!=null){
-                    String text = noteServerUtils.getNoteByTitle(myListView.getSelectionModel().getSelectedItem()).getText();
-                    textBox
-                            .setText(text);
+                    String title = myListView.getSelectionModel().getSelectedItem();
+                    String text = noteServerUtils.getNoteByTitle(title).getText();
+                    textBox.setText(text);
+                    currentNote = noteServerUtils.getNoteByTitle(title);
                     updateRender();
                 }
             }
@@ -123,9 +130,17 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNote() {
         try {
-            noteServerUtils.addNote(getNote());
-            getNotesFromServer();
-            refreshNoteList();
+            isSearching = false;
+            searchTextBox.clear();
+
+            updateNote();
+            if(!initialized){
+                textBox.setDisable(initialized);
+                initialized = true;
+            }else{
+                textBox.clear();
+            }
+            noteAdded = false;
         } catch (WebApplicationException e) {
 
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -139,10 +154,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Gets a list of all notes from the database.
      */
     public void getNotesFromServer() {
+        noteTitles.clear();
         for(Note note : noteServerUtils.getNotes()){
-            if(!myListView.getItems().contains(note.getTitle())){
-                noteTitles.add(note.getTitle());
-            }
+            noteTitles.add(note.getTitle());
         }
     }
 
@@ -154,6 +168,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             noteServerUtils.deleteNote(getTitle());
             noteTitles.remove(getTitle());
             refreshNoteList();
+            textBox.clear();
+            textBox.setDisable(true);
+            initialized = false;
+            updateRender();
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
@@ -167,8 +185,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void updateNote() {
         try {
-            if (textBox != null) {
-                noteServerUtils.updateNote(getTitle(), textBox.getText());
+            if (!textBox.getText().trim().isEmpty()) {
+                if(!noteAdded){
+                    currentNote = getNote();
+                    currentNote.setId(noteServerUtils.getLatestId()+1);
+                    for(Note note : noteServerUtils.getNotes()){
+                        if(note.getTitle().equals(currentNote.getTitle())){
+                            return;
+                        }
+                    }
+                    noteServerUtils.addNote(currentNote);
+                    noteAdded = true;
+                }else{
+                    noteServerUtils.updateNote(getTitle(), textBox.getText(), currentNote.getId());
+                }
             }
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -216,6 +246,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * are stored in the database
      */
     public void refreshNoteList(){
+        if(!isSearching){
+            getNotesFromServer();
+        }
         myListView.getItems().setAll(noteTitles);
     }
 

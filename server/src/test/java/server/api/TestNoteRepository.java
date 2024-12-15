@@ -172,6 +172,11 @@ public class TestNoteRepository implements NoteRepository {
     }
 
     @Override
+    public Optional<Long> getMaxId() {
+        return Optional.empty();
+    }
+
+    @Override
     public List<Note> findByTitleContaining(String title) {
         return null;
     }

@@ -24,6 +24,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -41,12 +43,18 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @FXML
     public ListView<String> myListView;
 
+    @FXML
+    private TextField searchTextBox;
+
+    private boolean isSearching = false;
+
     // this boolean keeps track whether the textbox needs to be disabled or not
     private boolean initialized = false;
     private Note currentNote;
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
+
     final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
             AutolinkExtension.create(),
             EmojiExtension.create(),
@@ -122,6 +130,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNote() {
         try {
+            isSearching = false;
+            searchTextBox.clear();
+
             updateNote();
             if(!initialized){
                 textBox.setDisable(initialized);
@@ -235,12 +246,52 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * are stored in the database
      */
     public void refreshNoteList(){
-        getNotesFromServer();
+        if(!isSearching){
+            getNotesFromServer();
+        }
         myListView.getItems().setAll(noteTitles);
     }
 
     /**
-     * Sends the state of the note to the database and refreshes the note listView every 5 seconds.
+     * Tries to search for all notes with a given partial title or text
+     * and display them in the note list, and shows an alert if it fails.
+     * During a successful search, the scene enters into a "searching state",
+     * during which the note list doesn't get refreshed automatically
+     */
+    public void search(){
+        try{
+            Set<Note> notes = new HashSet<>();
+            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
+            notes.addAll(noteServerUtils.getNoteByTitleContaining(text));
+            notes.addAll(noteServerUtils.getNoteByTextContaining(text));
+
+            isSearching = true;
+
+            noteTitles.clear();
+            for (Note note : notes) {
+                noteTitles.add(note.getTitle());
+            }
+            refreshNoteList();
+        } catch (WebApplicationException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * Quits the "searching state" of the scene, allowing automatic refreshes to resume
+     */
+    public void resetSearch(){
+        getNotesFromServer();
+        refreshNoteList();
+        isSearching = false;
+    }
+
+    /**
+     * Sends the state of the note to the database and refreshes the note listView every 5 seconds,
+     * the latter of which happens if the scene isn't in a searching state
      */
     @Override
     public void run() {
@@ -251,6 +302,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             while (true) {
                 Platform.runLater(() -> {
                         updateNote();
+                        if(!isSearching) {
+                            getNotesFromServer();
+                            refreshNoteList();
+                        }
                 });
                 Thread.sleep(5000);
             }

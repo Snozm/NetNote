@@ -78,7 +78,6 @@ public class NoteServerUtils {
     }
 
     public void updateNote(String title, String text, long id) {
-        System.out.println(id);
         ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path("api/notes/update")
                 .queryParam("title", title)
@@ -105,6 +104,22 @@ public class NoteServerUtils {
                 .target(SERVER).path("api/notes/latestId/")
                 .request(APPLICATION_JSON)
                 .get(new GenericType<Long>() {});
+    }
+
+    public List<Note> getNoteByTitleContaining(String title) {
+        String path = "api/notes/getByTitleContaining/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
+    public List<Note> getNoteByTextContaining(String text) {
+        String path = "api/notes/getByTextContaining/" + text;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
     }
 
     public boolean isServerAvailable() {

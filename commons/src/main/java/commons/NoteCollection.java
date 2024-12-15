@@ -54,8 +54,16 @@ public class NoteCollection {
         return isDefault;
     }
 
-    public void setDefault(boolean isDefault) {
-        this.isDefault = isDefault;
+    public boolean getIsDefault() {
+        return isDefault;
+    }
+
+    public void setDefault() {
+        this.isDefault = true;
+    }
+
+    public void setNotDefault() {
+        this.isDefault = false;
     }
 
     public List<Note> getNotes() {

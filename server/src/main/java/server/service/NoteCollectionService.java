@@ -1,0 +1,88 @@
+package server.service;
+
+import commons.NoteCollection;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import server.database.NoteCollectionRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class NoteCollectionService {
+    private final NoteCollectionRepository noteCollectionRepository;
+
+    /**
+     * Constructor for the Note Collection Service.
+     * @param noteCollectionRepository The Note Collections from the database.
+     */
+    @Autowired
+    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository) {
+        this.noteCollectionRepository = noteCollectionRepository;
+    }
+
+    /**
+     * Logic for creating a new Note Collection in the database.
+     * A new Note Collection is set as non-default after creation.
+     * @param title Title for the new Note Collection.
+     * @return Database with the added Note Collection.
+     */
+    public NoteCollection createNoteCollection(String title) {
+        NoteCollection noteCollection = new NoteCollection(title, false);
+        return noteCollectionRepository.save(noteCollection);
+    }
+
+    /**
+     * Logic for getting all Note Collections from the database.
+     * @return All Note Collections from the database.
+     */
+    public List<NoteCollection> getAllNoteCollections() {
+        return noteCollectionRepository.findAll();
+    }
+
+    /**
+     * Logic for getting a Note Collection by its ID.
+     * @param id The Note Collection ID.
+     * @return An optional Note with that ID.
+     */
+    public Optional<NoteCollection> getNoteCollection(long id) {
+        return noteCollectionRepository.findById(id);
+    }
+
+    /**
+     * Logic for deleting a Note Collection from the database by its ID.
+     * @param id The Note Collection ID.
+     */
+    public void deleteNoteCollection(long id) {
+        noteCollectionRepository.deleteById(id);
+    }
+
+    /**
+     * Make a Note Collection the default collection and 'un-default' the previous one.
+     * @param id The Note Collection to make the default.
+     */
+    @Transactional
+    public void makeNoteCollectionDefault(long id) {
+        noteCollectionRepository.findByIsDefaultTrue().ifPresent(existingDefault -> {
+            existingDefault.setNotDefault();
+            noteCollectionRepository.save(existingDefault);
+        });
+
+        noteCollectionRepository.findById(id).ifPresent(newDefault -> {
+            newDefault.setDefault();
+            noteCollectionRepository.save(newDefault);
+        });
+    }
+
+    /**
+     * 'Un-default' a Note Collection if it exists, and it's the current default.
+     * @param id The Note Collection to 'un-default'.
+     */
+    public void makeNoteCollectionNotDefault(long id) {
+        NoteCollection noteCollection = noteCollectionRepository.findById(id).orElse(null);
+        if(noteCollection != null && noteCollection.isDefault()) {
+            noteCollection.setNotDefault();
+        }
+    }
+}

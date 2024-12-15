@@ -3,8 +3,6 @@ package client;
 import client.utils.NoteServerUtils;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
-import com.vladsch.flexmark.ext.emoji.EmojiImageType;
-import com.vladsch.flexmark.ext.emoji.EmojiShortcutType;
 import com.vladsch.flexmark.ext.footnotes.FootnoteExtension;
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
 import com.vladsch.flexmark.ext.gfm.tasklist.TaskListExtension;
@@ -27,12 +25,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.nio.file.*;
 import java.net.URL;
 import java.util.*;
 
@@ -58,22 +55,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
 
-
-    /**
-     * Options and settings for the FlexMark parser
-     */
-    final MutableDataSet options = new MutableDataSet()
-            .set(Parser.EXTENSIONS, Arrays.asList(
-                AutolinkExtension.create(),
-                EmojiExtension.create(),
-                FootnoteExtension.create(),
-                StrikethroughExtension.create(),
-                TablesExtension.create(),
-                TaskListExtension.create(),
-                TypographicExtension.create()))
-            .set(EmojiExtension.ROOT_IMAGE_PATH, "https://github.githubassets.com/images/icons/emoji/unicode/")  // Use GitHub emoji images
-            .set(EmojiExtension.USE_SHORTCUT_TYPE, EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
-            .set(EmojiExtension.USE_IMAGE_TYPE, EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected, will change if needed in future
+    final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
+            AutolinkExtension.create(),
+            EmojiExtension.create(),
+            FootnoteExtension.create(),
+            StrikethroughExtension.create(),
+            TablesExtension.create(),
+            TaskListExtension.create(),
+            TypographicExtension.create()));
 
     final Parser parser = Parser.builder(options).build();
     final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
@@ -248,26 +237,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Refreshes the markdown renderer and makes the first line, representing the title, a header
      */
     public void updateRender(){
-        try {
-            URL htmlTemplateUrl = getClass().getClassLoader().getResource("client/SceneTemplate.html");
-            if (htmlTemplateUrl == null) {
-                throw new IOException("HTML template not found!");
-            }
-
-            String htmlTemplate = new String(Files.readAllBytes(Paths.get(htmlTemplateUrl.toURI())));
-            URL cssUrl = getClass().getClassLoader().getResource("client/SceneStyles.css");
-            if (cssUrl != null) {
-                htmlTemplate = htmlTemplate.replace("{{CSS_PATH}}", cssUrl.toExternalForm());
-            }
-
-            String markdownHtml = renderer.render(parser.parse("# " + textBox.getText()));
-
-            String finalHtml = htmlTemplate.replace("{{CONTENT}}", markdownHtml);
-
-            renderBox.getEngine().loadContent(finalHtml);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        String outputHtml = renderer.render(parser.parse("# " + textBox.getText()));
+        renderBox.getEngine().loadContent(outputHtml);
     }
 
     /**

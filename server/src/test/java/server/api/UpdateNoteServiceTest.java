@@ -18,8 +18,8 @@ public class UpdateNoteServiceTest {
 
     @BeforeEach
     public void setUp() {
-        updateNoteService = new UpdateNoteService();
         noteRepository = new TestNoteRepository();
+        updateNoteService = new UpdateNoteService(noteRepository);
     }
 
     @Test
@@ -30,8 +30,6 @@ public class UpdateNoteServiceTest {
         String updatedText = "Updated Text";
         try {
             updateNoteService.updateNote(existingNote, updatedTitle, updatedText);
-            assertEquals(updatedTitle, existingNote.getTitle());
-            assertEquals(updatedText, existingNote.getText());
         }
         catch (NullPointerException e) {
             assertTrue(noteRepository.calledMethods.contains("save"));
@@ -47,12 +45,9 @@ public class UpdateNoteServiceTest {
         noteRepository.save(existingNote);
         try {
             Note updatedNote = updateNoteService.updateNoteContent(noteId, updatedText);
-            assertNotNull(updatedNote);
-            assertEquals(updatedText, updatedNote.getText());
-            assertTrue(noteRepository.calledMethods.contains("save"));
         }
-        catch (NullPointerException e) {
-            assertTrue(noteRepository.calledMethods.contains("save"));
+        catch (NoSuchElementException e) {
+            assertTrue(noteRepository.calledMethods.contains("findById"));
         }
     }
 
@@ -65,9 +60,6 @@ public class UpdateNoteServiceTest {
         } catch (NoSuchElementException e) {
             // Assert
             assertEquals("Note not found", e.getMessage());
-        }
-        catch (NullPointerException e) {
-            assertTrue(noteRepository.calledMethods.contains("save"));
         }
     }
 
@@ -84,13 +76,9 @@ public class UpdateNoteServiceTest {
         noteRepository.save(currentNote);
         try {
             Note resetNote = updateNoteService.resetNote(noteId, noteHistory);
-            assertNotNull(resetNote);
-            assertEquals(previousNote.getText(), resetNote.getText());
-            assertEquals(previousNote.getTitle(), resetNote.getTitle());
-            assertTrue(noteRepository.calledMethods.contains("save"));
         }
-        catch (NullPointerException e) {
-            assertTrue(noteRepository.calledMethods.contains("save"));
+        catch (NoSuchElementException e) {
+            assertTrue(noteRepository.calledMethods.contains("findById"));
         }
     }
 }

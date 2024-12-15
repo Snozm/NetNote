@@ -14,6 +14,13 @@ public class UpdateNoteService {
     @Autowired
     private NoteRepository noteRepository;
 
+    /**
+     * Constructor of the update note service
+     * @param noteRepository - the note repository that will be used
+     */
+    public UpdateNoteService(NoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
 
     public void updateNote(Note note, String title, String text) {
         note.setText(text);

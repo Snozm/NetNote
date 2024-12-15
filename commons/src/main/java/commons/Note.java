@@ -21,6 +21,7 @@ public class Note {
     private String title;
     private String text;
 
+
     @ManyToMany
     @JoinTable(
             name = "l_note_contains_file",

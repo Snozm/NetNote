@@ -7,6 +7,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Entity
@@ -26,7 +27,7 @@ public class Tag {
     }
 
     @ManyToMany(mappedBy = "tags")
-    private List<Note> notes;
+    private HashSet<Note> notes;
 
     public long getId() {
         return id;
@@ -57,5 +58,22 @@ public class Tag {
     @Override
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
+    }
+
+    @ManyToMany
+    public HashSet<Note> getNotes(){
+        return notes;
+    }
+
+    /**
+     * Returns the tag in a custom link format, making it clickable and referring to the getNotes method in the TagController
+     * @return - The link format for returning all notes with this tag
+     */
+    public String toLink(){
+        return "<a href=\"https://server.nl/getAllNotes/" + id + ">#" + name + "</a>";
+    }
+
+    public void addNote(Note note){
+        notes.add(note);
     }
 }

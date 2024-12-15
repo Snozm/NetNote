@@ -49,7 +49,7 @@
 			<version>7.0.0</version>
 		</dependency>
 
-		<!-- Flexmark -->
+		<!-- FlexMark -->
 		<dependency>
 			<groupId>com.vladsch.flexmark</groupId>
 			<artifactId>flexmark-all</artifactId>
@@ -95,6 +95,11 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

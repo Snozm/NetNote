@@ -77,11 +77,13 @@ public class NoteServerUtils {
                 .delete();
     }
 
-    public void updateNote(String title, String text) {
+    public void updateNote(String title, String text, long id) {
+        System.out.println(id);
         ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path("api/notes/update")
                 .queryParam("title", title)
                 .queryParam("text", text)
+                .queryParam("id", id)
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(text, APPLICATION_JSON));
     }
@@ -92,6 +94,17 @@ public class NoteServerUtils {
                 .target(SERVER).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<Note>() {});
+    }
+
+    /**
+     * Gets the latest (or biggest) id that is saved in the database
+     * @return - returns the id
+     */
+    public long getLatestId(){
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/latestId/")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<Long>() {});
     }
 
     public boolean isServerAvailable() {

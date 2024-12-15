@@ -56,13 +56,24 @@ public class NoteController {
         }
     }
 
-    @PutMapping("/update")
+    @PutMapping("/updateByTitle")
     public void updateNoteByTitle(@RequestParam String title, @RequestParam String text) {
         var note = noteRepository.findByTitle(title);
         if (note.isPresent()) { //cannot provide an optional to the remove method
             updateNoteService.updateNote(note.get(), title, text);
         } else {
             throw new NoteNotFoundException("Could not find note with title " + title);
+        }
+    }
+
+    @PutMapping("/update")
+    public void updateNote(@RequestParam String title, @RequestParam String text, @RequestParam long id) {
+        var note = noteRepository.findById(id);
+        if (note.isPresent()) { //cannot provide an optional to the remove method
+            updateNoteService.updateNoteContent(id, text);
+            updateNoteService.updateNoteTitle(id, title);
+        } else {
+            throw new NoteNotFoundException("Could not find note with id " + id);
         }
     }
 
@@ -141,5 +152,17 @@ public class NoteController {
             return noteRepository.findByTitle(title).get();
         }
         return null;
+    }
+
+    /**
+     * gets the latest (or biggest) id that is saved in the database
+     * @return - returns the id
+     */
+    @GetMapping("latestId/")
+    public long getLatestId() {
+        if(noteRepository.getMaxId().isPresent()){
+            return noteRepository.getMaxId().get();
+        }
+        return -1;
     }
 }

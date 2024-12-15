@@ -219,14 +219,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         myListView.getItems().setAll(noteTitles);
     }
 
+    /**
+     * Tries to search for all notes with a given partial title or text
+     * and display them in the note list, and shows an alert if it fails.
+     * During a successful search, the scene enters into a "searching state",
+     * during which the note list doesn't get refreshed automatically
+     */
     public void search(){
         try{
-            isSearching = true;
             Set<Note> notes = new HashSet<>();
-            notes.addAll(noteServerUtils.getNoteByTitleContaining(searchTextBox.getText()));
-            notes.addAll(noteServerUtils.getNoteByTextContaining(searchTextBox.getText()));
+            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
+            notes.addAll(noteServerUtils.getNoteByTitleContaining(text));
+            notes.addAll(noteServerUtils.getNoteByTextContaining(text));
 
-            System.out.println(notes);
+            isSearching = true;
 
             noteTitles.clear();
             for (Note note : notes) {
@@ -241,13 +247,18 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+    /**
+     * Quits the "searching state" of the scene, allowing automatic refreshes to resume
+     */
     public void resetSearch(){
+        getNotesFromServer();
         refreshNoteList();
         isSearching = false;
     }
 
     /**
-     * Sends the state of the note to the database and refreshes the note listView every 5 seconds.
+     * Sends the state of the note to the database and refreshes the note listView every 5 seconds,
+     * the latter of which happens if the scene isn't in a searching state
      */
     @Override
     public void run() {
@@ -258,8 +269,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             while (true) {
                 Platform.runLater(() -> {
                         updateNote();
-                        getNotesFromServer();
                         if(!isSearching) {
+                            getNotesFromServer();
                             refreshNoteList();
                         }
                 });

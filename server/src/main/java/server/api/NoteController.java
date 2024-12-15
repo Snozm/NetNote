@@ -143,11 +143,21 @@ public class NoteController {
         return null;
     }
 
+    /**
+     * Gets all notes from the database that have a given partial title
+     * @param title the partial title that the notes should be fetched by
+     * @return a List of all found notes with the given partial title
+     */
     @GetMapping("/getByTitleContaining/{title}")
     public List<Note> getNoteByTitleContaining(@PathVariable String title) {
         return noteRepository.findByTitleContaining(title);
     }
 
+    /**
+     * Gets all notes from the database that have a given partial text
+     * @param text the partial text that the notes should be fetched by
+     * @return a List of all found notes with the given partial text
+     */
     @GetMapping("/getByTextContaining/{text}")
     public List<Note> getNoteByTextContaining(@PathVariable String text) {
         return noteRepository.findByTextContaining(text);

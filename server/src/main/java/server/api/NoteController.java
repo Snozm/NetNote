@@ -1,7 +1,6 @@
 package server.api;
 
 import commons.Note;
-import commons.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -101,13 +100,12 @@ public class NoteController {
 
     /**
      * Adds a new tag to the content of the note
-     * @param id - id of the
-     * @param name
-     * @param tagId
-     * @return
+     * @param id - id of the note
+     * @param tagId - id of the tag
+     * @return - Returns the note as a ResponseEntity
      */
     @PatchMapping("/addTag")
-    public ResponseEntity<Note> addTag(Long id, @RequestBody String name,  Long tagId){
+    public ResponseEntity<Note> addTag(Long id, @RequestBody Long tagId){
         if(id == null ){
             return ResponseEntity.badRequest().build();
         }

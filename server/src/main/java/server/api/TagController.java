@@ -10,7 +10,6 @@ import server.database.TagRepository;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @RestController
@@ -19,7 +18,7 @@ public class TagController {
 
     @Autowired
     private UpdateTagService updateTagService;
-    private TagRepository tagRepository;
+    private final TagRepository tagRepository;
 
     /**
      * Constructor for the TagController
@@ -30,7 +29,7 @@ public class TagController {
     }
 
     /**
-     * adds a tag to the tagrepository database
+     * adds a tag to the tagRepository database
      * @param tag - the tag to add
      * @return - returns the saved tag
      */
@@ -40,7 +39,7 @@ public class TagController {
     }
 
     /**
-     * gets all the tags of the tagrepository database
+     * gets all the tags of the tagRepository database
      * @return - returns all the tags stored in the database
      */
     @GetMapping
@@ -49,7 +48,7 @@ public class TagController {
     }
 
     /**
-     * gets the tag with id, that is saved on the tagrepository database
+     * gets the tag with id, that is saved on the tagRepository database
      * @param id - the id of the tag that is requested
      * @return - returns the tag with the id
      */
@@ -59,7 +58,7 @@ public class TagController {
     }
 
     /**
-     * deletes the tag with id, that is saved on the tagrepository database
+     * deletes the tag with id, that is saved on the tagRepository database
      * @param id - the id of the tag that needs to be deleted
      */
     @DeleteMapping("/{id}")
@@ -84,7 +83,7 @@ public class TagController {
      * Updates the name of the id, and also of all the instances in other notes where this tag is used
      * @param id - The id of the tag that will be updated
      * @param name - The new name of the tag
-     * @return - Returns the ResponseEntity signaling a (un)succesfull operation
+     * @return - Returns the ResponseEntity signaling a (un)successful operation
      */
     @PatchMapping("/updateName/{id}")
     public ResponseEntity<Tag> updateName(@PathVariable Long id, @RequestBody String name){

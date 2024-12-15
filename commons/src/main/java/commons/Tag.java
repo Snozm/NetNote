@@ -8,7 +8,6 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.HashSet;
-import java.util.List;
 
 @Entity
 public class Tag {
@@ -24,6 +23,7 @@ public class Tag {
 
     public Tag(String name) {
         this.name = name;
+        this.notes = new HashSet<>();
     }
 
     @ManyToMany(mappedBy = "tags")

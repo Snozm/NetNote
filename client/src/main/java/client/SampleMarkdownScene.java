@@ -24,6 +24,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -41,6 +43,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public WebView renderBox;
     @FXML
     public ListView<String> myListView;
+
+    @FXML
+    private TextField searchTextBox;
+
+    private boolean isSearching = false;
 
     final MutableDataSet options = new MutableDataSet().set(Parser.EXTENSIONS, Arrays.asList(
             AutolinkExtension.create(),
@@ -212,6 +219,33 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         myListView.getItems().setAll(noteTitles);
     }
 
+    public void search(){
+        try{
+            isSearching = true;
+            Set<Note> notes = new HashSet<>();
+            notes.addAll(noteServerUtils.getNoteByTitleContaining(searchTextBox.getText()));
+            notes.addAll(noteServerUtils.getNoteByTextContaining(searchTextBox.getText()));
+
+            System.out.println(notes);
+
+            noteTitles.clear();
+            for (Note note : notes) {
+                noteTitles.add(note.getTitle());
+            }
+            refreshNoteList();
+        } catch (WebApplicationException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    public void resetSearch(){
+        refreshNoteList();
+        isSearching = false;
+    }
+
     /**
      * Sends the state of the note to the database and refreshes the note listView every 5 seconds.
      */
@@ -225,7 +259,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 Platform.runLater(() -> {
                         updateNote();
                         getNotesFromServer();
-                        refreshNoteList();
+                        if(!isSearching) {
+                            refreshNoteList();
+                        }
                 });
                 Thread.sleep(5000);
             }

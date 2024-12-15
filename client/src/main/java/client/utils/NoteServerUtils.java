@@ -94,6 +94,22 @@ public class NoteServerUtils {
                 .get(new GenericType<Note>() {});
     }
 
+    public List<Note> getNoteByTitleContaining(String title) {
+        String path = "api/notes/getByTitleContaining/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
+    public List<Note> getNoteByTextContaining(String text) {
+        String path = "api/notes/getByTextContaining/" + text;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //

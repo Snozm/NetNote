@@ -142,4 +142,14 @@ public class NoteController {
         }
         return null;
     }
+
+    @GetMapping("/getByTitleContaining/{title}")
+    public List<Note> getNoteByTitleContaining(@PathVariable String title) {
+        return noteRepository.findByTitleContaining(title);
+    }
+
+    @GetMapping("/getByTextContaining/{text}")
+    public List<Note> getNoteByTextContaining(@PathVariable String text) {
+        return noteRepository.findByTextContaining(text);
+    }
 }

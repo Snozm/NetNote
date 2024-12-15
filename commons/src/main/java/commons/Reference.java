@@ -8,6 +8,10 @@ public class Reference {
         private Note note;
         private String link;
 
+        /**
+         * Constructs the reference to the note
+         * @param note - The note that should be referred to
+         */
         public Reference(Note note){
                 this.note = note;
                 link = "<a href=\"https://server.nl/api/notes/" + note.getId() + ">" + note.getTitle() + "</a>";
@@ -34,7 +38,7 @@ public class Reference {
                 if (this == o) return true;
                 if (o == null || getClass() != o.getClass()) return false;
                 Reference reference = (Reference) o;
-                return Objects.equals(note, reference.note) && Objects.equals(link, reference.link);
+                return this.getNote().equals(reference.getNote()) && this.getLink().equals(reference.getLink());
         }
 
         @Override

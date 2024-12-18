@@ -2,7 +2,7 @@
 |||
 | --- | --- | 
 | Date: | 18/12/2024 |
-| Time: | 16:45 -  |
+| Time: | 16:45 - 17:19 |
 | Location: | DW PC1 Cubicle 2 |
 | Chair | David Dumitrică |
 | Minute Taker | Andrey Petrov |

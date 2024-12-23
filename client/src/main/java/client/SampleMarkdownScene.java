@@ -1,6 +1,6 @@
 package client;
 
-import client.utils.NoteServerUtils;
+import client.utils.NoteService;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -27,7 +27,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -38,7 +37,7 @@ import java.net.URL;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+    private final NoteService noteService = new NoteService();
     private final List<String> noteTitles = new ArrayList<>();
     @FXML
     private TextArea textBox;
@@ -53,7 +52,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private boolean isSearching = false;
 
     // this boolean keeps track whether the textbox needs to be disabled or not
-    private boolean initialized = false;
+    private boolean disabled = true;
     private Note currentNote;
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
@@ -93,19 +92,19 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        myListView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<String>() {
+        myListView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<>() {
             @Override
             public void changed(ObservableValue<? extends String> observableValue, String s, String t1) {
-                if(!initialized){
-                    textBox.setDisable(initialized);
-                    initialized = true;
+                if(disabled){
+                    textBox.setDisable(false);
+                    disabled = false;
                 }
                 updateNote();
                 if(myListView.getSelectionModel().getSelectedItem()!=null){
                     String title = myListView.getSelectionModel().getSelectedItem();
-                    String text = noteServerUtils.getNoteByTitle(title).getText();
+                    String text = noteService.getNoteByTitle(title).getText();
                     textBox.setText(text);
-                    currentNote = noteServerUtils.getNoteByTitle(title);
+                    currentNote = noteService.getNoteByTitle(title);
                     updateRender();
                 }
             }
@@ -143,11 +142,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             isSearching = false;
             searchTextBox.clear();
-
             updateNote();
-            if(!initialized){
-                textBox.setDisable(initialized);
-                initialized = true;
+            if(disabled){
+                textBox.setDisable(false);
+                disabled = false;
             }else{
                 textBox.clear();
             }
@@ -161,27 +159,19 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
-    /**
-     * Gets a list of all notes from the database.
-     */
-    public void getNotesFromServer() {
-        noteTitles.clear();
-        for(Note note : noteServerUtils.getNotes()){
-            noteTitles.add(note.getTitle());
-        }
-    }
+
 
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
      */
     public void deleteNote() {
         try {
-            noteServerUtils.deleteNote(getTitle());
+            noteService.deleteNote(getTitle());
             noteTitles.remove(getTitle());
             refreshNoteList();
             textBox.clear();
             textBox.setDisable(true);
-            initialized = false;
+            disabled = true;
             updateRender();
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -199,16 +189,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if (!textBox.getText().trim().isEmpty()) {
                 if(!noteAdded){
                     currentNote = getNote();
-                    currentNote.setId(noteServerUtils.getLatestId()+1);
-                    for(Note note : noteServerUtils.getNotes()){
-                        if(note.getTitle().equals(currentNote.getTitle())){
-                            return;
-                        }
+                    long id = noteService.addNote(currentNote);
+                    if(id<0){
+                        return;
                     }
-                    noteServerUtils.addNote(currentNote);
+                    currentNote.setId(id);
                     noteAdded = true;
                 }else{
-                    noteServerUtils.updateNote(getTitle(), textBox.getText(), currentNote.getId());
+                    noteService.updateNote(getTitle(), textBox.getText(), currentNote.getId());
                 }
             }
         } catch (WebApplicationException e) {
@@ -276,7 +264,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void refreshNoteList(){
         if(!isSearching){
-            getNotesFromServer();
+            noteTitles.clear();
+            noteTitles.addAll(noteService.getNotesFromServer());
         }
         myListView.getItems().setAll(noteTitles);
     }
@@ -291,8 +280,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try{
             Set<Note> notes = new HashSet<>();
             String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
-            notes.addAll(noteServerUtils.getNoteByTitleContaining(text));
-            notes.addAll(noteServerUtils.getNoteByTextContaining(text));
+            notes.addAll(noteService.getNoteByTitleContaining(text));
+            notes.addAll(noteService.getNoteByTextContaining(text));
 
             isSearching = true;
 
@@ -313,7 +302,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Quits the "searching state" of the scene, allowing automatic refreshes to resume
      */
     public void resetSearch(){
-        getNotesFromServer();
+        noteTitles.clear();
+        noteTitles.addAll(noteService.getNotesFromServer());
         refreshNoteList();
         isSearching = false;
     }
@@ -332,7 +322,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 Platform.runLater(() -> {
                         updateNote();
                         if(!isSearching) {
-                            getNotesFromServer();
+                            noteTitles.clear();
+                            noteTitles.addAll(noteService.getNotesFromServer());
                             refreshNoteList();
                         }
                 });
@@ -342,5 +333,4 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             throw new RuntimeException(e);
         }
     }
-
 }

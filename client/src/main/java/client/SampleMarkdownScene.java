@@ -27,7 +27,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -43,9 +42,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @FXML
     private TextArea textBox;
     @FXML
-    public WebView renderBox;
+    private WebView renderBox;
     @FXML
-    public ListView<String> myListView;
+    private ListView<String> myListView;
 
     @FXML
     private TextField searchTextBox;
@@ -62,7 +61,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     /**
      * Options and settings for the FlexMark parser
      */
-    final MutableDataSet options = new MutableDataSet()
+    private final MutableDataSet options = new MutableDataSet()
             .set(Parser.EXTENSIONS, Arrays.asList(
                     AutolinkExtension.create(),
                     EmojiExtension.create(),
@@ -71,12 +70,16 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     TablesExtension.create(),
                     TaskListExtension.create(),
                     TypographicExtension.create()))
-            .set(EmojiExtension.ROOT_IMAGE_PATH, "https://github.githubassets.com/images/icons/emoji/unicode/")  // Use GitHub emoji images
-            .set(EmojiExtension.USE_SHORTCUT_TYPE, EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
-            .set(EmojiExtension.USE_IMAGE_TYPE, EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected, will change if needed in future
+            .set(EmojiExtension.ROOT_IMAGE_PATH,
+                    "https://github.githubassets.com/images/icons/emoji/unicode/")  // Use GitHub emoji images
+            .set(EmojiExtension.USE_SHORTCUT_TYPE,
+                    EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
+            .set(EmojiExtension.USE_IMAGE_TYPE,
+                    EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected,
+                                                // will change if needed in future
 
-    final Parser parser = Parser.builder(options).build();
-    final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
+    private final Parser parser = Parser.builder(options).build();
+    private final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
 
     /**
      * Starts the program.
@@ -88,28 +91,31 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
 
     /**
-     * Initializes the listView and loads the appropriate note into the textbox when a note is selected from the list.
+     * Initializes the listView and loads the appropriate note into the textbox
+     * when a note is selected from the list.
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        myListView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observableValue, String s, String t1) {
-                if(!initialized){
-                    textBox.setDisable(initialized);
-                    initialized = true;
-                }
-                updateNote();
-                if(myListView.getSelectionModel().getSelectedItem()!=null){
-                    String title = myListView.getSelectionModel().getSelectedItem();
-                    String text = noteServerUtils.getNoteByTitle(title).getText();
-                    textBox.setText(text);
-                    currentNote = noteServerUtils.getNoteByTitle(title);
-                    updateRender();
-                }
-            }
-        });
+        myListView.getSelectionModel().selectedItemProperty()
+                .addListener(new ChangeListener<String>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> observableValue,
+                                        String s, String t1) {
+                        if(!initialized){
+                            textBox.setDisable(initialized);
+                            initialized = true;
+                        }
+                        updateNote();
+                        if(myListView.getSelectionModel().getSelectedItem()!=null){
+                            String title = myListView.getSelectionModel().getSelectedItem();
+                            String text = noteServerUtils.getNoteByTitle(title).getText();
+                            textBox.setText(text);
+                            currentNote = noteServerUtils.getNoteByTitle(title);
+                            updateRender();
+                        }
+                    }
+                });
     }
 
     /**
@@ -249,12 +255,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void updateRender(){
         try {
-            URL htmlTemplateUrl = getClass().getClassLoader().getResource("client/SceneTemplate.html");
+            URL htmlTemplateUrl = getClass().getClassLoader()
+                    .getResource("client/SceneTemplate.html");
             if (htmlTemplateUrl == null) {
                 throw new IOException("HTML template not found!");
             }
 
-            String htmlTemplate = new String(Files.readAllBytes(Paths.get(htmlTemplateUrl.toURI())));
+            String htmlTemplate = new String(Files.readAllBytes(Paths
+                    .get(htmlTemplateUrl.toURI())));
             URL cssUrl = getClass().getClassLoader().getResource("client/SceneStyles.css");
             if (cssUrl != null) {
                 htmlTemplate = htmlTemplate.replace("{{CSS_PATH}}", cssUrl.toExternalForm());
@@ -330,11 +338,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
-                        if(!isSearching) {
-                            getNotesFromServer();
-                            refreshNoteList();
-                        }
+                    updateNote();
+                    if(!isSearching) {
+                        getNotesFromServer();
+                        refreshNoteList();
+                    }
                 });
                 Thread.sleep(5000);
             }

@@ -57,6 +57,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
+    private String currentCollection;
 
     /**
      * Options and settings for the FlexMark parser
@@ -265,7 +266,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void refreshNoteList(){
         if(!isSearching){
             noteTitles.clear();
-            noteTitles.addAll(noteService.getNotesFromServer());
+            if(currentCollection==null){
+                noteTitles.addAll(noteService.getNotesFromServer());
+            }else{
+                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
+            }
         }
         myListView.getItems().setAll(noteTitles);
     }

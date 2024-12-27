@@ -82,4 +82,26 @@ public class NoteService {
     public List<Note> getNoteByTextContaining(String text){
         return noteServerUtils.getNoteByTextContaining(text);
     }
+
+    /**
+     * gets the notes that are saved in a certain collection
+     * @param collection - the collection the requested notes are saved in
+     * @return - a list of notes that is saved on the database in that collection
+     */
+    public List<Note> getNotesByCollection(String collection){
+        return noteServerUtils.getNotesByCollection(collection);
+    }
+
+    /**
+     * converts a list of notes to a list of the titles of those notes
+     * @param noteList - the list of notes to convert
+     * @return - the list of titles of that list
+     */
+    public List<String> getTitlesOfNoteList(List<Note> noteList){
+        List<String> titles = new ArrayList<>();
+        for(Note note : noteList){
+            titles.add(note.getTitle());
+        }
+        return titles;
+    }
 }

@@ -14,6 +14,7 @@ public class NoteService {
 
     /**
      * Gets a list of all notes from the database.
+     * @return - all the notes from the database
      */
     public List<String> getNotesFromServer() {
         noteTitles.clear();
@@ -26,6 +27,7 @@ public class NoteService {
     /**
      * Gets the note from  the database by searching for the title
      * @param title - the title to search for
+     * @return - the note that was searched for
      */
     public Note getNoteByTitle(String title) {
         return noteServerUtils.getNoteByTitle(title);

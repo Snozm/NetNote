@@ -23,8 +23,8 @@ public class NoteController {
 
     private final NoteRepository noteRepository;
     /**
-     * constructor of the notecontroller
-     * @param noteRepository - the noterepo that will be used
+     * constructor of the noteController
+     * @param noteRepository - the noteRepository that will be used
      */
     public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
@@ -56,6 +56,11 @@ public class NoteController {
         }
     }
 
+    /**
+     * Update a specific note by its title.
+     * @param title The note title.
+     * @param text The note text content.
+     */
     @PutMapping("/updateByTitle")
     public void updateNoteByTitle(@RequestParam String title, @RequestParam String text) {
         var note = noteRepository.findByTitle(title);
@@ -66,8 +71,15 @@ public class NoteController {
         }
     }
 
+    /**
+     * Update a specific note by its id.
+     * @param title The note title.
+     * @param text The note text content.
+     * @param id The note id.
+     */
     @PutMapping("/update")
-    public void updateNote(@RequestParam String title, @RequestParam String text, @RequestParam long id) {
+    public void updateNote(@RequestParam String title, @RequestParam String text,
+                           @RequestParam long id) {
         var note = noteRepository.findById(id);
         if (note.isPresent()) { //cannot provide an optional to the remove method
             updateNoteService.updateNoteContent(id, text);

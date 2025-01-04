@@ -42,9 +42,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @FXML
     private TextArea textBox;
     @FXML
-    public WebView renderBox;
+    private WebView renderBox;
     @FXML
-    public ListView<String> myListView;
+    private ListView<String> myListView;
 
     @FXML
     private TextField searchTextBox;
@@ -62,7 +62,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     /**
      * Options and settings for the FlexMark parser
      */
-    final MutableDataSet options = new MutableDataSet()
+    private final MutableDataSet options = new MutableDataSet()
             .set(Parser.EXTENSIONS, Arrays.asList(
                     AutolinkExtension.create(),
                     EmojiExtension.create(),
@@ -71,12 +71,16 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     TablesExtension.create(),
                     TaskListExtension.create(),
                     TypographicExtension.create()))
-            .set(EmojiExtension.ROOT_IMAGE_PATH, "https://github.githubassets.com/images/icons/emoji/unicode/")  // Use GitHub emoji images
-            .set(EmojiExtension.USE_SHORTCUT_TYPE, EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
-            .set(EmojiExtension.USE_IMAGE_TYPE, EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected, will change if needed in future
+            .set(EmojiExtension.ROOT_IMAGE_PATH,
+                    "https://github.githubassets.com/images/icons/emoji/unicode/")  // Use GitHub emoji images
+            .set(EmojiExtension.USE_SHORTCUT_TYPE,
+                    EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
+            .set(EmojiExtension.USE_IMAGE_TYPE,
+                    EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected,
+                                                // will change if needed in future
 
-    final Parser parser = Parser.builder(options).build();
-    final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
+    private final Parser parser = Parser.builder(options).build();
+    private final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
 
     /**
      * Starts the program.
@@ -88,14 +92,17 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
 
     /**
-     * Initializes the listView and loads the appropriate note into the textbox when a note is selected from the list.
+     * Initializes the listView and loads the appropriate note into the textbox
+     * when a note is selected from the list.
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        myListView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<>() {
+        myListView.getSelectionModel().selectedItemProperty()
+        .addListener(new ChangeListener<>() {
             @Override
-            public void changed(ObservableValue<? extends String> observableValue, String s, String t1) {
+            public void changed(ObservableValue<? extends String> observableValue, 
+            String s, String t1) {
                 if(disabled){
                     textBox.setDisable(false);
                     disabled = false;
@@ -110,6 +117,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 }
             }
         });
+
     }
 
     /**
@@ -238,12 +246,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void updateRender(){
         try {
-            URL htmlTemplateUrl = getClass().getClassLoader().getResource("client/SceneTemplate.html");
+            URL htmlTemplateUrl = getClass().getClassLoader()
+                    .getResource("client/SceneTemplate.html");
             if (htmlTemplateUrl == null) {
                 throw new IOException("HTML template not found!");
             }
 
-            String htmlTemplate = new String(Files.readAllBytes(Paths.get(htmlTemplateUrl.toURI())));
+            String htmlTemplate = new String(Files.readAllBytes(Paths
+                    .get(htmlTemplateUrl.toURI())));
             URL cssUrl = getClass().getClassLoader().getResource("client/SceneStyles.css");
             if (cssUrl != null) {
                 htmlTemplate = htmlTemplate.replace("{{CSS_PATH}}", cssUrl.toExternalForm());
@@ -331,6 +341,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             noteTitles.addAll(noteService.getNotesFromServer());
                             refreshNoteList();
                         }
+
                 });
                 Thread.sleep(5000);
             }

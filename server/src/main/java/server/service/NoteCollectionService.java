@@ -24,9 +24,9 @@ public class NoteCollectionService {
 
     /**
      * Logic for creating a new Note Collection in the database.
-     * A new Note Collection is set as non-default after creation.
+     * A new Note Collection is set as non-default during creation.
      * @param title Title for the new Note Collection.
-     * @return Database with the added Note Collection.
+     * @return Database with the new added Note Collection.
      */
     public NoteCollection createNoteCollection(String title) {
         NoteCollection noteCollection = new NoteCollection(title, false);
@@ -84,5 +84,15 @@ public class NoteCollectionService {
         if(noteCollection != null && noteCollection.isDefault()) {
             noteCollection.setNotDefault();
         }
+    }
+
+    /**
+     * Change the title of an existing Note Collection.
+     * @param id The ID of the Note Collection.
+     * @param newTitle The new title for the collection.
+     */
+    public void changeCollectionTitle(long id, String newTitle) {
+        noteCollectionRepository.findById(id)
+                .ifPresent(noteCollection -> noteCollection.setTitle(newTitle));
     }
 }

@@ -22,6 +22,12 @@ public class UpdateNoteService {
         this.noteRepository = noteRepository;
     }
 
+    /**
+     * Update the title and content of a certain note and save it in the database.
+     * @param note The note to update.
+     * @param title The note title.
+     * @param text The note text content.
+     */
     public void updateNote(Note note, String title, String text) {
         note.setText(text);
         note.setTitle(title);

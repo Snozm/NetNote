@@ -17,14 +17,8 @@ package client.utils;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.ConnectException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
-import java.util.Optional;
 
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
@@ -32,11 +26,6 @@ import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import org.glassfish.jersey.client.ClientConfig;
-
-import java.net.ConnectException;
-import java.util.List;
-
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 public class NoteServerUtils {
 
@@ -77,6 +66,12 @@ public class NoteServerUtils {
                 .delete();
     }
 
+    /**
+     * Sends a PUT request to the server to update a note in the database.
+     * @param title The new note title.
+     * @param text The new note text content.
+     * @param id The note id.
+     */
     public void updateNote(String title, String text, long id) {
         ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path("api/notes/update")
@@ -87,6 +82,11 @@ public class NoteServerUtils {
                 .put(Entity.entity(text, APPLICATION_JSON));
     }
 
+    /**
+     * Sends a GET request to the server to get a certain note by its title from the database.
+     * @param title The note title.
+     * @return The note with that title.
+     */
     public Note getNoteByTitle(String title) {
         String path = "api/notes/getByTitle/" + title;
         return ClientBuilder.newClient(new ClientConfig())
@@ -106,6 +106,12 @@ public class NoteServerUtils {
                 .get(new GenericType<Long>() {});
     }
 
+    /**
+     * Sends a GET request to the server to get all notes with a certain
+     * string of text in its title.
+     * @param title The title text string.
+     * @return List of notes with this in its title.
+     */
     public List<Note> getNoteByTitleContaining(String title) {
         String path = "api/notes/getByTitleContaining/" + title;
         return ClientBuilder.newClient(new ClientConfig())
@@ -114,6 +120,12 @@ public class NoteServerUtils {
                 .get(new GenericType<List<Note>>() {});
     }
 
+    /**
+     * Sends a GET request to the server to get all notes with a certain
+     * string of text in the note content.
+     * @param text The content text string.
+     * @return List of notes with this text string in the content.
+     */
     public List<Note> getNoteByTextContaining(String text) {
         String path = "api/notes/getByTextContaining/" + text;
         return ClientBuilder.newClient(new ClientConfig())
@@ -122,6 +134,10 @@ public class NoteServerUtils {
                 .get(new GenericType<List<Note>>() {});
     }
 
+    /**
+     * Checks if the server is available and raises an exception otherwise.
+     * @return True if the server is available, false otherwise.
+     */
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //

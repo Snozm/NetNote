@@ -146,7 +146,7 @@ public class NoteServerUtils {
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<Note>>() {});
     }
-
+    /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.
      */

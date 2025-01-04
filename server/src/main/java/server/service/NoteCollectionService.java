@@ -92,6 +92,7 @@ public class NoteCollectionService {
      * @param newTitle The new title for the collection.
      */
     public void changeCollectionTitle(long id, String newTitle) {
-        noteCollectionRepository.findById(id).ifPresent(noteCollection -> noteCollection.setTitle(newTitle));
+        noteCollectionRepository.findById(id)
+                .ifPresent(noteCollection -> noteCollection.setTitle(newTitle));
     }
 }

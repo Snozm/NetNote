@@ -44,7 +44,8 @@ public class NoteCollectionController {
             NoteCollection created = noteCollectionService.createNoteCollection(title);
             return ResponseEntity.ok("Collection created successfully: " + created.getTitle());
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Server error: Unable to create collection." + e.getMessage());
+            return ResponseEntity.status(500).body("Server error: Unable to create collection. "
+                    + e.getMessage());
         }
     }
 
@@ -80,12 +81,18 @@ public class NoteCollectionController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
-        Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
-        if (collection.isPresent()) {
-            noteCollectionService.deleteNoteCollection(id);
-            return ResponseEntity.status(200).body("Collection: " + collection.get().getTitle() + " deleted successfully.");
-        } else {
-            return ResponseEntity.status(404).body("Collection with id: " + id + " not found.");
+        try {
+            Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
+            if (collection.isPresent()) {
+                noteCollectionService.deleteNoteCollection(id);
+                return ResponseEntity.status(200).body("Collection: "
+                        + collection.get().getTitle() + " deleted successfully.");
+            } else {
+                return ResponseEntity.status(404).body("Collection with id: " + id + " not found.");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Server error: Unable to delete collection. "
+                    + e.getMessage());
         }
     }
 
@@ -96,12 +103,18 @@ public class NoteCollectionController {
      */
     @PutMapping("/{id}/default")
     public ResponseEntity<String> makeDefault(@PathVariable long id) {
-        Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
-        if (collection.isPresent()) {
-            noteCollectionService.makeNoteCollectionDefault(id);
-            return ResponseEntity.ok("Collection: " + collection.get().getTitle() + " is now default.");
-        } else {
-            return ResponseEntity.status(404).body("Collection with id: " + id + " not found.");
+        try {
+            Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
+            if (collection.isPresent()) {
+                noteCollectionService.makeNoteCollectionDefault(id);
+                return ResponseEntity.ok("Collection: " + collection.get().getTitle() +
+                        " is now default.");
+            } else {
+                return ResponseEntity.status(404).body("Collection with id: " + id + " not found.");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Server error: " +
+                    "Unable to make collection default. " + e.getMessage());
         }
     }
 
@@ -112,12 +125,19 @@ public class NoteCollectionController {
      */
     @PutMapping("/{id}/not-default")
     public ResponseEntity<String> makeNotDefault(@PathVariable long id) {
-        Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
-        if (collection.isPresent() && collection.get().isDefault()) {
-            noteCollectionService.makeNoteCollectionNotDefault(id);
-            return ResponseEntity.ok("Collection: " + collection.get().getTitle() + " is no longer default.");
-        } else {
-            return ResponseEntity.status(404).body("There is no default collection with id: " + id + ".");
+        try {
+            Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
+            if (collection.isPresent() && collection.get().isDefault()) {
+                noteCollectionService.makeNoteCollectionNotDefault(id);
+                return ResponseEntity.ok("Collection: " + collection.get().getTitle() +
+                        " is no longer default.");
+            } else {
+                return ResponseEntity.status(404).body("There is no default collection with id: "
+                        + id + ".");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Server error: " +
+                    "Unable to make collection not default. " + e.getMessage());
         }
     }
 
@@ -138,7 +158,8 @@ public class NoteCollectionController {
                 return ResponseEntity.status(404).body("Collection not found with id: " + id);
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Server error: Unable to change collection title." + e.getMessage());
+            return ResponseEntity.status(500).body("Server error: " +
+                    "Unable to change collection title. " + e.getMessage());
         }
     }
 }

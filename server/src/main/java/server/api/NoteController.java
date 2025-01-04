@@ -23,8 +23,8 @@ public class NoteController {
 
     private final NoteRepository noteRepository;
     /**
-     * constructor of the notecontroller
-     * @param noteRepository - the noterepo that will be used
+     * constructor of the noteController
+     * @param noteRepository - the noteRepository that will be used
      */
     public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;

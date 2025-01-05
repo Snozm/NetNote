@@ -135,6 +135,18 @@ public class NoteServerUtils {
     }
 
     /**
+     * sends a GET request to the server to get notes that are saved in a certain collection
+     * @param collection - the collection the requested notes are saved in
+     * @return - return a list of notes that is saved on the database in that collection
+     */
+    public List<Note> getNotesByCollection(String collection) {
+        String path = "api/notes/getByCollection/" + collection;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+    /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.
      */

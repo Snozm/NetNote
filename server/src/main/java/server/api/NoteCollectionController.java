@@ -21,6 +21,7 @@ public class NoteCollectionController {
     /**
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
+     * @param noteRepository The Notes from the database.
      */
     @Autowired
     public NoteCollectionController(NoteCollectionService noteCollectionService, NoteRepository noteRepository) {

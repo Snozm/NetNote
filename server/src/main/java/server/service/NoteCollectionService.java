@@ -19,6 +19,7 @@ public class NoteCollectionService {
     /**
      * Constructor for the Note Collection Service.
      * @param noteCollectionRepository The Note Collections from the database.
+     * @param noteRepository The Notes from the database.
      */
     @Autowired
     public NoteCollectionService(NoteCollectionRepository noteCollectionRepository, NoteRepository noteRepository) {

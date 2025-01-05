@@ -3,11 +3,15 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+
 import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.GenericType;
 import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteCollectionServerUtils {
@@ -37,33 +41,87 @@ public class NoteCollectionServerUtils {
     }
 
     /**
-     * sends a GET request to the server to get notes that are saved in a certain collection
-     * @param id - The id of the collection to which the note should be added.
-     * @param title - The title of the note that has to be added to a collection.
+     * sends a PUT request to the server to add the collection to the Note's collection list
+     * @param data The data set of the id of the notecollection which should be added to the note,
+     *             together with the title of the Note to which the collection should be added.
      */
-    public void addNoteToCollection(long id , String title) {
+    public void addNoteToCollection(ArrayList<String> data) {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/addNoteToCollection") //
-                .queryParam("id", id)
-                .queryParam("title", title)
                 .request(APPLICATION_JSON) //
-                .put(Entity.entity(title, APPLICATION_JSON));
+                .put(Entity.entity(data, APPLICATION_JSON));
     }
 
     /**
      * sends a PUT request to the server to add the collection to the Note's collection list
-     * @param id - The id of the collection which should be added to the note.
-     * @param title - The title of the note to which the collection should be added.
+     * @param data The data set of the id of the notecollection to which the note should be added,
+     *             together with the title of the Note that should be added to the collection.
      */
-    public void addCollectionToNote(long id , String title) {
+    public void addCollectionToNote(ArrayList<String> data) {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/addNoteToCollection") //
-                .queryParam("id", id)
-                .queryParam("title", title)
                 .request(APPLICATION_JSON) //
-                .put(Entity.entity(title, APPLICATION_JSON));
+                .put(Entity.entity(data, APPLICATION_JSON));
     }
 
+    /**
+     * Gets all the collections that are saved in the database.
+     * @return A list of all collections that are saved in the database.
+     */
+    public List<NoteCollection> getAllColections() {
+        return ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/note-collections/getAllColections") //
+                .request(APPLICATION_JSON) //
+                .get(new GenericType<>() {
+                });
+    }
+
+    /**
+     * Gets the collection with the specified id from the database.
+     * @param id The id of the collection that is to be retrieved.
+     * @return The collection that was fetched from the database.
+     */
+    public NoteCollection getNoteCollection(long id) {
+        String path = SERVER + "api/note-collections/getCollection/" + id;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<NoteCollection>() {});
+    }
+
+    /**
+     * Marks the collection with the specified id as the default collection.
+     * @param id The id of the collection that is to be marked as default.
+     */
+    public void makeDefault(long id) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/makeDefault/" + id)
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(id, APPLICATION_JSON));
+    }
+
+    /**
+     * Removes the default status from the note with the specified id iff this collection is currently the default collection.
+     * @param id The id of the collection that is to be unmarked as default.
+     */
+    public void makeNotDefault(long id) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/unDefault/" + id)
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(id, APPLICATION_JSON));
+    }
+
+    /**
+     * Changes the title of the collection with the specified id.
+     * @param id The id of the collection which will have its title changed.
+     * @param newTitle The new title of the collection.
+     */
+    public void changeCollectionTitle(long id, String newTitle) {
+        ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/note-collections/changeTitle/" + id) //
+                .request(APPLICATION_JSON) //
+                .put(Entity.entity(newTitle, APPLICATION_JSON));
+    }
     /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.

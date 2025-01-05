@@ -3,26 +3,95 @@ package client.utils;
 import commons.NoteCollection;
 import org.jvnet.hk2.annotations.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Service
 public class NoteCollectionService {
     private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
 
+    /**
+     * Creates a new collection with a set title.
+     * @param title The new title for the collection.
+     */
     public void createCollection(String title) {
         var collection = new NoteCollection(title, false);
         noteCollectionServerUtils.createCollection(collection);
     }
 
+    /**
+     * Retrieves all the collections that are stored in the database.
+     * @return A list containing all note collections from the database.
+     */
+    public List<NoteCollection> getAllCollections() {
+        return noteCollectionServerUtils.getAllColections();
+    }
+
+    /**
+     * Deletes a collection with a specified id.
+     * @param id The id of the collection that is to be deleted.
+     */
     public void deleteCollection(long id) {
         noteCollectionServerUtils.deleteCollection(id);
     }
 
+    /**
+     * Adds a note with a specified title to a collection with a specified id.
+     * @param id The id of the collection to which the note will be added.
+     * @param title The title of the note that is to be added to the collection.
+     */
     public void addNoteToCollection(long id, String title) {
-        noteCollectionServerUtils.addNoteToCollection(id, title);
+        ArrayList<String> data = new ArrayList<>();
+        data.add(id+"");
+        data.add(title);
+        noteCollectionServerUtils.addCollectionToNote(data);
     }
 
+    /**
+     * Adds a note with a specified title to a collection with a specified id.
+     * @param id The id of the collection that will be added to the note.
+     * @param title The title of the note to which the collection will be added.
+     */
     public void addCollectionToNote(long id, String title) {
-        noteCollectionServerUtils.addCollectionToNote(id, title);
+        ArrayList<String> data = new ArrayList<>();
+        data.add(id+"");
+        data.add(title);
+        noteCollectionServerUtils.addCollectionToNote(data);
+    }
+
+    /**
+     * Gets the NoteCollection with the specified id.
+     * @param id The id of the note that is to be fetched from the database.
+     * @return The NoteCollection with the specified id.
+     */
+    public NoteCollection getNoteCollection(long id) {
+        return noteCollectionServerUtils.getNoteCollection(id);
+    }
+
+    /**
+     * Makes the collection with the specified id the default collection.
+     * @param id The id of the note that is to be set as default.
+     */
+    public void makeDefault(long id) {
+        noteCollectionServerUtils.makeDefault(id);
+    }
+
+    /**
+     * Removes the default status from the collection with the specified id.
+     * @param id The id of the note that is going to lose its default status.
+     */
+    public void unDefault(long id) {
+        noteCollectionServerUtils.makeNotDefault(id);
+    }
+
+    /**
+     * Changes the title of the collection with the specified id to the specified title.
+     * @param id The id of the note of which the title is to be changed.
+     * @param newTitle The new title that will be assigned to the note.
+     */
+    public void changeTitle(long id, String newTitle) {
+        noteCollectionServerUtils.changeCollectionTitle(id, newTitle);
     }
 
 }

@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import server.database.NoteRepository;
 import server.service.NoteCollectionService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,8 +60,12 @@ public class NoteCollectionController {
      */
     @GetMapping("/getAllCollections")
     public ResponseEntity<List<NoteCollection>> getAllNoteCollections() {
-        List<NoteCollection> collections = noteCollectionService.getAllNoteCollections();
-        return ResponseEntity.ok(collections);
+        try {
+            List<NoteCollection> collections = noteCollectionService.getAllNoteCollections();
+            return ResponseEntity.ok(collections);
+        } catch (Exception e) {
+            return null; //temporary, to be fixed later.
+        }
     }
 
     /**
@@ -68,7 +73,7 @@ public class NoteCollectionController {
      * @param id - the id of the notecollection that is being requested
      * @return - returns the notecollection with the id, or 404 if not found.
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getCollection/{id}")
     public ResponseEntity<Optional<NoteCollection>> getNoteCollection(@PathVariable long id) {
         Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
         if (collection.isPresent()) {
@@ -83,7 +88,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to delete.
      * @return 204 no content if successful, or 404 if not found.
      */
-    @DeleteMapping("delete/{id}")
+    @DeleteMapping("/deleteCollection/{id}")
     public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -105,7 +110,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to make default.
      * @return 200 if successful, or 404 if not found.
      */
-    @PutMapping("/{id}/default")
+    @PutMapping("/makeDefault/{id}")
     public ResponseEntity<String> makeDefault(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -127,7 +132,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to make not default.
      * @return 200 ok if successful, or 404 if not found
      */
-    @PutMapping("/{id}/not-default")
+    @PutMapping("/unDefault/{id}")
     public ResponseEntity<String> makeNotDefault(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -151,8 +156,8 @@ public class NoteCollectionController {
      * @param newTitle The new title for the collection.
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
-    @PutMapping("/{id}/change-title")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, String newTitle) {
+    @PutMapping("/changeTitle/{id}")
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestBody String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -167,8 +172,17 @@ public class NoteCollectionController {
         }
     }
 
+    /**
+     * Adds a Note by title to a Collection by id.
+     * @param data The data pair of the note title and the collection id.
+     * @return HTTP 200 when succesful. HTTP 404 when either note or collection are not found,
+     *                                                  or HTTP 500 in case of an internal server error.
+     */
     @PutMapping("/addNoteToCollection")
-    public ResponseEntity<String> addNoteToCollection(@PathVariable long id, @RequestBody String title) {
+    public ResponseEntity<String> addNoteToCollection(@RequestBody ArrayList<String> data) {
+            var id = Long.parseLong(data.get(0));
+            var title = data.get(1);
+
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {

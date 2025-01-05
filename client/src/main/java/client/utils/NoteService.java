@@ -44,7 +44,8 @@ public class NoteService {
     /**
      * adds a note to the database and returns the id of the new note
      * @param note - the note that needs to be added to the database
-     * @return - returns the id of the new note and returns -1 if the note is already in the database
+     * @return - returns the id of the new note and returns -1 if
+     * the note is already in the database
      */
     public long addNote(Note note) {
         note.setId(noteServerUtils.getLatestId()+1);

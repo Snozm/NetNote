@@ -99,24 +99,24 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
         myListView.getSelectionModel().selectedItemProperty()
-        .addListener(new ChangeListener<>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observableValue, 
-            String s, String t1) {
-                if(disabled){
-                    textBox.setDisable(false);
-                    disabled = false;
-                }
-                updateNote();
-                if(myListView.getSelectionModel().getSelectedItem()!=null){
-                    String title = myListView.getSelectionModel().getSelectedItem();
-                    String text = noteService.getNoteByTitle(title).getText();
-                    textBox.setText(text);
-                    currentNote = noteService.getNoteByTitle(title);
-                    updateRender();
-                }
-            }
-        });
+                .addListener(new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> observableValue,
+                                String s, String t1) {
+                        if(disabled){
+                            textBox.setDisable(false);
+                            disabled = false;
+                        }
+                        updateNote();
+                        if(myListView.getSelectionModel().getSelectedItem()!=null){
+                            String title = myListView.getSelectionModel().getSelectedItem();
+                            String text = noteService.getNoteByTitle(title).getText();
+                            textBox.setText(text);
+                            currentNote = noteService.getNoteByTitle(title);
+                            updateRender();
+                        }
+                    }
+                });
 
     }
 
@@ -279,7 +279,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if(currentCollection==null){
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
-                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
+                noteTitles.addAll(noteService.getTitlesOfNoteList(
+                        noteService.getNotesByCollection(currentCollection)));
             }
         }
         myListView.getItems().setAll(noteTitles);
@@ -323,6 +324,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         isSearching = false;
     }
 
+    /**
+     * Temporary method to test some ...
+     */
     public void testBullshit() {
 
     }
@@ -339,12 +343,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
-                        if(!isSearching) {
-                            noteTitles.clear();
-                            noteTitles.addAll(noteService.getNotesFromServer());
-                            refreshNoteList();
-                        }
+                    updateNote();
+                    if(!isSearching) {
+                        noteTitles.clear();
+                        noteTitles.addAll(noteService.getNotesFromServer());
+                        refreshNoteList();
+                    }
 
                 });
                 Thread.sleep(5000);

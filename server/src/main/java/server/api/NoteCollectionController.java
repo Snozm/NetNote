@@ -24,7 +24,8 @@ public class NoteCollectionController {
      * @param noteRepository The Notes from the database.
      */
     @Autowired
-    public NoteCollectionController(NoteCollectionService noteCollectionService, NoteRepository noteRepository) {
+    public NoteCollectionController(NoteCollectionService noteCollectionService,
+                                    NoteRepository noteRepository) {
         this.noteCollectionService = noteCollectionService;
         this.noteRepository = noteRepository;
     }
@@ -157,7 +158,8 @@ public class NoteCollectionController {
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
     @PutMapping("/changeTitle/{id}")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestBody String newTitle) {
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id,
+                                                        @RequestBody String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -176,12 +178,12 @@ public class NoteCollectionController {
      * Adds a Note by title to a Collection by id.
      * @param data The data pair of the note title and the collection id.
      * @return HTTP 200 when succesful. HTTP 404 when either note or collection are not found,
-     *                                                  or HTTP 500 in case of an internal server error.
+     *                                  or HTTP 500 in case of an internal server error.
      */
     @PutMapping("/addNoteToCollection")
     public ResponseEntity<String> addNoteToCollection(@RequestBody ArrayList<String> data) {
-            var id = Long.parseLong(data.get(0));
-            var title = data.get(1);
+        var id = Long.parseLong(data.get(0));
+        var title = data.get(1);
 
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -190,12 +192,15 @@ public class NoteCollectionController {
                 if (note.isPresent()) {
                     noteCollectionService.addNoteToCollection(id, title);
                     //noteCollectionService.addCollectionToNote(id, title);
-                    return ResponseEntity.ok("Note added successfully to collection: " + collection.get().getTitle());
+                    return ResponseEntity.ok("Note added successfully to collection: "
+                            + collection.get().getTitle());
                 } else {
-                    return ResponseEntity.status(404).body("Note with title " + title + " not found.");
+                    return ResponseEntity.status(404).body("Note with title " + title
+                            + " not found.");
                 }
             } else {
-                return ResponseEntity.status(404).body("NoteCollection with id " + id + " not found.");
+                return ResponseEntity.status(404).body("NoteCollection with id " + id
+                        + " not found.");
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Server error: " + e.getMessage());

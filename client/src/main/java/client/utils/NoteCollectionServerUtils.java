@@ -101,7 +101,8 @@ public class NoteCollectionServerUtils {
     }
 
     /**
-     * Removes the default status from the note with the specified id iff this collection is currently the default collection.
+     * Removes the default status from the note with the specified id iff
+     * this collection is currently the default collection.
      * @param id The id of the collection that is to be unmarked as default.
      */
     public void makeNotDefault(long id) {

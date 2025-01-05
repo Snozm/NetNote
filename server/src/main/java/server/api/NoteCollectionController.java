@@ -1,6 +1,5 @@
 package server.api;
 
-import commons.Note;
 import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +33,7 @@ public class NoteCollectionController {
      * @param title - the notecollection that needs to be saved
      * @return - returns the notecollection that was saved
      */
-    @PostMapping
+    @PostMapping("/createNoteCollection")
     public ResponseEntity<String> createNoteCollection(@RequestBody String title) {
         // Check if collection with title already exists.
         List<NoteCollection> allCollections = noteCollectionService.getAllNoteCollections();
@@ -58,7 +57,7 @@ public class NoteCollectionController {
      * gets all the notecollections saved in the database
      * @return - returns all the notecollections
      */
-    @GetMapping
+    @GetMapping("/getAllCollections")
     public ResponseEntity<List<NoteCollection>> getAllNoteCollections() {
         List<NoteCollection> collections = noteCollectionService.getAllNoteCollections();
         return ResponseEntity.ok(collections);
@@ -84,7 +83,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to delete.
      * @return 204 no content if successful, or 404 if not found.
      */
-    @DeleteMapping("/{id}")
+    @DeleteMapping("delete/{id}")
     public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -176,7 +175,7 @@ public class NoteCollectionController {
                 var note = noteRepository.findByTitle(title);
                 if (note.isPresent()) {
                     noteCollectionService.addNoteToCollection(id, title);
-                    noteCollectionService.addCollectionToNote(id, title);
+                    //noteCollectionService.addCollectionToNote(id, title);
                     return ResponseEntity.ok("Note added successfully to collection: " + collection.get().getTitle());
                 } else {
                     return ResponseEntity.status(404).body("Note with title " + title + " not found.");

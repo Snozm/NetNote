@@ -1,6 +1,5 @@
 package server.service;
 
-import commons.Note;
 import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -114,13 +113,5 @@ public class NoteCollectionService {
         }
     }
 
-    public void addCollectionToNote(long id, String title) {
-        var collection = noteCollectionRepository.findById(id);
-        if(collection.isPresent()) {
-            var note = noteRepository.findByTitle(title);
-            if(note.isPresent()) {
-                note.get().addCollection(collection.get());
-            }
-        }
-    }
+
 }

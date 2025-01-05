@@ -29,7 +29,7 @@ import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteServerUtils {
 
-    private static final String SERVER = "http://localhost:8080/";
+    private static final String SERVER = UtilsServerString.SERVER;
 
     /**
      * Sends a GET request to the server to get all the notes in the database

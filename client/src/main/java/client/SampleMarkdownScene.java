@@ -1,5 +1,6 @@
 package client;
 
+import client.utils.NoteCollectionServerUtils;
 import client.utils.NoteServerUtils;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -14,6 +15,7 @@ import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.WebApplicationException;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -30,14 +32,20 @@ import javafx.scene.control.TextField;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.apache.commons.io.FileUtils;
 
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.*;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
     private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils =
+            new NoteCollectionServerUtils();
     private final List<String> noteTitles = new ArrayList<>();
     @FXML
     private TextArea textBox;
@@ -57,6 +65,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
+
+    // this string keeps track of the user's unique basic collection
+    // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
+    private String userCollection;
 
     /**
      * Options and settings for the FlexMark parser
@@ -89,6 +101,57 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         launch(args);
     }
 
+    // TODO: split apart into business logic file
+    private void writeFile(){
+        // TODO: use collections list contents for string
+        List<String> collections = new ArrayList<>();
+        collections.add("test");
+
+        File file = new File("Config.json");
+
+        try {
+            if(!file.exists()) {
+                int totalUsers = noteCollectionServerUtils.
+                        getCollectionByTitleContaining("user_collection_").size();
+                userCollection = "user_collection_" + totalUsers;
+                NoteCollection collection = new NoteCollection(userCollection, false);
+                noteCollectionServerUtils.addCollection(collection);
+            }
+
+            String[] jsonString = {"{\"collections\": [\"" + userCollection + "\""};
+            collections.forEach(col -> jsonString[0] += ", \"" + col + "\"");
+            jsonString[0] += "]}";
+
+            FileUtils.writeStringToFile(file, jsonString[0], StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Something went wrong while writing to config file.");
+            e.printStackTrace();
+        }
+
+    }
+    // TODO: split apart into business logic file
+    private void readFile(){
+        File file = new File("Config.json");
+        try {
+            String jsonString;
+            if(!file.exists()) {
+                int totalUsers = noteCollectionServerUtils.
+                        getCollectionByTitleContaining("user_collection_").size();
+                userCollection = "user_collection_" + totalUsers;
+                NoteCollection collection = new NoteCollection(userCollection, false);
+                noteCollectionServerUtils.addCollection(collection);
+                jsonString = userCollection;
+            }
+            else{
+                jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            }
+            // TODO: convert string to the contents of the collections list
+            System.out.println("JSON String: " + jsonString);
+        } catch (IOException e) {
+            System.out.println("Something went wrong while reading from config file.");
+            e.printStackTrace();
+        }
+    }
 
     /**
      * Initializes the listView and loads the appropriate note into the textbox
@@ -97,6 +160,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
+        readFile();
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<String>() {
                     @Override

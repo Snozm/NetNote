@@ -4,6 +4,7 @@ import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.database.NoteCollectionRepository;
 import server.service.NoteCollectionService;
 
 import java.util.List;
@@ -14,14 +15,19 @@ import java.util.Optional;
 public class NoteCollectionController {
 
     private final NoteCollectionService noteCollectionService;
+    private final NoteCollectionRepository noteCollectionRepository;
 
     /**
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
+     * @param noteCollectionRepository The Note Collection Repository that
+     * will be used as a database
      */
     @Autowired
-    public NoteCollectionController(NoteCollectionService noteCollectionService) {
+    public NoteCollectionController(NoteCollectionService noteCollectionService,
+                                    NoteCollectionRepository noteCollectionRepository) {
         this.noteCollectionService = noteCollectionService;
+        this.noteCollectionRepository = noteCollectionRepository;
     }
 
     /**
@@ -47,6 +53,16 @@ public class NoteCollectionController {
             return ResponseEntity.status(500).body("Server error: Unable to create collection. "
                     + e.getMessage());
         }
+    }
+
+    /**
+     * saves a new collection in the database
+     * @param collection - the collection that needs to be saved
+     * @return - returns the collection that was saved
+     */
+    @PostMapping("/add")
+    public NoteCollection createNoteCollection(@RequestBody NoteCollection collection) {
+        return noteCollectionRepository.save(collection);
     }
 
     /**
@@ -161,5 +177,15 @@ public class NoteCollectionController {
             return ResponseEntity.status(500).body("Server error: " +
                     "Unable to change collection title. " + e.getMessage());
         }
+    }
+
+    /**
+     * Gets all collections from the database that have a given partial title
+     * @param title the partial title that the collections should be fetched by
+     * @return a List of all found collections with the given partial title
+     */
+    @GetMapping("/getByTitleContaining/{title}")
+    public List<NoteCollection> getNoteByTitleContaining(@PathVariable String title) {
+        return noteCollectionRepository.findByTitleContaining(title);
     }
 }

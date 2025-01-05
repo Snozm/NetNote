@@ -70,7 +70,7 @@ public class NoteCollectionServerUtils {
      */
     public List<NoteCollection> getAllColections() {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/getAllColections") //
+                .target(SERVER).path("api/note-collections/getAllCollections") //
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<>() {
                 });

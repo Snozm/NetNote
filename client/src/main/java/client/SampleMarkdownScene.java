@@ -1,5 +1,6 @@
 package client;
 
+import client.utils.NoteCollectionService;
 import client.utils.NoteService;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -14,6 +15,7 @@ import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.WebApplicationException;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -23,10 +25,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -38,16 +37,20 @@ import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
     private final NoteService noteService = new NoteService();
+    private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
+    private final List<String> collections = new ArrayList<>();
+    
     @FXML
     private TextArea textBox;
     @FXML
     private WebView renderBox;
     @FXML
     private ListView<String> myListView;
-
     @FXML
     private TextField searchTextBox;
+    @FXML
+    private ComboBox<String> collectionComboBox;
 
     private boolean isSearching = false;
 
@@ -98,6 +101,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
+        refreshCollections();
+        
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -118,6 +123,40 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     }
                 });
 
+        collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    if ("Edit Collections ...".equals(newValue)) {
+                        openEditColectionsPopup();
+                    } else if ("All".equals(newValue)) {
+                        currentCollection = null;
+                        refreshNoteList();
+                    } else {
+                        currentCollection = newValue;
+                        refreshNoteList();
+                    }
+                });
+    }
+
+    /**
+     * Open the edit collections popup.
+     */
+    private void openEditColectionsPopup() {
+        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+    }
+
+    /**
+     * Refreshes all note collections.
+     */
+    public void refreshCollections() {
+        collections.clear();
+        collections.add("All");
+        collections.add("Edit Collections ...");
+        collections.addAll(noteCollectionService.getAllCollections()
+                .stream()
+                .map(NoteCollection::getTitle)
+                .toList());
+        collectionComboBox.getItems().setAll(collections);
+        collectionComboBox.getSelectionModel().select("All");
     }
 
     /**

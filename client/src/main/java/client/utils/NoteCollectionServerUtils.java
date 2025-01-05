@@ -16,6 +16,7 @@ public class NoteCollectionServerUtils {
 
     /**
      * Sends a POST request to the server to create a new collection in the database.
+     * @param collection The note collection that is to be created.
      */
     public void createCollection(NoteCollection collection) {
         ClientBuilder.newClient(new ClientConfig()) //

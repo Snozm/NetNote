@@ -83,6 +83,19 @@ public class NoteServerUtils {
     }
 
     /**
+     * sends a GET request to the server to get notes that are saved in a certain collection
+     * @param collection - name of the collection of interest.
+     * @return - return a list of notes that is saved on the database in that collection
+     */
+    public List<Note> getNotesByCollection(String collection) {
+        String path = "api/notes/getByCollection/" + collection;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
+    /**
      * Sends a GET request to the server to get a certain note by its title from the database.
      * @param title The note title.
      * @return The note with that title.
@@ -134,18 +147,6 @@ public class NoteServerUtils {
                 .get(new GenericType<List<Note>>() {});
     }
 
-    /**
-     * sends a GET request to the server to get notes that are saved in a certain collection
-     * @param collection - the collection the requested notes are saved in
-     * @return - return a list of notes that is saved on the database in that collection
-     */
-    public List<Note> getNotesByCollection(String collection) {
-        String path = "api/notes/getByCollection/" + collection;
-        return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
-                .request(APPLICATION_JSON)
-                .get(new GenericType<List<Note>>() {});
-    }
     /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.

@@ -1,6 +1,8 @@
 package client;
 
 import client.utils.NoteServerUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -30,8 +32,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.apache.commons.io.FileUtils;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.net.URL;
 import java.util.*;
@@ -348,6 +353,31 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    public void writeFile(List<Collection> collections){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString = mapper.writeValueAsString(collections);
+            FileUtils.writeStringToFile(file, jsonString);
+        } catch (IOException e) {
+            System.err.println("Something went wrong while writing to config file.");
+            e.printStackTrace();
+        }
+    }
+
+    public void readFile(){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            List<Collection> collections = mapper.readValue(jsonString, new TypeReference<>() {
+            });
+        } catch (IOException e) {
+            System.err.println("Something went wrong while reading from config file.");
+            e.printStackTrace();
         }
     }
 

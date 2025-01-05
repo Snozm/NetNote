@@ -16,6 +16,7 @@ import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.WebApplicationException;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -356,28 +357,37 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
-    public void writeFile(List<Collection> collections){
+    /**
+     * Gets a List with all NoteCollections and writes this to the local Config file
+     * @param collections - The List with all NoteCollections made by the user
+     */
+    public void writeFile(List<NoteCollection> collections){
         File file = new File("Config.json");
         ObjectMapper mapper = new ObjectMapper();
         try {
             String jsonString = mapper.writeValueAsString(collections);
             FileUtils.writeStringToFile(file, jsonString);
         } catch (IOException e) {
-            System.err.println("Something went wrong while writing to config file.");
-            e.printStackTrace();
+            System.out.println("Something went wrong while writing to config file.");
+            throw new RuntimeException(e);
         }
     }
 
-    public void readFile(){
+    /**
+     * Returns the List made from reading the Config file where all the NoteCollections made by the user are stored.
+     * @return - The List with all the NoteCollections made by the user
+     */
+    public List<NoteCollection> readFile(){
         File file = new File("Config.json");
         ObjectMapper mapper = new ObjectMapper();
         try {
             String jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
-            List<Collection> collections = mapper.readValue(jsonString, new TypeReference<>() {
+            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
             });
+            return collections;
         } catch (IOException e) {
-            System.err.println("Something went wrong while reading from config file.");
-            e.printStackTrace();
+            System.out.println("Something went wrong while reading from config file.");
+            throw new RuntimeException(e);
         }
     }
 

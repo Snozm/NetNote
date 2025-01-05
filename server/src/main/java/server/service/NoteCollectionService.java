@@ -1,10 +1,12 @@
 package server.service;
 
+import commons.Note;
 import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.NoteCollectionRepository;
+import server.database.NoteRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,14 +14,16 @@ import java.util.Optional;
 @Service
 public class NoteCollectionService {
     private final NoteCollectionRepository noteCollectionRepository;
+    private final NoteRepository noteRepository;
 
     /**
      * Constructor for the Note Collection Service.
      * @param noteCollectionRepository The Note Collections from the database.
      */
     @Autowired
-    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository) {
+    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository, NoteRepository noteRepository) {
         this.noteCollectionRepository = noteCollectionRepository;
+        this.noteRepository = noteRepository;
     }
 
     /**
@@ -94,5 +98,28 @@ public class NoteCollectionService {
     public void changeCollectionTitle(long id, String newTitle) {
         noteCollectionRepository.findById(id)
                 .ifPresent(noteCollection -> noteCollection.setTitle(newTitle));
+    }
+
+    /**
+     * Add a note to a collection.
+     * @param id The ID of the Note Collection.
+     * @param title The title of the note that is to be added to the collection.
+     */
+    public void addNoteToCollection(long id, String title) {
+        var note = noteRepository.findByTitle(title);
+        if(note.isPresent()) {
+            noteCollectionRepository.findById(id)
+                    .ifPresent(noteCollection -> noteCollection.addNote(note.get()));
+        }
+    }
+
+    public void addCollectionToNote(long id, String title) {
+        var collection = noteCollectionRepository.findById(id);
+        if(collection.isPresent()) {
+            var note = noteRepository.findByTitle(title);
+            if(note.isPresent()) {
+                note.get().addCollection(collection.get());
+            }
+        }
     }
 }

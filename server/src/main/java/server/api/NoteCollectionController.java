@@ -1,9 +1,11 @@
 package server.api;
 
+import commons.Note;
 import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.database.NoteRepository;
 import server.service.NoteCollectionService;
 
 import java.util.List;
@@ -14,18 +16,20 @@ import java.util.Optional;
 public class NoteCollectionController {
 
     private final NoteCollectionService noteCollectionService;
+    private final NoteRepository noteRepository;
 
     /**
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
      */
     @Autowired
-    public NoteCollectionController(NoteCollectionService noteCollectionService) {
+    public NoteCollectionController(NoteCollectionService noteCollectionService, NoteRepository noteRepository) {
         this.noteCollectionService = noteCollectionService;
+        this.noteRepository = noteRepository;
     }
 
     /**
-     * saves a new notecollection in the database
+     * saves a new notecollection in the databased
      * @param title - the notecollection that needs to be saved
      * @return - returns the notecollection that was saved
      */
@@ -160,6 +164,27 @@ public class NoteCollectionController {
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Server error: " +
                     "Unable to change collection title. " + e.getMessage());
+        }
+    }
+
+    @PutMapping("/addNoteToCollection")
+    public ResponseEntity<String> addNoteToCollection(@PathVariable long id, @RequestBody String title) {
+        try {
+            Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
+            if (collection.isPresent()) {
+                var note = noteRepository.findByTitle(title);
+                if (note.isPresent()) {
+                    noteCollectionService.addNoteToCollection(id, title);
+                    noteCollectionService.addCollectionToNote(id, title);
+                    return ResponseEntity.ok("Note added successfully to collection: " + collection.get().getTitle());
+                } else {
+                    return ResponseEntity.status(404).body("Note with title " + title + " not found.");
+                }
+            } else {
+                return ResponseEntity.status(404).body("NoteCollection with id " + id + " not found.");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Server error: " + e.getMessage());
         }
     }
 }

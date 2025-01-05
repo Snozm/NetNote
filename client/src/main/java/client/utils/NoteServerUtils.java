@@ -21,7 +21,9 @@ import java.net.ConnectException;
 import java.util.List;
 
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
@@ -134,6 +136,10 @@ public class NoteServerUtils {
                 .get(new GenericType<List<Note>>() {});
     }
 
+    public void createCollection(String title) {
+        String path = "api/notes/createCollection/" + title;
+    }
+
     /**
      * sends a GET request to the server to get notes that are saved in a certain collection
      * @param collection - the collection the requested notes are saved in
@@ -146,6 +152,22 @@ public class NoteServerUtils {
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<Note>>() {});
     }
+
+
+    /**
+     * sends a GET request to the server to get notes that are saved in a certain collection
+     * @param id - The id of the collection to which the note should be added.
+     * @param title - The title of the note that has to be added to a collection.
+     */
+    public void addNoteToCollection(long id , String title) {
+        ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/note-collections/addNoteToCollection") //
+                .queryParam("id", id)
+                .queryParam("title", title)
+                .request(APPLICATION_JSON) //
+                .put(Entity.entity(title, APPLICATION_JSON));
+    }
+
     /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.

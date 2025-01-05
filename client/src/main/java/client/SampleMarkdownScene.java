@@ -323,6 +323,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         isSearching = false;
     }
 
+    public void testBullshit() {
+
+    }
+
     /**
      * Sends the state of the note to the database and refreshes the note listView every 5 seconds,
      * the latter of which happens if the scene isn't in a searching state

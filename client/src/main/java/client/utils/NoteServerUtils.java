@@ -83,6 +83,19 @@ public class NoteServerUtils {
     }
 
     /**
+     * sends a GET request to the server to get notes that are saved in a certain collection
+     * @param collection - name of the collection of interest.
+     * @return - return a list of notes that is saved on the database in that collection
+     */
+    public List<Note> getNotesByCollection(String collection) {
+        String path = "api/notes/getByCollection/" + collection;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
+    /**
      * Sends a GET request to the server to get a certain note by its title from the database.
      * @param title The note title.
      * @return The note with that title.

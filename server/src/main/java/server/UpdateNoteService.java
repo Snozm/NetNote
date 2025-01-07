@@ -19,7 +19,21 @@ public class UpdateNoteService {
     @Autowired
     private TagRepository tagRepository;
 
+    /**
+     * Constructor of the update note service
+     * @param noteRepository - the note repository that will be used
+     */
+    public UpdateNoteService(NoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
 
+
+    /**
+     * Update the title and content of a certain note and save it in the database.
+     * @param note The note to update.
+     * @param title The note title.
+     * @param text The note text content.
+     */
     public void updateNote(Note note, String title, String text) {
         note.setText(text);
         note.setTitle(title);
@@ -32,10 +46,11 @@ public class UpdateNoteService {
      * @param text - the new text
      * @return - returns the updated that is saved in the database
      */
-    public Note updateNoteContent(Long id, String text){
+    public Note updateNoteContent(long id, String text){
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
         note.setText(text);
+        System.out.println(id);
         return noteRepository.save(note);
     }
 
@@ -45,7 +60,7 @@ public class UpdateNoteService {
      * @param title - the new title
      * @return - returns the updated that is saved in the database
      */
-    public Note updateNoteTitle(Long id, String title){
+    public Note updateNoteTitle(long id, String title){
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
         note.setTitle(title);

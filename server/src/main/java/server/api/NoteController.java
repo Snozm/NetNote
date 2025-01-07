@@ -23,8 +23,8 @@ public class NoteController {
 
     private final NoteRepository noteRepository;
     /**
-     * constructor of the notecontroller
-     * @param noteRepository - the noterepo that will be used
+     * constructor of the noteController
+     * @param noteRepository - the noteRepository that will be used
      */
     public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
@@ -56,13 +56,36 @@ public class NoteController {
         }
     }
 
-    @PutMapping("/update")
+    /**
+     * Update a specific note by its title.
+     * @param title The note title.
+     * @param text The note text content.
+     */
+    @PutMapping("/updateByTitle")
     public void updateNoteByTitle(@RequestParam String title, @RequestParam String text) {
         var note = noteRepository.findByTitle(title);
         if (note.isPresent()) { //cannot provide an optional to the remove method
             updateNoteService.updateNote(note.get(), title, text);
         } else {
             throw new NoteNotFoundException("Could not find note with title " + title);
+        }
+    }
+
+    /**
+     * Update a specific note by its id.
+     * @param title The note title.
+     * @param text The note text content.
+     * @param id The note id.
+     */
+    @PutMapping("/update")
+    public void updateNote(@RequestParam String title, @RequestParam String text,
+                           @RequestParam long id) {
+        var note = noteRepository.findById(id);
+        if (note.isPresent()) { //cannot provide an optional to the remove method
+            updateNoteService.updateNoteContent(id, text);
+            updateNoteService.updateNoteTitle(id, title);
+        } else {
+            throw new NoteNotFoundException("Could not find note with id " + id);
         }
     }
 
@@ -157,5 +180,37 @@ public class NoteController {
             return noteRepository.findByTitle(title).get();
         }
         return null;
+    }
+
+    /**
+     * gets the latest (or biggest) id that is saved in the database
+     * @return - returns the id
+     */
+    @GetMapping("latestId/")
+    public long getLatestId() {
+        if(noteRepository.getMaxId().isPresent()){
+            return noteRepository.getMaxId().get();
+        }
+        return -1;
+    }
+
+    /**
+     * Gets all notes from the database that have a given partial title
+     * @param title the partial title that the notes should be fetched by
+     * @return a List of all found notes with the given partial title
+     */
+    @GetMapping("/getByTitleContaining/{title}")
+    public List<Note> getNoteByTitleContaining(@PathVariable String title) {
+        return noteRepository.findByTitleContaining(title);
+    }
+
+    /**
+     * Gets all notes from the database that have a given partial text
+     * @param text the partial text that the notes should be fetched by
+     * @return a List of all found notes with the given partial text
+     */
+    @GetMapping("/getByTextContaining/{text}")
+    public List<Note> getNoteByTextContaining(@PathVariable String text) {
+        return noteRepository.findByTextContaining(text);
     }
 }

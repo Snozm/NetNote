@@ -42,3 +42,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Stack trace ###
+/h2-database.trace.db

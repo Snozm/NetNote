@@ -16,16 +16,18 @@ import java.util.Optional;
 @RequestMapping("api/tags")
 public class TagController {
 
-    @Autowired
-    private UpdateTagService updateTagService;
+
+    private final UpdateTagService updateTagService;
     private final TagRepository tagRepository;
 
     /**
      * Constructor for the TagController
      * @param tagRepository - the tag repository where all tags are stored
      */
-    public TagController(TagRepository tagRepository){
+    @Autowired
+    public TagController(TagRepository tagRepository, UpdateTagService updateTageService){
         this.tagRepository = tagRepository;
+        this.updateTagService = updateTageService;
     }
 
     /**

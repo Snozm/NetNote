@@ -18,6 +18,7 @@ Agenda Items :
   * How is everyone coming along with completing the issues of last week? (5 min)
   * What went wrong during the break, how come we couldn't finish all issues? (10 min)
   * What will we change in the up-and-coming weeks when looking at how the previous one went? (5 min)
+  * Discuss the feedback from the Technology assignment, what possible changes should we make? (10min)
   * Make necessary changes to the existing issues/milestones or add new ones (10 min)
 - Summarize action points : Who , what , when ? (5 min )
 - Feedback round : What went well and what can be improved next time ? (3 min )

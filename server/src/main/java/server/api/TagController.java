@@ -23,6 +23,7 @@ public class TagController {
     /**
      * Constructor for the TagController
      * @param tagRepository - the tag repository where all tags are stored
+     * @param updateTageService - the service used to update tags
      */
     @Autowired
     public TagController(TagRepository tagRepository, UpdateTagService updateTageService){

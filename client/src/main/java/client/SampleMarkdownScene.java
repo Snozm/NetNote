@@ -1,5 +1,7 @@
 package client;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import client.utils.NoteService;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -14,6 +16,7 @@ import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.WebApplicationException;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -30,8 +33,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.apache.commons.io.FileUtils;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.net.URL;
 import java.util.*;
@@ -353,4 +359,39 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             throw new RuntimeException(e);
         }
     }
+
+    /**
+     * Gets a List with all NoteCollections and writes this to the local Config file
+     * @param collections - The List with all NoteCollections made by the user
+     */
+    public void writeFile(List<NoteCollection> collections){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString = mapper.writeValueAsString(collections);
+            FileUtils.writeStringToFile(file, jsonString);
+        } catch (IOException e) {
+            System.out.println("Something went wrong while writing to config file.");
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Returns the List made from reading the Config file where all the NoteCollections made by the user are stored.
+     * @return - The List with all the NoteCollections made by the user
+     */
+    public List<NoteCollection> readFile(){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
+            });
+            return collections;
+        } catch (IOException e) {
+            System.out.println("Something went wrong while reading from config file.");
+            throw new RuntimeException(e);
+        }
+    }
+
 }

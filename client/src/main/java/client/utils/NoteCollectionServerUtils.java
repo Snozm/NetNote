@@ -31,7 +31,7 @@ public class NoteCollectionServerUtils {
 
     /**
      * Sends a DELETE request to the server to delete a NoteCollection from the database
-     z* @param id the id of the NoteCollection that should be deleted from the database
+     * @param id the id of the NoteCollection that should be deleted from the database
      */
     public void deleteCollection(long id) {
         ClientBuilder.newClient(new ClientConfig())

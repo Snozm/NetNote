@@ -81,6 +81,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
     private String currentCollection;
+    private String collectionRN;
 
     /**
      * Options and settings for the FlexMark parser
@@ -409,6 +410,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             comboBox.getItems().clear();
         }
     }
+
+    public void comboBoxSelection(ComboBox<String> comboBox) {
+        comboBox.setOnAction(event -> {
+            collectionRN = (String) comboBox.getSelectionModel().getSelectedItem();
+        });
+        System.out.println(collectionRN);
+    }
     /**
      * Quits the "searching state" of the scene, allowing automatic refreshes to resume
      */
@@ -432,6 +440,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             while (true) {
                 Platform.runLater(() -> {
                         loadComboBox(colDropDown);
+                        comboBoxSelection(colDropDown);
                         updateNote();
                         if(!isSearching) {
                             noteTitles.clear();

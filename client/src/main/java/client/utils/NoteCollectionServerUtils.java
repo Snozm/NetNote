@@ -26,7 +26,7 @@ public class NoteCollectionServerUtils {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/createNoteCollection") //
                 .request(APPLICATION_JSON) //
-                .post(Entity.entity(collection, APPLICATION_JSON));
+                .post(Entity.entity(collection, APPLICATION_JSON), NoteCollection.class);
     }
 
     /**

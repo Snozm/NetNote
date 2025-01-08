@@ -375,6 +375,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     public void loadComboBox(ComboBox<String> comboBox) {
+        comboBox.getItems().clear();
         var allCollectionList = noteCollectionService.getAllCollections();
         if (allCollectionList != null) {
             for(NoteCollection collection : allCollectionList) {

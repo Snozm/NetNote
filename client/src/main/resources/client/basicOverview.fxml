@@ -40,6 +40,5 @@
         </Label>
       <Text layoutX="369.0" layoutY="20.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Collection:" wrappingWidth="58.0" />
       <ComboBox fx:id="colDropDown" layoutX="436.0" layoutY="3.0" prefHeight="24.0" prefWidth="148.0" />
-      <Label layoutX="103.0" layoutY="30.0" text="Label" />
     </children>
 </Pane>

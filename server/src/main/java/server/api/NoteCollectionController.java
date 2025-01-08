@@ -32,27 +32,12 @@ public class NoteCollectionController {
 
     /**
      * saves a new notecollection in the databased
-     * @param title - the notecollection that needs to be saved
+     * @param collection - the notecollection that needs to be saved
      * @return - returns the notecollection that was saved
      */
     @PostMapping("/createNoteCollection")
-    public ResponseEntity<String> createNoteCollection(@RequestBody String title) {
-        // Check if collection with title already exists.
-        List<NoteCollection> allCollections = noteCollectionService.getAllNoteCollections();
-        boolean exists = allCollections
-                .stream()
-                .anyMatch(c -> c.getTitle().equals(title));
-        if (exists) {
-            return ResponseEntity.status(409).body("A collection with this title already exists.");
-        }
-        // Try to create collection, else show server error.
-        try {
-            NoteCollection created = noteCollectionService.createNoteCollection(title);
-            return ResponseEntity.ok("Collection created successfully: " + created.getTitle());
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Server error: Unable to create collection. "
-                    + e.getMessage());
-        }
+    public ResponseEntity<NoteCollection> createNoteCollection(@RequestBody NoteCollection collection) {
+        return ResponseEntity.ok(noteCollectionService.createNoteCollection(collection));
     }
 
     /**

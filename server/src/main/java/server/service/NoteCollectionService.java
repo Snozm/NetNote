@@ -31,12 +31,11 @@ public class NoteCollectionService {
     /**
      * Logic for creating a new Note Collection in the database.
      * A new Note Collection is set as non-default during creation.
-     * @param title Title for the new Note Collection.
+     * @param collection Title for the new Note Collection.
      * @return Database with the new added Note Collection.
      */
-    public NoteCollection createNoteCollection(String title) {
-        NoteCollection noteCollection = new NoteCollection(title, false);
-        return noteCollectionRepository.save(noteCollection);
+    public NoteCollection createNoteCollection(NoteCollection collection) {
+        return noteCollectionRepository.save(collection);
     }
 
     /**

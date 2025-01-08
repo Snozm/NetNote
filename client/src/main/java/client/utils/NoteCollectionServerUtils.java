@@ -4,7 +4,6 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import commons.NoteCollection;
@@ -12,6 +11,7 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteCollectionServerUtils {
@@ -26,12 +26,12 @@ public class NoteCollectionServerUtils {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/createNoteCollection") //
                 .request(APPLICATION_JSON) //
-                .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
+                .post(Entity.entity(collection, APPLICATION_JSON));
     }
 
     /**
      * Sends a DELETE request to the server to delete a NoteCollection from the database
-     * @param id the id of the NoteCollection that should be deleted from the database
+     z* @param id the id of the NoteCollection that should be deleted from the database
      */
     public void deleteCollection(long id) {
         ClientBuilder.newClient(new ClientConfig())
@@ -68,7 +68,7 @@ public class NoteCollectionServerUtils {
      * Gets all the collections that are saved in the database.
      * @return A list of all collections that are saved in the database.
      */
-    public List<NoteCollection> getAllColections() {
+    public List<NoteCollection> getAllCollections() {
         return ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/getAllCollections") //
                 .request(APPLICATION_JSON) //

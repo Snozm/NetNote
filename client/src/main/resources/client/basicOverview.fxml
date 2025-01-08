@@ -9,13 +9,14 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 <?import javafx.scene.web.WebView?>
 
 <Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.SampleMarkdownScene">
     <children>
-        <WebView layoutX="365.0" layoutY="24.0" prefHeight="35.0" prefWidth="235.0" />
-        <TextField fx:id="searchTextBox" layoutY="2.0" onKeyPressed="#resetSearch" prefHeight="25.0" prefWidth="260.0" />
-        <Button fx:id="searchButton" layoutX="260.0" layoutY="2.0" mnemonicParsing="false" onAction="#search" prefHeight="25.0" prefWidth="65.0" text="Search" />
+        <WebView layoutX="365.0" layoutY="30.0" prefHeight="34.0" prefWidth="235.0" />
+        <TextField fx:id="searchTextBox" layoutX="5.0" layoutY="2.0" onKeyPressed="#resetSearch" prefHeight="25.0" prefWidth="285.0" />
+        <Button fx:id="searchButton" layoutX="289.0" layoutY="2.0" mnemonicParsing="false" onAction="#search" prefHeight="25.0" prefWidth="65.0" text="Search" />
         <ButtonBar buttonMinWidth="25.0" layoutX="-17.0" layoutY="368.0" prefHeight="35.0" prefWidth="143.0">
             <buttons>
                 <Button minWidth="0.0" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="182.0" text="+" />
@@ -37,5 +38,8 @@
                 <Font size="14.0" />
             </font>
         </Label>
+      <Text layoutX="369.0" layoutY="20.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Collection:" wrappingWidth="58.0" />
+      <ComboBox fx:id="colDropDown" layoutX="436.0" layoutY="3.0" prefHeight="24.0" prefWidth="148.0" />
+      <Label layoutX="103.0" layoutY="30.0" text="Label" />
     </children>
 </Pane>

@@ -1,5 +1,6 @@
 package client.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import commons.NoteCollection;
 import org.jvnet.hk2.annotations.Service;
 
@@ -16,9 +17,8 @@ public class NoteCollectionService {
      * Creates a new collection with a set title.
      * @param title The new title for the collection.
      */
-    public void createCollection(String title) {
-        var collection = new NoteCollection(title, false);
-        noteCollectionServerUtils.createCollection(collection);
+    public void createCollection(String title) throws JsonProcessingException {
+        noteCollectionServerUtils.createCollection(new NoteCollection(title, false));
     }
 
     /**
@@ -26,7 +26,7 @@ public class NoteCollectionService {
      * @return A list containing all note collections from the database.
      */
     public List<NoteCollection> getAllCollections() {
-        return noteCollectionServerUtils.getAllColections();
+        return noteCollectionServerUtils.getAllCollections();
     }
 
     /**

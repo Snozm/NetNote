@@ -1,9 +1,10 @@
 package client;
 
-import client.utils.NoteCollectionService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.utils.NoteService;
+import client.utils.NoteCollectionService;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -23,11 +24,15 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -45,17 +50,23 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
-    
+
     @FXML
     private TextArea textBox;
+
     @FXML
     private WebView renderBox;
+
     @FXML
     private ListView<String> myListView;
+
     @FXML
     private TextField searchTextBox;
     @FXML
     private ComboBox<String> collectionComboBox;
+
+    @FXML
+    private ComboBox<String> colDropDown;
 
     private boolean isSearching = false;
 
@@ -106,8 +117,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
+        loadComboBox(colDropDown);
         refreshCollections();
-        
+
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -323,8 +335,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if(currentCollection==null){
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
-                noteTitles.addAll(noteService.getTitlesOfNoteList(
-                        noteService.getNotesByCollection(currentCollection)));
+                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
             }
         }
         myListView.getItems().setAll(noteTitles);
@@ -358,6 +369,19 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
+
+    public void createCollection(String title) throws JsonProcessingException {
+        noteCollectionService.createCollection(title);
+    }
+
+    public void loadComboBox(ComboBox<String> comboBox) {
+        var allCollectionList = noteCollectionService.getAllCollections();
+        if (allCollectionList != null) {
+            for(NoteCollection collection : allCollectionList) {
+                comboBox.getItems().add(collection.getTitle());
+            }
+        }
+    }
     /**
      * Quits the "searching state" of the scene, allowing automatic refreshes to resume
      */
@@ -366,13 +390,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         noteTitles.addAll(noteService.getNotesFromServer());
         refreshNoteList();
         isSearching = false;
-    }
-
-    /**
-     * Temporary method to test some ...
-     */
-    public void testBullshit() {
-
     }
 
     /**
@@ -387,12 +404,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                    updateNote();
-                    if(!isSearching) {
-                        noteTitles.clear();
-                        noteTitles.addAll(noteService.getNotesFromServer());
-                        refreshNoteList();
-                    }
+                        updateNote();
+                        loadComboBox(colDropDown);
+                        if(!isSearching) {
+                            noteTitles.clear();
+                            noteTitles.addAll(noteService.getNotesFromServer());
+                            refreshNoteList();
+                        }
 
                 });
                 Thread.sleep(5000);

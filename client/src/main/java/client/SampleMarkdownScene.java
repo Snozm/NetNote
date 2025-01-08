@@ -36,6 +36,10 @@ import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -427,8 +431,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
                         loadComboBox(colDropDown);
+                        updateNote();
                         if(!isSearching) {
                             noteTitles.clear();
                             noteTitles.addAll(noteService.getNotesFromServer());

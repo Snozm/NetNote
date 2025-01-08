@@ -375,12 +375,34 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     public void loadComboBox(ComboBox<String> comboBox) {
-        comboBox.getItems().clear();
-        var allCollectionList = noteCollectionService.getAllCollections();
-        if (allCollectionList != null) {
-            for(NoteCollection collection : allCollectionList) {
-                comboBox.getItems().add(collection.getTitle());
+
+        var newCollectionList = noteCollectionService.getAllCollections();
+        var currentCollections = new ArrayList<String>();
+        var collectionsToRemove = new ArrayList<String>();
+        if (newCollectionList != null) {
+            for (NoteCollection collection : newCollectionList) {
+                currentCollections.add(collection.getTitle());
             }
+            
+            if (comboBox.getItems() != null) {
+                for (String title : comboBox.getItems()) {
+                    if (!currentCollections.contains(title)) {
+                        collectionsToRemove.add(title);
+                    }
+                }
+                comboBox.getItems().removeAll(collectionsToRemove);
+            } else {
+                comboBox.getItems().addAll(currentCollections);
+            }
+
+            for (String title : currentCollections) {
+                if (!comboBox.getItems().contains(title)) {
+                    comboBox.getItems().add(title);
+                }
+            }
+
+        } else {
+            comboBox.getItems().clear();
         }
     }
     /**

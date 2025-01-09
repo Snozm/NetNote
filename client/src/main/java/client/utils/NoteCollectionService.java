@@ -9,7 +9,8 @@ import java.util.List;
 
 @Service
 public class NoteCollectionService {
-    private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils =
+            new NoteCollectionServerUtils();
 
     /**
      * Creates a new collection with a set title.

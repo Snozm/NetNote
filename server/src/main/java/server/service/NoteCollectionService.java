@@ -22,7 +22,8 @@ public class NoteCollectionService {
      * @param noteRepository The Notes from the database.
      */
     @Autowired
-    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository, NoteRepository noteRepository) {
+    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository,
+                                 NoteRepository noteRepository) {
         this.noteCollectionRepository = noteCollectionRepository;
         this.noteRepository = noteRepository;
     }

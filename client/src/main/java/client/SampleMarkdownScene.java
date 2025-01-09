@@ -1,5 +1,6 @@
 package client;
 
+import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.utils.NoteService;
@@ -26,10 +27,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -44,16 +42,20 @@ import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
     private final NoteService noteService = new NoteService();
+    private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
+    private final List<String> collections = new ArrayList<>();
+    
     @FXML
     private TextArea textBox;
     @FXML
     private WebView renderBox;
     @FXML
     private ListView<String> myListView;
-
     @FXML
     private TextField searchTextBox;
+    @FXML
+    private ComboBox<String> collectionComboBox;
 
     private boolean isSearching = false;
 
@@ -104,26 +106,62 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
+        refreshCollections();
+        
         myListView.getSelectionModel().selectedItemProperty()
-        .addListener(new ChangeListener<>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observableValue, 
-            String s, String t1) {
-                if(disabled){
-                    textBox.setDisable(false);
-                    disabled = false;
-                }
-                updateNote();
-                if(myListView.getSelectionModel().getSelectedItem()!=null){
-                    String title = myListView.getSelectionModel().getSelectedItem();
-                    String text = noteService.getNoteByTitle(title).getText();
-                    textBox.setText(text);
-                    currentNote = noteService.getNoteByTitle(title);
-                    updateRender();
-                }
-            }
-        });
+                .addListener(new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> observableValue,
+                                String s, String t1) {
+                        if(disabled){
+                            textBox.setDisable(false);
+                            disabled = false;
+                        }
+                        updateNote();
+                        if(myListView.getSelectionModel().getSelectedItem()!=null){
+                            String title = myListView.getSelectionModel().getSelectedItem();
+                            String text = noteService.getNoteByTitle(title).getText();
+                            textBox.setText(text);
+                            currentNote = noteService.getNoteByTitle(title);
+                            updateRender();
+                        }
+                    }
+                });
 
+        collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    if ("Edit Collections ...".equals(newValue)) {
+                        openEditColectionsPopup();
+                    } else if ("All".equals(newValue)) {
+                        currentCollection = null;
+                        refreshNoteList();
+                    } else {
+                        currentCollection = newValue;
+                        refreshNoteList();
+                    }
+                });
+    }
+
+    /**
+     * Open the edit collections popup.
+     */
+    private void openEditColectionsPopup() {
+        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+    }
+
+    /**
+     * Refreshes all note collections.
+     */
+    public void refreshCollections() {
+        collections.clear();
+        collections.add("All");
+        collections.add("Edit Collections ...");
+        collections.addAll(noteCollectionService.getAllCollections()
+                .stream()
+                .map(NoteCollection::getTitle)
+                .toList());
+        collectionComboBox.getItems().setAll(collections);
+        collectionComboBox.getSelectionModel().select("All");
     }
 
     /**
@@ -285,7 +323,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if(currentCollection==null){
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
-                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
+                noteTitles.addAll(noteService.getTitlesOfNoteList(
+                        noteService.getNotesByCollection(currentCollection)));
             }
         }
         myListView.getItems().setAll(noteTitles);
@@ -329,6 +368,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         isSearching = false;
     }
 
+    /**
+     * Temporary method to test some ...
+     */
     public void testBullshit() {
 
     }
@@ -345,12 +387,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
-                        if(!isSearching) {
-                            noteTitles.clear();
-                            noteTitles.addAll(noteService.getNotesFromServer());
-                            refreshNoteList();
-                        }
+                    updateNote();
+                    if(!isSearching) {
+                        noteTitles.clear();
+                        noteTitles.addAll(noteService.getNotesFromServer());
+                        refreshNoteList();
+                    }
 
                 });
                 Thread.sleep(5000);

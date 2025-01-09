@@ -92,6 +92,11 @@ public class NoteCollectionService {
         noteCollectionServerUtils.changeCollectionTitle(id, newTitle);
     }
 
+    /**
+     * Retrieves collection with specified title from the database.
+     * @param title The title by which the search will be performed.
+     * @return The noteCollection that is retrieved from the database.
+     */
     public NoteCollection findCollectionByTitle(String title) {
         return noteCollectionServerUtils.findCollectionByTitle(title);
     }

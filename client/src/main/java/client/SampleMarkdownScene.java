@@ -352,6 +352,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         }
         myListView.getItems().setAll(noteTitles);
+
     }
 
     /**
@@ -394,7 +395,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     /**
      * Populates the comboBox in the scene with all the collection titles that are stored
      * in the database. This method is in the pollingThread, so it is called every x seconds.
-     * @param comboBox The comboBox in the JavaFX scene that is used for filtering the listView.
+     * @param comboBox The comboBoxes in the JavaFX scene.
      */
     public void loadComboBox(ComboBox<String> comboBox) {
 
@@ -432,13 +433,15 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Handles the selection of items in the combobox that is responsible for filtering the listView.
      * When an item is clicked, the name of the current collection is changed
      * to the selected value, and the setLabel method is called with this name.
+     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
      * @param comboBox The combobox from the JavaFX scene that is used for filtering the listView.
      */
     public void filterComboBoxSelection(ComboBox<String> comboBox) {
         comboBox.setOnAction(event -> {
             currentCollection = (String) comboBox.getSelectionModel().getSelectedItem();
+            setLabel(currentCollection);
+            refreshNoteList();
         });
-        setLabel(currentCollection);
     }
 
     /**
@@ -487,6 +490,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             System.out.println("The note is null.");
         }
     }
+
     /**
      * Sets the text displayed above the listview to the title of
      * the collection that is currently selected.

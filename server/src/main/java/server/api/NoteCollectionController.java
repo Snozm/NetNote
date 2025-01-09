@@ -157,6 +157,11 @@ public class NoteCollectionController {
         }
     }
 
+    /**
+     * Retrieves an optional noteCollection from the database by title search, returns it if it is present.
+     * @param title The title used to perform title search.
+     * @return 200 OK and the retrieved collection or 404 if the collection with a certain title could not be found.
+     */
     @GetMapping("/getCollectionByTitle/{title}")
     public ResponseEntity<NoteCollection> getCollectionByTitle(@PathVariable String title) {
         var retrievedCollection = noteCollectionService.getCollectionByTitle(title);

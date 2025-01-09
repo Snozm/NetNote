@@ -82,6 +82,11 @@ public class UpdateNoteService {
         return noteRepository.save(note);
     }
 
+    /**
+     * Adds new collections to the note-collection relation on the database.
+     * @param note The note with updated values for the collection list.
+     * @return The updated note that is saved.
+     */
     public Note updateCollections(Note note) {
         return noteRepository.save(note);
     }

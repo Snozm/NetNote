@@ -112,6 +112,11 @@ public class NoteCollectionServerUtils {
                 .put(Entity.entity(newTitle, APPLICATION_JSON));
     }
 
+    /**
+     * Gets collection with specified title from the database if it exists.
+     * @param title The title which will be looked for.
+     * @return The collection that was fetched from the server.
+     */
     public NoteCollection findCollectionByTitle(String title) {
         String path = "api/note-collections/getCollectionByTitle/" + title;
         return ClientBuilder.newClient(new ClientConfig())
@@ -119,6 +124,7 @@ public class NoteCollectionServerUtils {
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }
+
     /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.

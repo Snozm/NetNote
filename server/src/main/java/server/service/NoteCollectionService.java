@@ -109,4 +109,8 @@ public class NoteCollectionService {
         noteCollectionRepository.save(noteCollection);
     }
 
+    public Optional<NoteCollection> getCollectionByTitle(String title) {
+        return noteCollectionRepository.findByTitle(title);
+    }
+
 }

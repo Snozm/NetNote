@@ -426,7 +426,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         } else {
             comboBox.getItems().clear();
         }
-        comboBox.getItems().add("Edit Collections...");
     }
 
     /**
@@ -451,8 +450,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void editComboBoxSelection(ComboBox<String> comboBox) {
         comboBox.setOnAction(event -> {
             collectionToAdd = (String) comboBox.getSelectionModel().getSelectedItem();
+            addNoteToCollection(collectionToAdd);
         });
-        addNoteToCollection(collectionToAdd);
     }
 
     /**
@@ -461,16 +460,31 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNoteToCollection(String collection) {
         Note note = currentNote;
-        if (note.getCollections() != null) {
-            for (NoteCollection noteCollection : note.getCollections()) {
-                if (noteCollection.getTitle().equals(collection)) {
-                    break;
-                } else {
-                    //noteCollectionService.addCollectionToNote(noteCollection);
-                    noteCollectionService.addNoteToCollection(note, noteCollection);
-                    noteCollectionService.addCollectionToNote(note, noteCollection);
+        if (note != null) {
+            NoteCollection theCollection = noteCollectionService.findCollectionByTitle(collection);
+
+            if (note.getCollections() != null) {
+                boolean isCollectionAlreadyAdded = false;
+
+                for (NoteCollection noteCollection : note.getCollections()) {
+                    if (noteCollection.getTitle().equals(collection)) {
+                        isCollectionAlreadyAdded = true;
+                        break;
+                    }
                 }
+
+                if (!isCollectionAlreadyAdded) {
+                    noteCollectionService.addNoteToCollection(note, theCollection);
+                    noteCollectionService.addCollectionToNote(note, theCollection);
+                    System.out.println("Saving note " + note.getTitle() + " to collection " + theCollection.getTitle());
+                }
+            } else {
+                noteCollectionService.addNoteToCollection(note, theCollection);
+                noteCollectionService.addCollectionToNote(note, theCollection);
+                System.out.println("Saving note " + note.getTitle() + " to collection " + theCollection);
             }
+        } else {
+            System.out.println("The note is null.");
         }
     }
     /**
@@ -507,6 +521,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         loadComboBox(colDropDown);
                         loadComboBox(colDropDown1);
                         filterComboBoxSelection(colDropDown);
+                        editComboBoxSelection(colDropDown1);
                         updateNote();
                         if(!isSearching) {
                             noteTitles.clear();

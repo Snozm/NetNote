@@ -11,4 +11,6 @@ public interface NoteCollectionRepository extends JpaRepository<NoteCollection, 
      * @return Optional default note collection.
      */
     Optional<NoteCollection> findByIsDefaultTrue();
+
+    Optional<NoteCollection> findByTitle(String title);
 }

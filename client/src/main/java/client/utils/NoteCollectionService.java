@@ -92,4 +92,7 @@ public class NoteCollectionService {
         noteCollectionServerUtils.changeCollectionTitle(id, newTitle);
     }
 
+    public NoteCollection findCollectionByTitle(String title) {
+        return noteCollectionServerUtils.findCollectionByTitle(title);
+    }
 }

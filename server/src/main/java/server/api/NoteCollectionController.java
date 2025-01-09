@@ -157,6 +157,15 @@ public class NoteCollectionController {
         }
     }
 
+    @GetMapping("/getCollectionByTitle/{title}")
+    public ResponseEntity<NoteCollection> getCollectionByTitle(@PathVariable String title) {
+        var retrievedCollection = noteCollectionService.getCollectionByTitle(title);
+        if (retrievedCollection.isPresent()) {
+            return ResponseEntity.ok(retrievedCollection.get());
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     /**
      * Add a note to a collection. The noteCollection with updated values for Notes is passed in and gets saved.
      * @param noteCollection the updated noteCollection that has to be added to the database.

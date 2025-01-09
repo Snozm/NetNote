@@ -6,6 +6,7 @@ import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
 
+import commons.Note;
 import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -41,27 +42,14 @@ public class NoteCollectionServerUtils {
     }
 
     /**
-     * sends a PUT request to the server to add the collection to the Note's collection list
-     * @param data The data set of the id of the notecollection which should be added to the note,
-     *             together with the title of the Note to which the collection should be added.
+     * sends a PUT request to the server to add the updated noteCollection
+     * @param noteCollection The updated NoteCollection.
      */
-    public void addNoteToCollection(ArrayList<String> data) {
+    public void addNoteToCollection(NoteCollection noteCollection) {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/addNoteToCollection") //
                 .request(APPLICATION_JSON) //
-                .put(Entity.entity(data, APPLICATION_JSON));
-    }
-
-    /**
-     * sends a PUT request to the server to add the collection to the Note's collection list
-     * @param data The data set of the id of the notecollection to which the note should be added,
-     *             together with the title of the Note that should be added to the collection.
-     */
-    public void addCollectionToNote(ArrayList<String> data) {
-        ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/addNoteToCollection") //
-                .request(APPLICATION_JSON) //
-                .put(Entity.entity(data, APPLICATION_JSON));
+                .put(Entity.entity(noteCollection, APPLICATION_JSON));
     }
 
     /**

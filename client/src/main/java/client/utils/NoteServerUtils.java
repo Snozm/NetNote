@@ -21,6 +21,7 @@ import java.net.ConnectException;
 import java.util.List;
 
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -80,6 +81,17 @@ public class NoteServerUtils {
                 .queryParam("id", id)
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(text, APPLICATION_JSON));
+    }
+
+    /**
+     * Sends a put request to save changes to the collection list of Notes.
+     * @param note The note with the updated collection list.
+     */
+    public void updateNoteCollections(Note note) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/updateCollections")
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(note, APPLICATION_JSON));
     }
 
     /**

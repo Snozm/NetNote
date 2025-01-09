@@ -82,6 +82,10 @@ public class UpdateNoteService {
         return noteRepository.save(note);
     }
 
+    public Note updateCollections(Note note) {
+        return noteRepository.save(note);
+    }
+
     /**
      * Adds the tag to the note content as a html link
      * @param noteId - Id of the note that will have the tag added

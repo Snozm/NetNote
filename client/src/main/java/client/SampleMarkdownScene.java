@@ -31,7 +31,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -66,11 +65,18 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @FXML
     private TextField searchTextBox;
+
     @FXML
     private ComboBox<String> collectionComboBox;
 
     @FXML
     private ComboBox<String> colDropDown;
+
+    @FXML
+    private ComboBox<String> colDropDown1;
+
+    @FXML
+    private Label collectionLabel;
 
     private boolean isSearching = false;
 
@@ -81,7 +87,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     // notes cannot be immediately added because that would add an empty note
     private boolean noteAdded = false;
     private String currentCollection;
-    private String collectionRN;
+    private String collectionToAdd;
 
     /**
      * Options and settings for the FlexMark parser
@@ -122,7 +128,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        loadComboBox(colDropDown);
+        loadComboBox(colDropDown);//REMOVE LATER
+        loadComboBox(colDropDown1);
         refreshCollections();
 
         myListView.getSelectionModel().selectedItemProperty()
@@ -338,6 +345,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         if(!isSearching){
             noteTitles.clear();
             if(currentCollection==null){
+                setLabel("Notes:");
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
                 noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
@@ -374,11 +382,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
-
-    public void createCollection(String title) throws JsonProcessingException {
+    /**
+     * Creates a new collection in the database. New collections are always non-default.
+     * @param title The title of the collection that is to be created.
+     * @throws JsonProcessingException when something goes wrong with JSON processing.
+     */
+    public void createCollection(String title) throws JsonProcessingException { //the throws declaration might be removable
         noteCollectionService.createCollection(title);
     }
 
+    /**
+     * Populates the comboBox in the scene with all the collection titles that are stored
+     * in the database. This method is in the pollingThread, so it is called every x seconds.
+     * @param comboBox The comboBox in the JavaFX scene that is used for filtering the listView.
+     */
     public void loadComboBox(ComboBox<String> comboBox) {
 
         var newCollectionList = noteCollectionService.getAllCollections();
@@ -409,14 +426,62 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         } else {
             comboBox.getItems().clear();
         }
+        comboBox.getItems().add("Edit Collections...");
     }
 
-    public void comboBoxSelection(ComboBox<String> comboBox) {
+    /**
+     * Handles the selection of items in the combobox that is responsible for filtering the listView.
+     * When an item is clicked, the name of the current collection is changed
+     * to the selected value, and the setLabel method is called with this name.
+     * @param comboBox The combobox from the JavaFX scene that is used for filtering the listView.
+     */
+    public void filterComboBoxSelection(ComboBox<String> comboBox) {
         comboBox.setOnAction(event -> {
-            collectionRN = (String) comboBox.getSelectionModel().getSelectedItem();
+            currentCollection = (String) comboBox.getSelectionModel().getSelectedItem();
         });
-        System.out.println(collectionRN);
+        setLabel(currentCollection);
     }
+
+    /**
+     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
+     * When an item is clicked, the collectionToAdd variable is changed
+     * to the selected value, and the addNoteToCollection method is called with this value.
+     * @param comboBox The combobox from the JavaFX scene that is used for adding Notes to Collections.
+     */
+    public void editComboBoxSelection(ComboBox<String> comboBox) {
+        comboBox.setOnAction(event -> {
+            collectionToAdd = (String) comboBox.getSelectionModel().getSelectedItem();
+        });
+        addNoteToCollection(collectionToAdd);
+    }
+
+    /**
+     * Adds a Note to the selected NoteCollection iff the Note is not yet in this collection.
+     * @param collection The title of the collection to which the Note should be added.
+     */
+    public void addNoteToCollection(String collection) {
+        Note note = currentNote;
+        if (note.getCollections() != null) {
+            for (NoteCollection noteCollection : note.getCollections()) {
+                if (noteCollection.getTitle().equals(collection)) {
+                    break;
+                } else {
+                    //noteCollectionService.addCollectionToNote(noteCollection);
+                    noteCollectionService.addNoteToCollection(note, noteCollection);
+                    noteCollectionService.addCollectionToNote(note, noteCollection);
+                }
+            }
+        }
+    }
+    /**
+     * Sets the text displayed above the listview to the title of
+     * the collection that is currently selected.
+     * @param label The name of the collection that is currently selected.
+     */
+    public void setLabel(String label) {
+        collectionLabel.setText(label);
+    }
+
     /**
      * Quits the "searching state" of the scene, allowing automatic refreshes to resume
      */
@@ -440,7 +505,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             while (true) {
                 Platform.runLater(() -> {
                         loadComboBox(colDropDown);
-                        comboBoxSelection(colDropDown);
+                        loadComboBox(colDropDown1);
+                        filterComboBoxSelection(colDropDown);
                         updateNote();
                         if(!isSearching) {
                             noteTitles.clear();

@@ -102,17 +102,11 @@ public class NoteCollectionService {
     }
 
     /**
-     * Add a note to a collection.
-     * @param id The ID of the Note Collection.
-     * @param title The title of the note that is to be added to the collection.
+     * Saves a note that has had a new note added.
+     * @param noteCollection The updated noteCollection (with new Notes added) that has to be saved in DB.
      */
-    public void addNoteToCollection(long id, String title) {
-        var note = noteRepository.findByTitle(title);
-        if(note.isPresent()) {
-            noteCollectionRepository.findById(id)
-                    .ifPresent(noteCollection -> noteCollection.addNote(note.get()));
-        }
+    public void addNoteToCollection(NoteCollection noteCollection) {
+        noteCollectionRepository.save(noteCollection);
     }
-
 
 }

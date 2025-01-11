@@ -19,6 +19,7 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
 import java.util.List;
+import java.util.Optional;
 
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
@@ -29,7 +30,11 @@ import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteServerUtils {
 
-    private static final String SERVER = "http://localhost:8080/";
+    private static String SERVER = "http://localhost:8080/";
+
+    public void setURL(String url){
+        SERVER = url;
+    }
 
     /**
      * Sends a GET request to the server to get all the notes in the database
@@ -113,10 +118,14 @@ public class NoteServerUtils {
      * @return - returns the id
      */
     public long getLatestId(){
-        return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/notes/latestId/")
-                .request(APPLICATION_JSON)
-                .get(new GenericType<Long>() {});
+        try{
+            return ClientBuilder.newClient(new ClientConfig())
+                    .target(SERVER).path("api/notes/latestId/")
+                    .request(APPLICATION_JSON)
+                    .get(new GenericType<>() {});
+        }catch(NullPointerException e){
+            return -1;
+        }
     }
 
     /**

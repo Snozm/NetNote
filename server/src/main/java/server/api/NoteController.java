@@ -1,6 +1,7 @@
 package server.api;
 
 import commons.Note;
+import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -88,6 +89,14 @@ public class NoteController {
             throw new NoteNotFoundException("Could not find note with id " + id);
         }
     }
+
+
+    @PutMapping("/updateCollections")
+    public ResponseEntity<Note> updateNoteCollections(@RequestParam Note note) {
+        Note newNote = updateNoteService.updateCollections(note);
+        return ResponseEntity.ok(newNote);
+    }
+
 
     /**
      * updates the text of a note in the database
@@ -180,6 +189,27 @@ public class NoteController {
             return noteRepository.findByTitle(title).get();
         }
         return null;
+    }
+
+    @GetMapping("/getByCollection/{collection}")
+    public List<Note> getNoteByCollection(@PathVariable String collection) {
+        var allNotes = noteRepository.findAll();
+        var noteList = new ArrayList<Note>();
+
+        if (allNotes == null) {
+            return noteList;
+        }
+        for (Note note : allNotes) {
+            if (note.getCollections() != null) {
+               for (NoteCollection noteCollection : note.getCollections()) {
+                   if (noteCollection.getTitle().equals(collection)) {
+                       noteList.add(note);
+                       break;
+                   }
+               }
+            }
+        }
+        return noteList;
     }
 
     /**

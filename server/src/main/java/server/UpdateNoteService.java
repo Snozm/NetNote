@@ -83,6 +83,15 @@ public class UpdateNoteService {
     }
 
     /**
+     * Adds new collections to the note-collection relation on the database.
+     * @param note The note with updated values for the collection list.
+     * @return The updated note that is saved.
+     */
+    public Note updateCollections(Note note) {
+        return noteRepository.save(note);
+    }
+
+    /**
      * Adds the tag to the note content as a html link
      * @param noteId - Id of the note that will have the tag added
      * @param tagId - Id of the tag that will be added

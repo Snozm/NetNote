@@ -4,14 +4,15 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
+import commons.Note;
 import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteCollectionServerUtils {
@@ -26,7 +27,7 @@ public class NoteCollectionServerUtils {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/createNoteCollection") //
                 .request(APPLICATION_JSON) //
-                .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
+                .post(Entity.entity(collection, APPLICATION_JSON), NoteCollection.class);
     }
 
     /**
@@ -41,34 +42,21 @@ public class NoteCollectionServerUtils {
     }
 
     /**
-     * sends a PUT request to the server to add the collection to the Note's collection list
-     * @param data The data set of the id of the notecollection which should be added to the note,
-     *             together with the title of the Note to which the collection should be added.
+     * sends a PUT request to the server to add the updated noteCollection
+     * @param noteCollection The updated NoteCollection.
      */
-    public void addNoteToCollection(ArrayList<String> data) {
+    public void addNoteToCollection(NoteCollection noteCollection) {
         ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/addNoteToCollection") //
                 .request(APPLICATION_JSON) //
-                .put(Entity.entity(data, APPLICATION_JSON));
-    }
-
-    /**
-     * sends a PUT request to the server to add the collection to the Note's collection list
-     * @param data The data set of the id of the notecollection to which the note should be added,
-     *             together with the title of the Note that should be added to the collection.
-     */
-    public void addCollectionToNote(ArrayList<String> data) {
-        ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/addNoteToCollection") //
-                .request(APPLICATION_JSON) //
-                .put(Entity.entity(data, APPLICATION_JSON));
+                .put(Entity.entity(noteCollection, APPLICATION_JSON));
     }
 
     /**
      * Gets all the collections that are saved in the database.
      * @return A list of all collections that are saved in the database.
      */
-    public List<NoteCollection> getAllColections() {
+    public List<NoteCollection> getAllCollections() {
         return ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/note-collections/getAllCollections") //
                 .request(APPLICATION_JSON) //
@@ -123,6 +111,20 @@ public class NoteCollectionServerUtils {
                 .request(APPLICATION_JSON) //
                 .put(Entity.entity(newTitle, APPLICATION_JSON));
     }
+
+    /**
+     * Gets collection with specified title from the database if it exists.
+     * @param title The title which will be looked for.
+     * @return The collection that was fetched from the server.
+     */
+    public NoteCollection findCollectionByTitle(String title) {
+        String path = "api/note-collections/getCollectionByTitle/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<NoteCollection>() {});
+    }
+
     /**
      * Checks if the server is available and raises an exception otherwise.
      * @return True if the server is available, false otherwise.

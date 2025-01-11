@@ -31,12 +31,11 @@ public class NoteCollectionService {
     /**
      * Logic for creating a new Note Collection in the database.
      * A new Note Collection is set as non-default during creation.
-     * @param title Title for the new Note Collection.
+     * @param collection Title for the new Note Collection.
      * @return Database with the new added Note Collection.
      */
-    public NoteCollection createNoteCollection(String title) {
-        NoteCollection noteCollection = new NoteCollection(title, false);
-        return noteCollectionRepository.save(noteCollection);
+    public NoteCollection createNoteCollection(NoteCollection collection) {
+        return noteCollectionRepository.save(collection);
     }
 
     /**
@@ -103,17 +102,15 @@ public class NoteCollectionService {
     }
 
     /**
-     * Add a note to a collection.
-     * @param id The ID of the Note Collection.
-     * @param title The title of the note that is to be added to the collection.
+     * Saves a note that has had a new note added.
+     * @param noteCollection The updated noteCollection (with new Notes added) that has to be saved in DB.
      */
-    public void addNoteToCollection(long id, String title) {
-        var note = noteRepository.findByTitle(title);
-        if(note.isPresent()) {
-            noteCollectionRepository.findById(id)
-                    .ifPresent(noteCollection -> noteCollection.addNote(note.get()));
-        }
+    public void addNoteToCollection(NoteCollection noteCollection) {
+        noteCollectionRepository.save(noteCollection);
     }
 
+    public Optional<NoteCollection> getCollectionByTitle(String title) {
+        return noteCollectionRepository.findByTitle(title);
+    }
 
 }

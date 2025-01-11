@@ -1,5 +1,7 @@
 package client.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import commons.Note;
 import commons.NoteCollection;
 import org.jvnet.hk2.annotations.Service;
 
@@ -9,16 +11,15 @@ import java.util.List;
 
 @Service
 public class NoteCollectionService {
-    private final NoteCollectionServerUtils noteCollectionServerUtils =
-            new NoteCollectionServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
+    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
 
     /**
      * Creates a new collection with a set title.
      * @param title The new title for the collection.
      */
-    public void createCollection(String title) {
-        var collection = new NoteCollection(title, false);
-        noteCollectionServerUtils.createCollection(collection);
+    public void createCollection(String title) throws JsonProcessingException {
+        noteCollectionServerUtils.createCollection(new NoteCollection(title, false));
     }
 
     /**
@@ -26,7 +27,7 @@ public class NoteCollectionService {
      * @return A list containing all note collections from the database.
      */
     public List<NoteCollection> getAllCollections() {
-        return noteCollectionServerUtils.getAllColections();
+        return noteCollectionServerUtils.getAllCollections();
     }
 
     /**
@@ -39,26 +40,22 @@ public class NoteCollectionService {
 
     /**
      * Adds a note with a specified title to a collection with a specified id.
-     * @param id The id of the collection to which the note will be added.
-     * @param title The title of the note that is to be added to the collection.
+     * @param note The note that will be added to the collection.
+     * @param noteCollection The collection to which the note will be added.
      */
-    public void addNoteToCollection(long id, String title) {
-        ArrayList<String> data = new ArrayList<>();
-        data.add(id+"");
-        data.add(title);
-        noteCollectionServerUtils.addCollectionToNote(data);
+    public void addNoteToCollection(Note note, NoteCollection noteCollection) {
+        noteCollection.addNote(note);
+        noteCollectionServerUtils.addNoteToCollection(noteCollection);
     }
 
     /**
      * Adds a note with a specified title to a collection with a specified id.
-     * @param id The id of the collection that will be added to the note.
-     * @param title The title of the note to which the collection will be added.
+     * @param note The note to which the collection will be added.
+     * @param noteCollection the NoteCollection that will be added to the Note.
      */
-    public void addCollectionToNote(long id, String title) {
-        ArrayList<String> data = new ArrayList<>();
-        data.add(id+"");
-        data.add(title);
-        noteCollectionServerUtils.addCollectionToNote(data);
+    public void addCollectionToNote(Note note, NoteCollection noteCollection) {
+        note.addCollection(noteCollection);
+        noteServerUtils.updateNoteCollections(note);
     }
 
     /**
@@ -95,4 +92,12 @@ public class NoteCollectionService {
         noteCollectionServerUtils.changeCollectionTitle(id, newTitle);
     }
 
+    /**
+     * Retrieves collection with specified title from the database.
+     * @param title The title by which the search will be performed.
+     * @return The noteCollection that is retrieved from the database.
+     */
+    public NoteCollection findCollectionByTitle(String title) {
+        return noteCollectionServerUtils.findCollectionByTitle(title);
+    }
 }

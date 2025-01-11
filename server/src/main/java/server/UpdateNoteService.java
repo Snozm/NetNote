@@ -1,9 +1,11 @@
 package server;
 
 import commons.Note;
+import commons.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import server.database.NoteRepository;
+import server.database.TagRepository;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -14,6 +16,9 @@ public class UpdateNoteService {
     @Autowired
     private NoteRepository noteRepository;
 
+    @Autowired
+    private TagRepository tagRepository;
+
     /**
      * Constructor of the update note service
      * @param noteRepository - the note repository that will be used
@@ -21,6 +26,7 @@ public class UpdateNoteService {
     public UpdateNoteService(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }
+
 
     /**
      * Update the title and content of a certain note and save it in the database.
@@ -73,6 +79,25 @@ public class UpdateNoteService {
         Note note;
         note = noteHistory.get(noteHistory.size()-2);
         noteHistory.removeLast();
+        return noteRepository.save(note);
+    }
+
+    /**
+     * Adds the tag to the note content as a html link
+     * @param noteId - Id of the note that will have the tag added
+     * @param tagId - Id of the tag that will be added
+     * @return - Returns the new note and saved the changes in to noterepo
+     */
+    public Note addTag(Long noteId, Long tagId){
+        Tag tag = tagRepository.findById(tagId)
+                .orElseThrow(() -> new NoSuchElementException("Tag not found"));
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new NoSuchElementException("Note not found"));
+        String text = note.getText() + tag.toLink();
+        note.setText(text);
+        note.addTag(tag);
+        tag.addNote(note);
+        tagRepository.save(tag);
         return noteRepository.save(note);
     }
 }

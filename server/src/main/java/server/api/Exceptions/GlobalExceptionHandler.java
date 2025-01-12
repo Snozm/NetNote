@@ -11,6 +11,8 @@ public class GlobalExceptionHandler {
 
     /**
      * Handles EmptyTitleException and returns a structured response.
+     * @param ex The exception that was thrown.
+     * @return A response entity with the appropriate status and message.
      */
     @ExceptionHandler(EmptyTitleException.class)
     public ResponseEntity<ErrorResponse> handleEmptyTitleException(EmptyTitleException ex) {
@@ -20,6 +22,8 @@ public class GlobalExceptionHandler {
 
     /**
      * Handles DuplicateTitleException and returns a structured response.
+     * @param ex The exception that was thrown.
+     * @return A response entity with the appropriate status and message.
      */
     @ExceptionHandler(DuplicateTitleException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateTitleException(DuplicateTitleException ex) {
@@ -29,6 +33,8 @@ public class GlobalExceptionHandler {
 
     /**
      * Handles InvalidUrlException and returns a structured response.
+     * @param ex The exception that was thrown.
+     * @return A response entity with the appropriate status and message.
      */
     @ExceptionHandler(InvalidUrlException.class)
     public ResponseEntity<ErrorResponse> handleInvalidUrlException(InvalidUrlException ex) {
@@ -38,6 +44,8 @@ public class GlobalExceptionHandler {
 
     /**
      * Handles ServerUnavailableException and returns a structured response.
+     * @param ex The exception that was thrown.
+     * @return A response entity with the appropriate status and message.
      */
     @ExceptionHandler(ServerUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleServerUnavailableException(ServerUnavailableException ex) {

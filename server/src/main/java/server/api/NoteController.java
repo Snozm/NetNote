@@ -1,6 +1,7 @@
 package server.api;
 
 import commons.Note;
+import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -89,6 +90,14 @@ public class NoteController {
         }
     }
 
+
+    @PutMapping("/updateCollections")
+    public ResponseEntity<Note> updateNoteCollections(@RequestParam Note note) {
+        Note newNote = updateNoteService.updateCollections(note);
+        return ResponseEntity.ok(newNote);
+    }
+
+
     /**
      * updates the text of a note in the database
      * @param id - the id of the note that needs to be updated
@@ -117,6 +126,22 @@ public class NoteController {
             return ResponseEntity.badRequest().build();
         }
         Note newNote = updateNoteService.updateNoteTitle(id, title);
+        noteHistory.add(newNote);
+        return ResponseEntity.ok(newNote);
+    }
+
+    /**
+     * Adds a new tag to the content of the note
+     * @param id - id of the note
+     * @param tagId - id of the tag
+     * @return - Returns the note as a ResponseEntity
+     */
+    @PatchMapping("/addTag")
+    public ResponseEntity<Note> addTag(Long id, @RequestBody Long tagId){
+        if(id == null ){
+            return ResponseEntity.badRequest().build();
+        }
+        Note newNote = updateNoteService.addTag(id, tagId);
         noteHistory.add(newNote);
         return ResponseEntity.ok(newNote);
     }
@@ -164,6 +189,27 @@ public class NoteController {
             return noteRepository.findByTitle(title).get();
         }
         return null;
+    }
+
+    @GetMapping("/getByCollection/{collection}")
+    public List<Note> getNoteByCollection(@PathVariable String collection) {
+        var allNotes = noteRepository.findAll();
+        var noteList = new ArrayList<Note>();
+
+        if (allNotes == null) {
+            return noteList;
+        }
+        for (Note note : allNotes) {
+            if (note.getCollections() != null) {
+               for (NoteCollection noteCollection : note.getCollections()) {
+                   if (noteCollection.getTitle().equals(collection)) {
+                       noteList.add(note);
+                       break;
+                   }
+               }
+            }
+        }
+        return noteList;
     }
 
     /**

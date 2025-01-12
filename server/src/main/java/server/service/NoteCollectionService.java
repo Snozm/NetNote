@@ -1,10 +1,12 @@
 package server.service;
 
 import commons.NoteCollection;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.NoteCollectionRepository;
+import server.database.NoteRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,25 +14,28 @@ import java.util.Optional;
 @Service
 public class NoteCollectionService {
     private final NoteCollectionRepository noteCollectionRepository;
+    private final NoteRepository noteRepository;
 
     /**
      * Constructor for the Note Collection Service.
      * @param noteCollectionRepository The Note Collections from the database.
+     * @param noteRepository The Notes from the database.
      */
     @Autowired
-    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository) {
+    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository,
+                                 NoteRepository noteRepository) {
         this.noteCollectionRepository = noteCollectionRepository;
+        this.noteRepository = noteRepository;
     }
 
     /**
      * Logic for creating a new Note Collection in the database.
      * A new Note Collection is set as non-default during creation.
-     * @param title Title for the new Note Collection.
+     * @param collection Title for the new Note Collection.
      * @return Database with the new added Note Collection.
      */
-    public NoteCollection createNoteCollection(String title) {
-        NoteCollection noteCollection = new NoteCollection(title, false);
-        return noteCollectionRepository.save(noteCollection);
+    public NoteCollection createNoteCollection(NoteCollection collection) {
+        return noteCollectionRepository.save(collection);
     }
 
     /**
@@ -95,4 +100,17 @@ public class NoteCollectionService {
         noteCollectionRepository.findById(id)
                 .ifPresent(noteCollection -> noteCollection.setTitle(newTitle));
     }
+
+    /**
+     * Saves a note that has had a new note added.
+     * @param noteCollection The updated noteCollection (with new Notes added) that has to be saved in DB.
+     */
+    public void addNoteToCollection(NoteCollection noteCollection) {
+        noteCollectionRepository.save(noteCollection);
+    }
+
+    public Optional<NoteCollection> getCollectionByTitle(String title) {
+        return noteCollectionRepository.findByTitle(title);
+    }
+
 }

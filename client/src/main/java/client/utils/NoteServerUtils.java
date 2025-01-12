@@ -15,11 +15,6 @@
  */
 package client.utils;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-
-import java.net.ConnectException;
-import java.util.List;
-
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -27,9 +22,18 @@ import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import org.glassfish.jersey.client.ClientConfig;
 
+import java.net.ConnectException;
+import java.util.List;
+
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+
 public class NoteServerUtils {
 
-    private static final String SERVER = UtilsServerString.SERVER;
+    private static String SERVER = UtilsServerString.SERVER;
+
+    public void setURL(String url){
+        SERVER = url;
+    }
 
     /**
      * Sends a GET request to the server to get all the notes in the database
@@ -83,6 +87,30 @@ public class NoteServerUtils {
     }
 
     /**
+     * Sends a put request to save changes to the collection list of Notes.
+     * @param note The note with the updated collection list.
+     */
+    public void updateNoteCollections(Note note) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/updateCollections")
+                .request(APPLICATION_JSON)
+                .put(Entity.entity(note, APPLICATION_JSON));
+    }
+
+    /**
+     * sends a GET request to the server to get notes that are saved in a certain collection
+     * @param collection - name of the collection of interest.
+     * @return - return a list of notes that is saved on the database in that collection
+     */
+    public List<Note> getNotesByCollection(String collection) {
+        String path = "api/notes/getByCollection/" + collection;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Note>>() {});
+    }
+
+    /**
      * Sends a GET request to the server to get a certain note by its title from the database.
      * @param title The note title.
      * @return The note with that title.
@@ -100,10 +128,14 @@ public class NoteServerUtils {
      * @return - returns the id
      */
     public long getLatestId(){
-        return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/notes/latestId/")
-                .request(APPLICATION_JSON)
-                .get(new GenericType<Long>() {});
+        try{
+            return ClientBuilder.newClient(new ClientConfig())
+                    .target(SERVER).path("api/notes/latestId/")
+                    .request(APPLICATION_JSON)
+                    .get(new GenericType<>() {});
+        }catch(NullPointerException e){
+            return -1;
+        }
     }
 
     /**

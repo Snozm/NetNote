@@ -5,8 +5,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.NoteCollectionRepository;
+import server.database.NoteRepository;
 import server.service.NoteCollectionService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,48 +33,27 @@ public class NoteCollectionController {
     }
 
     /**
-     * saves a new notecollection in the database
-     * @param title - the notecollection that needs to be saved
+     * saves a new notecollection in the databased
+     * @param collection - the notecollection that needs to be saved
      * @return - returns the notecollection that was saved
      */
-    @PostMapping
-    public ResponseEntity<String> createNoteCollection(@RequestBody String title) {
-        // Check if collection with title already exists.
-        List<NoteCollection> allCollections = noteCollectionService.getAllNoteCollections();
-        boolean exists = allCollections
-                .stream()
-                .anyMatch(c -> c.getTitle().equals(title));
-        if (exists) {
-            return ResponseEntity.status(409).body("A collection with this title already exists.");
-        }
-        // Try to create collection, else show server error.
-        try {
-            NoteCollection created = noteCollectionService.createNoteCollection(title);
-            return ResponseEntity.ok("Collection created successfully: " + created.getTitle());
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Server error: Unable to create collection. "
-                    + e.getMessage());
-        }
-    }
-
-    /**
-     * saves a new collection in the database
-     * @param collection - the collection that needs to be saved
-     * @return - returns the collection that was saved
-     */
-    @PostMapping("/add")
-    public NoteCollection createNoteCollection(@RequestBody NoteCollection collection) {
-        return noteCollectionRepository.save(collection);
+    @PostMapping("/createNoteCollection")
+    public ResponseEntity<NoteCollection> createNoteCollection(@RequestBody NoteCollection collection) {
+        return ResponseEntity.ok(noteCollectionService.createNoteCollection(collection));
     }
 
     /**
      * gets all the notecollections saved in the database
      * @return - returns all the notecollections
      */
-    @GetMapping
+    @GetMapping("/getAllCollections")
     public ResponseEntity<List<NoteCollection>> getAllNoteCollections() {
-        List<NoteCollection> collections = noteCollectionService.getAllNoteCollections();
-        return ResponseEntity.ok(collections);
+        try {
+            List<NoteCollection> collections = noteCollectionService.getAllNoteCollections();
+            return ResponseEntity.ok(collections);
+        } catch (Exception e) {
+            return null; //temporary, to be fixed later.
+        }
     }
 
     /**
@@ -80,7 +61,7 @@ public class NoteCollectionController {
      * @param id - the id of the notecollection that is being requested
      * @return - returns the notecollection with the id, or 404 if not found.
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getCollection/{id}")
     public ResponseEntity<Optional<NoteCollection>> getNoteCollection(@PathVariable long id) {
         Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
         if (collection.isPresent()) {
@@ -95,7 +76,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to delete.
      * @return 204 no content if successful, or 404 if not found.
      */
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/deleteCollection/{id}")
     public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -117,7 +98,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to make default.
      * @return 200 if successful, or 404 if not found.
      */
-    @PutMapping("/{id}/default")
+    @PutMapping("/makeDefault/{id}")
     public ResponseEntity<String> makeDefault(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -139,7 +120,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to make not default.
      * @return 200 ok if successful, or 404 if not found
      */
-    @PutMapping("/{id}/not-default")
+    @PutMapping("/unDefault/{id}")
     public ResponseEntity<String> makeNotDefault(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -163,8 +144,8 @@ public class NoteCollectionController {
      * @param newTitle The new title for the collection.
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
-    @PutMapping("/{id}/change-title")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, String newTitle) {
+    @PutMapping("/changeTitle/{id}")
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestBody String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -177,6 +158,31 @@ public class NoteCollectionController {
             return ResponseEntity.status(500).body("Server error: " +
                     "Unable to change collection title. " + e.getMessage());
         }
+    }
+
+    /**
+     * Retrieves an optional noteCollection from the database by title search, returns it if it is present.
+     * @param title The title used to perform title search.
+     * @return 200 OK and the retrieved collection or 404 if the collection with a certain title could not be found.
+     */
+    @GetMapping("/getCollectionByTitle/{title}")
+    public ResponseEntity<NoteCollection> getCollectionByTitle(@PathVariable String title) {
+        var retrievedCollection = noteCollectionService.getCollectionByTitle(title);
+        if (retrievedCollection.isPresent()) {
+            return ResponseEntity.ok(retrievedCollection.get());
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    /**
+     * Add a note to a collection. The noteCollection with updated values for Notes is passed in and gets saved.
+     * @param noteCollection the updated noteCollection that has to be added to the database.
+     * @return HTTP 200 when successful.
+     */
+    @PutMapping("/addNoteToCollection")
+    public ResponseEntity<String> addNoteToCollection(@RequestBody NoteCollection noteCollection) {
+        noteCollectionService.addNoteToCollection(noteCollection);
+        return ResponseEntity.ok("Collection updated successfully.");
     }
 
     /**

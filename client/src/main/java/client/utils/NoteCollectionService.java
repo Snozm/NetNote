@@ -1,0 +1,112 @@
+package client.utils;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import commons.Note;
+import commons.NoteCollection;
+import org.jvnet.hk2.annotations.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Service
+public class NoteCollectionService {
+    private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
+    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+
+    /**
+     * Creates a new collection to the database.
+     * @param collection The new collection to be added.
+     */
+    public void createCollection(NoteCollection collection) {
+        noteCollectionServerUtils.createCollection(collection);
+    }
+
+    /**
+     * Retrieves all the collections that are stored in the database.
+     * @return A list containing all note collections from the database.
+     */
+    public List<NoteCollection> getAllCollections() {
+        return noteCollectionServerUtils.getAllCollections();
+    }
+
+    /**
+     * Deletes a collection with a specified id.
+     * @param id The id of the collection that is to be deleted.
+     */
+    public void deleteCollection(long id) {
+        noteCollectionServerUtils.deleteCollection(id);
+    }
+
+    /**
+     * Adds a note with a specified title to a collection with a specified id.
+     * @param note The note that will be added to the collection.
+     * @param noteCollection The collection to which the note will be added.
+     */
+    public void addNoteToCollection(Note note, NoteCollection noteCollection) {
+        noteCollection.addNote(note);
+        noteCollectionServerUtils.addNoteToCollection(noteCollection);
+    }
+
+    /**
+     * Adds a note with a specified title to a collection with a specified id.
+     * @param note The note to which the collection will be added.
+     * @param noteCollection the NoteCollection that will be added to the Note.
+     */
+    public void addCollectionToNote(Note note, NoteCollection noteCollection) {
+        note.addCollection(noteCollection);
+        noteServerUtils.updateNoteCollections(note);
+    }
+
+    /**
+     * Gets the NoteCollection with the specified id.
+     * @param id The id of the note that is to be fetched from the database.
+     * @return The NoteCollection with the specified id.
+     */
+    public NoteCollection getNoteCollection(long id) {
+        return noteCollectionServerUtils.getNoteCollection(id);
+    }
+
+    /**
+     * Gets the NoteCollection with the specified partial title.
+     * @param title The partial title of the note that is to be fetched from the database.
+     * @return The NoteCollection with the specified partial title.
+     */
+    public List<NoteCollection> getNoteCollectionByTitleContaining(String title) {
+        return noteCollectionServerUtils.getCollectionByTitleContaining(title);
+    }
+
+    /**
+     * Makes the collection with the specified id the default collection.
+     * @param id The id of the note that is to be set as default.
+     */
+    public void makeDefault(long id) {
+        noteCollectionServerUtils.makeDefault(id);
+    }
+
+    /**
+     * Removes the default status from the collection with the specified id.
+     * @param id The id of the note that is going to lose its default status.
+     */
+    public void unDefault(long id) {
+        noteCollectionServerUtils.makeNotDefault(id);
+    }
+
+    /**
+     * Changes the title of the collection with the specified id to the specified title.
+     * @param id The id of the note of which the title is to be changed.
+     * @param newTitle The new title that will be assigned to the note.
+     */
+    public void changeTitle(long id, String newTitle) {
+        noteCollectionServerUtils.changeCollectionTitle(id, newTitle);
+    }
+
+    /**
+     * Retrieves collection with specified title from the database.
+     * @param title The title by which the search will be performed.
+     * @return The noteCollection that is retrieved from the database.
+     */
+    public NoteCollection findCollectionByTitle(String title) {
+        return noteCollectionServerUtils.findCollectionByTitle(title);
+    }
+}

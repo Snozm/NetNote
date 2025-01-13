@@ -127,12 +127,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         filterComboBoxSelection();
         editComboBoxSelection();
 
-        // TEMPORARILY, DISCUSS WHICH DROPDOWN TO USE LATER
-        colDropDown.setVisible(false);
-        colDropDown.setManaged(false);
-        collectionLabel.setVisible(false);
-        collectionLabel.setManaged(false);
-
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -156,7 +150,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if ("Edit Collections...".equals(newValue)) {
-                        openEditColectionsPopup();
+                        openEditCollectionsPopup();
                     } else if ("All".equals(newValue)) {
                         currentCollection = null;
                         refreshNoteList();

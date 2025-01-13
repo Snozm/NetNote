@@ -70,10 +70,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private ComboBox<String> collectionComboBox;
 
     @FXML
-    private ComboBox<String> colDropDown;
-
-    @FXML
-    private ComboBox<String> colDropDown1;
+    private ComboBox<String> selectionComboBox;
 
     @FXML
     private Label collectionLabel;
@@ -128,9 +125,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        loadComboBox(colDropDown);//REMOVE LATER
-        loadComboBox(colDropDown1);
         refreshCollections();
+        loadSelectionComboBox();
+        filterComboBoxSelection();
+        editComboBoxSelection();
 
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
@@ -154,7 +152,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    if ("Edit Collections ...".equals(newValue)) {
+                    if ("Edit Collections...".equals(newValue)) {
                         openEditColectionsPopup();
                     } else if ("All".equals(newValue)) {
                         currentCollection = null;
@@ -174,18 +172,60 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Refreshes all note collections.
+     * Refreshes the collectionComboBox.
      */
     public void refreshCollections() {
         collections.clear();
         collections.add("All");
-        collections.add("Edit Collections ...");
         collections.addAll(noteCollectionService.getAllCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
+        collections.add("Edit Collections...");
+        collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
         collectionComboBox.getSelectionModel().select("All");
+    }
+
+    /**
+     * Refreshes the selectionComboBox.
+     */
+    public void loadSelectionComboBox() {
+        collections.clear();
+        collections.addAll(noteCollectionService.getAllCollections()
+                .stream()
+                .map(NoteCollection::getTitle)
+                .toList());
+        selectionComboBox.getItems().removeAll();
+        selectionComboBox.getItems().setAll(collections);
+        //selectionComboBox.getSelectionModel().select("All"); --add getter of collection the current note is in and select
+    }
+
+    /**
+     * Handles the selection of items in the combobox that is responsible for filtering the listView.
+     * When an item is clicked, the name of the current collection is changed
+     * to the selected value, and the setLabel method is called with this name.
+     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
+     */
+    public void filterComboBoxSelection() {
+        collectionComboBox.setOnAction(event -> {
+            currentCollection = (String) collectionComboBox.getSelectionModel().getSelectedItem();
+            System.out.println(currentCollection);
+            setLabel(currentCollection);
+            refreshNoteList();
+        });
+    }
+
+    /**
+     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
+     * When an item is clicked, the collectionToAdd variable is changed
+     * to the selected value, and the addNoteToCollection method is called with this value.
+     */
+    public void editComboBoxSelection() {
+        selectionComboBox.setOnAction(event -> {
+            collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
+            addNoteToCollection(collectionToAdd);
+        });
     }
 
     /**
@@ -393,71 +433,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Populates the comboBox in the scene with all the collection titles that are stored
-     * in the database. This method is in the pollingThread, so it is called every x seconds.
-     * @param comboBox The comboBoxes in the JavaFX scene.
-     */
-    public void loadComboBox(ComboBox<String> comboBox) {
-
-        var newCollectionList = noteCollectionService.getAllCollections();
-        var currentCollections = new ArrayList<String>();
-        var collectionsToRemove = new ArrayList<String>();
-        if (newCollectionList != null) {
-            for (NoteCollection collection : newCollectionList) {
-                currentCollections.add(collection.getTitle());
-            }
-            
-            if (comboBox.getItems() != null) {
-                for (String title : comboBox.getItems()) {
-                    if (!currentCollections.contains(title)) {
-                        collectionsToRemove.add(title);
-                    }
-                }
-                comboBox.getItems().removeAll(collectionsToRemove);
-            } else {
-                comboBox.getItems().addAll(currentCollections);
-            }
-
-            for (String title : currentCollections) {
-                if (!comboBox.getItems().contains(title)) {
-                    comboBox.getItems().add(title);
-                }
-            }
-
-        } else {
-            comboBox.getItems().clear();
-        }
-    }
-
-    /**
-     * Handles the selection of items in the combobox that is responsible for filtering the listView.
-     * When an item is clicked, the name of the current collection is changed
-     * to the selected value, and the setLabel method is called with this name.
-     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
-     * @param comboBox The combobox from the JavaFX scene that is used for filtering the listView.
-     */
-    public void filterComboBoxSelection(ComboBox<String> comboBox) {
-        comboBox.setOnAction(event -> {
-            currentCollection = (String) comboBox.getSelectionModel().getSelectedItem();
-            setLabel(currentCollection);
-            refreshNoteList();
-        });
-    }
-
-    /**
-     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
-     * When an item is clicked, the collectionToAdd variable is changed
-     * to the selected value, and the addNoteToCollection method is called with this value.
-     * @param comboBox The combobox from the JavaFX scene that is used for adding Notes to Collections.
-     */
-    public void editComboBoxSelection(ComboBox<String> comboBox) {
-        comboBox.setOnAction(event -> {
-            collectionToAdd = (String) comboBox.getSelectionModel().getSelectedItem();
-            addNoteToCollection(collectionToAdd);
-        });
-    }
-
-    /**
      * Adds a Note to the selected NoteCollection iff the Note is not yet in this collection.
      * @param collection The title of the collection to which the Note should be added.
      */
@@ -522,10 +497,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        loadComboBox(colDropDown);
-                        loadComboBox(colDropDown1);
-                        filterComboBoxSelection(colDropDown);
-                        editComboBoxSelection(colDropDown1);
                         updateNote();
                         if(!isSearching) {
                             noteTitles.clear();

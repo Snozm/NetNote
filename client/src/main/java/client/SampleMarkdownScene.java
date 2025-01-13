@@ -72,6 +72,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @FXML
     private Label collectionLabel;
 
+    @FXML
+    private TextField titleBox;
+
     private boolean isSearching = false;
 
     // this boolean keeps track whether the textbox needs to be disabled or not
@@ -134,6 +137,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                                 String s, String t1) {
                         if(disabled){
                             textBox.setDisable(false);
+                            titleBox.setDisable(false);
                             disabled = false;
                         }
                         updateNote();
@@ -141,6 +145,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             String title = myListView.getSelectionModel().getSelectedItem();
                             String text = noteService.getNoteByTitle(title).getText();
                             textBox.setText(text);
+                            titleBox.setText(title);
                             currentNote = noteService.getNoteByTitle(title);
                             updateRender();
                         }
@@ -261,9 +266,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             updateNote();
             if(disabled){
                 textBox.setDisable(false);
+                titleBox.setDisable(false);
                 disabled = false;
             }else{
                 textBox.clear();
+                titleBox.clear();
             }
             noteAdded = false;
         } catch (WebApplicationException e) {
@@ -276,7 +283,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
 
-
+    
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
      */
@@ -286,7 +293,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             noteTitles.remove(getTitle());
             refreshNoteList();
             textBox.clear();
+            titleBox.clear();
             textBox.setDisable(true);
+            titleBox.setDisable(true);
             disabled = true;
             updateRender();
         } catch (WebApplicationException e) {
@@ -339,13 +348,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @return the String representation of the title of the note
      */
     public String getTitle() {
-        Scanner scanner = new Scanner(textBox.getText());
-        scanner.useDelimiter("\n");
-        if (scanner.hasNext()) {
-            return scanner.next();
-        } else {
-            return null;
-        }
+        return titleBox.getText();
     }
 
     /**
@@ -366,7 +369,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 htmlTemplate = htmlTemplate.replace("{{CSS_PATH}}", cssUrl.toExternalForm());
             }
 
-            String markdownHtml = renderer.render(parser.parse("# " + textBox.getText()));
+            String markdownHtml = renderer.render(parser.parse(textBox.getText()));
 
             String finalHtml = htmlTemplate.replace("{{CONTENT}}", markdownHtml);
 

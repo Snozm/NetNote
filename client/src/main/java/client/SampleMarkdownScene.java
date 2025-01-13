@@ -321,7 +321,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote.setId(id);
                     noteAdded = true;
                 }else{
-                    noteService.updateNote(getTitle(), textBox.getText(), currentNote.getId());
+                    noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
                 }
             }
         } catch (WebApplicationException e) {
@@ -394,7 +394,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         }
         myListView.getItems().setAll(noteTitles);
-
     }
 
     /**

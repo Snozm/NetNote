@@ -24,14 +24,11 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -132,6 +129,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         loadComboBox(colDropDown1);
         refreshCollections();
 
+        // TEMPORARILY, DISCUSS WHICH DROPDOWN TO USE LATER
+        colDropDown.setVisible(false);
+        colDropDown.setManaged(false);
+        collectionLabel.setVisible(false);
+        collectionLabel.setManaged(false);
+
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -155,7 +158,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if ("Edit Collections ...".equals(newValue)) {
-                        openEditColectionsPopup();
+                        openEditCollectionsPopup();
                     } else if ("All".equals(newValue)) {
                         currentCollection = null;
                         refreshNoteList();
@@ -167,10 +170,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Open the edit collections popup.
+     * Open the edit collections popup and refresh the collections after it's closed.
      */
-    private void openEditColectionsPopup() {
+    private void openEditCollectionsPopup() {
         EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+        popup.showPopup();
+        refreshCollections();
     }
 
     /**

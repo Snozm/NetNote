@@ -106,10 +106,11 @@ public class NoteCollectionServerUtils {
      * @param newTitle The new title of the collection.
      */
     public void changeCollectionTitle(long id, String newTitle) {
-        ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/changeTitle/" + id) //
-                .request(APPLICATION_JSON) //
-                .put(Entity.entity(newTitle, APPLICATION_JSON));
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/changeTitle/" + id)
+                .queryParam("newTitle", newTitle)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
     }
 
     /**

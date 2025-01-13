@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Set;
 
 @Entity
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id") //annotation which prevents deep nesting
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id") //annotation which prevents deep nesting
 public class Note {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

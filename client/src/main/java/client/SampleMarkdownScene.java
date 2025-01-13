@@ -241,6 +241,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
     /**
      * Focuses on the listview containing the notes, this is used for a keyboard shortcut
+     * @param i - the element that needs to be focused on
      */
     public void focusOnNotesView(int i){
         myListView.requestFocus();

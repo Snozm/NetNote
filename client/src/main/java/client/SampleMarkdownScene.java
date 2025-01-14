@@ -384,6 +384,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * are stored in the database
      */
     public void refreshNoteList(){
+        int selected = myListView.getSelectionModel().getSelectedIndex();
         if(!isSearching){
             noteTitles.clear();
             if(currentCollection==null){
@@ -394,6 +395,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         }
         myListView.getItems().setAll(noteTitles);
+        myListView.getSelectionModel().select(selected);
     }
 
     /**

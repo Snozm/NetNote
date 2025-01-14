@@ -29,6 +29,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -46,6 +48,7 @@ import java.net.URL;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
+    Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
@@ -71,6 +74,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @FXML
     private Label collectionLabel;
+    @FXML
+    private Pane scenePane;
 
     @FXML
     private TextField titleBox;
@@ -164,6 +169,25 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         refreshNoteList();
                     }
                 });
+        scenePane.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ESCAPE){
+                focusOnSearchBar();
+            }
+            if(event.getCode() == KeyCode.F1){
+                addNote();
+            }
+            if(event.getCode() == KeyCode.ENTER){
+                if(searchTextBox.focusedProperty().get()){
+                    search();
+                    focusOnNotesView(0);
+                }
+            }
+        });
+        myListView.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ENTER){
+                focusOnNote();
+            }
+        });
     }
 
     /**
@@ -239,7 +263,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
         fxml.setLocation(getLocation("client/basicOverview.fxml"));
-        var scene = new Scene(fxml.load());
+        scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
@@ -257,6 +281,27 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
+     * Focuses on the textarea for the note
+     */
+    public void focusOnNote(){
+        textBox.requestFocus();
+    }
+    /**
+     * Focuses on the listview containing the notes, this is used for a keyboard shortcut
+     * @param i - the element that needs to be focused on
+     */
+    public void focusOnNotesView(int i){
+        myListView.requestFocus();
+        myListView.getFocusModel().focus(i);
+    }
+    /**
+     * Focuses on the searchbar, this is used for a keyboard shortcut
+     */
+    public void focusOnSearchBar(){
+        isSearching = true;
+        searchTextBox.requestFocus();
+    }
+    /**
      * Tries to add a note into the database, and shows an alert if it fails
      */
     public void addNote() {
@@ -272,6 +317,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 textBox.clear();
                 titleBox.clear();
             }
+            textBox.requestFocus();
             noteAdded = false;
         } catch (WebApplicationException e) {
 

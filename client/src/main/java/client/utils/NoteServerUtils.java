@@ -136,6 +136,7 @@ public class NoteServerUtils {
                     .request(APPLICATION_JSON)
                     .get(new GenericType<>() {});
         }catch(NullPointerException e){
+            System.out.println(e.getMessage());
             return -1;
         }
     }

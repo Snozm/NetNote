@@ -129,7 +129,7 @@ public class NoteCollectionServerUtilsTest {
         RecordedRequest request = server.takeRequest();
 
         assertEquals("PUT", request.getMethod());
-        assertEquals("/api/note-collections/changeTitle?id=1&title=title", request.getPath());
+        assertEquals("/api/note-collections/changeTitle/1?newTitle=title", request.getPath());
 
     }
 

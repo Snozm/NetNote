@@ -15,11 +15,19 @@ public class NoteCollectionService {
     private final NoteServerUtils noteServerUtils = new NoteServerUtils();
 
     /**
-     * Creates a new collection to the database.
-     * @param collection The new collection to be added.
+     * Creates a new collection with a set title.
+     * @param title The new title for the collection.
      */
-    public void createCollection(NoteCollection collection) {
-        noteCollectionServerUtils.createCollection(collection);
+    public void createCollection(String title) throws JsonProcessingException {
+        noteCollectionServerUtils.createCollection(new NoteCollection(title, false));
+    }
+
+    /**
+     * Creates a new default collection with a set title.
+     * @param title The new title for the collection.
+     */
+    public void createCollectionDefault(String title) throws JsonProcessingException {
+        noteCollectionServerUtils.createCollection(new NoteCollection(title, true));
     }
 
     /**

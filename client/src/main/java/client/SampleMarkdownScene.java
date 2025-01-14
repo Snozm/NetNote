@@ -1,8 +1,6 @@
 package client;
 
-import client.utils.NoteCollectionServerUtils;
 import client.utils.NoteCollectionService;
-import client.utils.NoteServerUtils;
 import client.utils.NoteService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -31,6 +29,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -45,7 +45,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+    Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
@@ -67,13 +67,15 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private ComboBox<String> collectionComboBox;
 
     @FXML
-    private ComboBox<String> colDropDown;
-
-    @FXML
-    private ComboBox<String> colDropDown1;
+    private ComboBox<String> selectionComboBox;
 
     @FXML
     private Label collectionLabel;
+    @FXML
+    private Pane scenePane;
+
+    @FXML
+    private TextField titleBox;
 
     private boolean isSearching = false;
 
@@ -128,9 +130,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         refreshNoteList();
-        loadComboBox(colDropDown);//REMOVE LATER
-        loadComboBox(colDropDown1);
         refreshCollections();
+        loadSelectionComboBox();
+        filterComboBoxSelection();
+        editComboBoxSelection();
 
         readFile();
         myListView.getSelectionModel().selectedItemProperty()
@@ -140,6 +143,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                                 String s, String t1) {
                         if(disabled){
                             textBox.setDisable(false);
+                            titleBox.setDisable(false);
                             disabled = false;
                         }
                         updateNote();
@@ -147,6 +151,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             String title = myListView.getSelectionModel().getSelectedItem();
                             String text = noteService.getNoteByTitle(title).getText();
                             textBox.setText(text);
+                            titleBox.setText(title);
                             currentNote = noteService.getNoteByTitle(title);
                             updateRender();
                         }
@@ -155,8 +160,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    if ("Edit Collections ...".equals(newValue)) {
-                        openEditColectionsPopup();
+                    if ("Edit Collections...".equals(newValue)) {
+                        openEditCollectionsPopup();
                     } else if ("All".equals(newValue)) {
                         currentCollection = null;
                         refreshNoteList();
@@ -165,28 +170,91 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         refreshNoteList();
                     }
                 });
+        scenePane.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ESCAPE){
+                focusOnSearchBar();
+            }
+            if(event.getCode() == KeyCode.F1){
+                addNote();
+            }
+            if(event.getCode() == KeyCode.ENTER){
+                if(searchTextBox.focusedProperty().get()){
+                    search();
+                    focusOnNotesView(0);
+                }
+            }
+        });
+        myListView.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ENTER){
+                focusOnNote();
+            }
+        });
     }
 
     /**
-     * Open the edit collections popup.
+     * Open the edit collections popup and refresh the collections after it's closed.
      */
-    private void openEditColectionsPopup() {
+    private void openEditCollectionsPopup() {
         EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+        popup.showPopup();
+        refreshCollections();
     }
 
     /**
-     * Refreshes all note collections.
+     * Refreshes the collectionComboBox.
      */
     public void refreshCollections() {
         collections.clear();
         collections.add("All");
-        collections.add("Edit Collections ...");
         collections.addAll(noteCollectionService.getAllCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
+        collections.add("Edit Collections...");
+        collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
         collectionComboBox.getSelectionModel().select("All");
+    }
+
+    /**
+     * Refreshes the selectionComboBox.
+     */
+    public void loadSelectionComboBox() {
+        collections.clear();
+        collections.addAll(noteCollectionService.getAllCollections()
+                .stream()
+                .map(NoteCollection::getTitle)
+                .toList());
+        selectionComboBox.getItems().removeAll();
+        selectionComboBox.getItems().setAll(collections);
+        //selectionComboBox.getSelectionModel().select("All"); --add getter of collection the current note is in and select
+    }
+
+    /**
+     * Handles the selection of items in the combobox that is responsible for filtering the listView.
+     * When an item is clicked, the name of the current collection is changed
+     * to the selected value, and the setLabel method is called with this name.
+     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
+     */
+    public void filterComboBoxSelection() {
+        collectionComboBox.setOnAction(event -> {
+            currentCollection = (String) collectionComboBox.getSelectionModel().getSelectedItem();
+            System.out.println(currentCollection);
+            setLabel(currentCollection);
+            refreshNoteList();
+        });
+    }
+
+    /**
+     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
+     * When an item is clicked, the collectionToAdd variable is changed
+     * to the selected value, and the addNoteToCollection method is called with this value.
+     */
+    public void editComboBoxSelection() {
+        selectionComboBox.setOnAction(event -> {
+            collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
+            addNoteToCollection(collectionToAdd);
+        });
     }
 
     /**
@@ -196,7 +264,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
         fxml.setLocation(getLocation("client/basicOverview.fxml"));
-        var scene = new Scene(fxml.load());
+        scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
@@ -214,6 +282,27 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
+     * Focuses on the textarea for the note
+     */
+    public void focusOnNote(){
+        textBox.requestFocus();
+    }
+    /**
+     * Focuses on the listview containing the notes, this is used for a keyboard shortcut
+     * @param i - the element that needs to be focused on
+     */
+    public void focusOnNotesView(int i){
+        myListView.requestFocus();
+        myListView.getFocusModel().focus(i);
+    }
+    /**
+     * Focuses on the searchbar, this is used for a keyboard shortcut
+     */
+    public void focusOnSearchBar(){
+        isSearching = true;
+        searchTextBox.requestFocus();
+    }
+    /**
      * Tries to add a note into the database, and shows an alert if it fails
      */
     public void addNote() {
@@ -223,10 +312,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             updateNote();
             if(disabled){
                 textBox.setDisable(false);
+                titleBox.setDisable(false);
                 disabled = false;
             }else{
                 textBox.clear();
+                titleBox.clear();
             }
+            textBox.requestFocus();
             noteAdded = false;
         } catch (WebApplicationException e) {
 
@@ -237,8 +329,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
-
-
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
      */
@@ -248,7 +338,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             noteTitles.remove(getTitle());
             refreshNoteList();
             textBox.clear();
+            titleBox.clear();
             textBox.setDisable(true);
+            titleBox.setDisable(true);
             disabled = true;
             updateRender();
         } catch (WebApplicationException e) {
@@ -274,7 +366,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote.setId(id);
                     noteAdded = true;
                 }else{
-                    noteService.updateNote(getTitle(), textBox.getText(), currentNote.getId());
+                    noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
                 }
             }
         } catch (WebApplicationException e) {
@@ -301,13 +393,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @return the String representation of the title of the note
      */
     public String getTitle() {
-        Scanner scanner = new Scanner(textBox.getText());
-        scanner.useDelimiter("\n");
-        if (scanner.hasNext()) {
-            return scanner.next();
-        } else {
-            return null;
-        }
+        return titleBox.getText();
     }
 
     /**
@@ -328,7 +414,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 htmlTemplate = htmlTemplate.replace("{{CSS_PATH}}", cssUrl.toExternalForm());
             }
 
-            String markdownHtml = renderer.render(parser.parse("# " + textBox.getText()));
+            String markdownHtml = renderer.render(parser.parse(textBox.getText()));
 
             String finalHtml = htmlTemplate.replace("{{CONTENT}}", markdownHtml);
 
@@ -343,6 +429,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * are stored in the database
      */
     public void refreshNoteList(){
+        int selected = myListView.getSelectionModel().getSelectedIndex();
         if(!isSearching){
             noteTitles.clear();
             if(currentCollection==null){
@@ -353,7 +440,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         }
         myListView.getItems().setAll(noteTitles);
-
+        myListView.getSelectionModel().select(selected);
     }
 
     /**
@@ -385,40 +472,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Populates the comboBox in the scene with all the collection titles that are stored
-     * in the database. This method is in the pollingThread, so it is called every x seconds.
-     * @param comboBox The comboBoxes in the JavaFX scene.
+     * Creates a new collection in the database. New collections are always non-default.
+     * @param title The title of the collection that is to be created.
+     * @throws JsonProcessingException when something goes wrong with JSON processing.
      */
-    public void loadComboBox(ComboBox<String> comboBox) {
-
-        var newCollectionList = noteCollectionService.getAllCollections();
-        var currentCollections = new ArrayList<String>();
-        var collectionsToRemove = new ArrayList<String>();
-        if (newCollectionList != null) {
-            for (NoteCollection collection : newCollectionList) {
-                currentCollections.add(collection.getTitle());
-            }
-
-            if (comboBox.getItems() != null) {
-                for (String title : comboBox.getItems()) {
-                    if (!currentCollections.contains(title)) {
-                        collectionsToRemove.add(title);
-                    }
-                }
-                comboBox.getItems().removeAll(collectionsToRemove);
-            } else {
-                comboBox.getItems().addAll(currentCollections);
-            }
-
-            for (String title : currentCollections) {
-                if (!comboBox.getItems().contains(title)) {
-                    comboBox.getItems().add(title);
-                }
-            }
-
-        } else {
-            comboBox.getItems().clear();
-        }
+    public void createCollection(String title) throws JsonProcessingException { //the throws declaration might be removable
+        noteCollectionService.createCollection(title);
     }
 
     /**
@@ -514,10 +573,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        loadComboBox(colDropDown);
-                        loadComboBox(colDropDown1);
-                        filterComboBoxSelection(colDropDown);
-                        editComboBoxSelection(colDropDown1);
                         updateNote();
                         if(!isSearching) {
                             noteTitles.clear();
@@ -545,14 +600,18 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     getNoteCollectionByTitleContaining("user_collection_").size();
             userCollection = "user_collection_" + totalUsers;
             NoteCollection collection = new NoteCollection(userCollection, false);
-            noteCollectionService.createCollection(collection);
+            try {
+                noteCollectionService.createCollectionDefault(userCollection);
+            } catch (JsonProcessingException e) {
+                System.out.println("Something went wrong while writing to config file.");
+                throw new RuntimeException(e);
+            }
         }
 
         ObjectMapper mapper = new ObjectMapper();
         try {
-            String jsonString;
-            jsonString = mapper.writeValueAsString(collections);
-            FileUtils.writeStringToFile(file, jsonString, StandardCharsets.UTF_8);
+            String jsonString = mapper.writeValueAsString(collections);
+            FileUtils.writeStringToFile(file, jsonString);
         } catch (IOException e) {
             System.out.println("Something went wrong while writing to config file.");
             throw new RuntimeException(e);
@@ -573,10 +632,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 int totalUsers = noteCollectionService.
                         getNoteCollectionByTitleContaining("user_collection_").size();
                 userCollection = "user_collection_" + totalUsers;
-                NoteCollection collection = new NoteCollection(userCollection, false);
-                noteCollectionService.createCollection(collection);
+                try {
+                    noteCollectionService.createCollectionDefault(userCollection);
+                } catch (JsonProcessingException e) {
+                    System.out.println("Something went wrong while writing to config file.");
+                    throw new RuntimeException(e);
+                }
                 List<NoteCollection> user = new ArrayList<>();
-                user.add(collection);
+                user.add(new NoteCollection(userCollection, true));
                 jsonString = mapper.writeValueAsString(user);
             }
             else{

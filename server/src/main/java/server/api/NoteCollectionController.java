@@ -6,9 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.NoteCollectionRepository;
 import server.database.NoteRepository;
-import server.service.NoteCollectionService;
+import server.NoteCollectionService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -145,7 +144,7 @@ public class NoteCollectionController {
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
     @PutMapping("/changeTitle/{id}")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestBody String newTitle) {
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestParam String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {

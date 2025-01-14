@@ -16,9 +16,13 @@ public class NoteCollectionServerUtils {
 
     private static String SERVER = UtilsServerString.SERVER;
 
+    public void setURL(String url){
+        SERVER = url;
+    }
+
     /**
-     * Sends a POST request to the server to add a new collection in the database
-     * @param collection the Collection to be added to the database
+     * Sends a POST request to the server to create a new collection in the database.
+     * @param collection The note collection that is to be created.
      */
     public void createCollection(NoteCollection collection) {
         ClientBuilder.newClient(new ClientConfig()) //
@@ -81,9 +85,8 @@ public class NoteCollectionServerUtils {
      * @return The collection that was fetched from the database.
      */
     public NoteCollection getNoteCollection(long id) {
-        String path = SERVER + "api/note-collections/getCollection/" + id;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(SERVER).path("api/note-collections/getCollection/" + id)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }
@@ -117,10 +120,11 @@ public class NoteCollectionServerUtils {
      * @param newTitle The new title of the collection.
      */
     public void changeCollectionTitle(long id, String newTitle) {
-        ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/changeTitle/" + id) //
-                .request(APPLICATION_JSON) //
-                .put(Entity.entity(newTitle, APPLICATION_JSON));
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/changeTitle/" + id)
+                .queryParam("newTitle", newTitle)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
     }
 
     /**
@@ -129,9 +133,8 @@ public class NoteCollectionServerUtils {
      * @return The collection that was fetched from the server.
      */
     public NoteCollection findCollectionByTitle(String title) {
-        String path = "api/note-collections/getCollectionByTitle/" + title;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(SERVER).path("api/note-collections/getCollectionByTitle/" + title)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }

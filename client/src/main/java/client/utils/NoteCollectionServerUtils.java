@@ -17,7 +17,11 @@ import org.glassfish.jersey.client.ClientConfig;
 
 public class NoteCollectionServerUtils {
 
-    private static final String SERVER = "http://localhost:8080/";
+    private static String SERVER = "http://localhost:8080/";
+
+    public void setURL(String url){
+        SERVER = url;
+    }
 
     /**
      * Sends a POST request to the server to create a new collection in the database.
@@ -70,9 +74,8 @@ public class NoteCollectionServerUtils {
      * @return The collection that was fetched from the database.
      */
     public NoteCollection getNoteCollection(long id) {
-        String path = SERVER + "api/note-collections/getCollection/" + id;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(SERVER).path("api/note-collections/getCollection/" + id)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }
@@ -119,9 +122,8 @@ public class NoteCollectionServerUtils {
      * @return The collection that was fetched from the server.
      */
     public NoteCollection findCollectionByTitle(String title) {
-        String path = "api/note-collections/getCollectionByTitle/" + title;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(SERVER).path("api/note-collections/getCollectionByTitle/" + title)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }

@@ -97,6 +97,17 @@ public class NoteController {
         return ResponseEntity.ok(newNote);
     }
 
+    @PutMapping("/removeCollectionFromNote/{noteId}/{collectionId}")
+    public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId, @PathVariable long collectionId) {
+        var note = noteRepository.findById(noteId);
+        if (note.isPresent()) {
+            note.get().getCollections().remove(0);
+            noteRepository.save(note.get());
+            return ResponseEntity.ok("Note " + note.get().getTitle() + " removed from collection " + collectionId);
+        }
+        throw new NoteNotFoundException("Could not find note with id " + noteId);
+    }
+
 
     /**
      * updates the text of a note in the database

@@ -1,8 +1,11 @@
 package server;
 
+import commons.Note;
 import commons.NoteCollection;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.NoteCollectionRepository;
@@ -111,6 +114,20 @@ public class NoteCollectionService {
      */
     public void addNoteToCollection(NoteCollection noteCollection) {
         noteCollectionRepository.save(noteCollection);
+    }
+
+    public ResponseEntity<String> removeNoteFromCollection(long collectionId, long noteId) {
+        var noteCollection = noteCollectionRepository.findById(collectionId);
+        if (noteCollection.isPresent()) {
+            for (Note note : noteCollection.get().getNotes()) {
+                if (note.getId() == noteId) {
+                    noteCollection.get().getNotes().remove(note);
+                    noteCollectionRepository.save(noteCollection.get());
+                    return ResponseEntity.ok("Successfully removed note from collection!");
+                }
+                return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body("Did not find matching NOTE");
+            }
+        } return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body("Did not find the NOTECOLLECTION");
     }
 
     public Optional<NoteCollection> getCollectionByTitle(String title) {

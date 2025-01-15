@@ -48,6 +48,14 @@ public class NoteCollectionService {
         noteCollectionServerUtils.addNoteToCollection(noteCollection);
     }
 
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        noteCollectionServerUtils.removeNoteFromCollection(collectionId, noteId);
+    }
+
+    public void removeCollectionFromNote(long collectionId, long noteId) {
+        noteServerUtils.removeCollectionFromNote(collectionId, noteId);
+    }
+
     /**
      * Adds a note with a specified title to a collection with a specified id.
      * @param note The note to which the collection will be added.

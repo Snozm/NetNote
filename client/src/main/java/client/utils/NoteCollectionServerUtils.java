@@ -56,6 +56,13 @@ public class NoteCollectionServerUtils {
                 .put(Entity.entity(noteCollection, APPLICATION_JSON));
     }
 
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/removeNoteFromCollection/" + collectionId + "/" + noteId)
+                .queryParam("id", noteId)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
+    }
     /**
      * Gets all the collections that are saved in the database.
      * @return A list of all collections that are saved in the database.

@@ -95,6 +95,8 @@ public class NoteService {
         return noteServerUtils.getNotesByCollection(collection);
     }
 
+    public void removeCollectionFromNote(long noteId, long collectionId) { noteServerUtils.removeCollectionFromNote(noteId, collectionId); }
+
     /**
      * converts a list of notes to a list of the titles of those notes
      * @param noteList - the list of notes to convert

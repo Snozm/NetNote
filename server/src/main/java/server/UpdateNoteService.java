@@ -50,7 +50,6 @@ public class UpdateNoteService {
         Note note = noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note not found"));
         note.setText(text);
-        System.out.println(id);
         return noteRepository.save(note);
     }
 

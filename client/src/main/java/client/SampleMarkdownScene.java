@@ -212,7 +212,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             selectionComboBox.getSelectionModel().clearSelection();
             return;
         }
-        System.out.println(currentNote.getCollections().get(0).getTitle());
         selectionComboBox.getSelectionModel().select(currentNote.getCollections().get(0).getTitle());
     }
 
@@ -268,8 +267,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void editComboBoxSelection() {
         selectionComboBox.setOnAction(event -> {
             collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
-            if (collectionToAdd != null) {
+            if (collectionToAdd != null && currentNote != null) {
+                if (!currentNote.getCollections().isEmpty()) {
+                    if (!currentNote.getCollections().get(0).getTitle().equals(collectionToAdd)) {
+                        System.out.println("removing");
+                        var currentCollectionTitle = currentNote.getCollections().get(0).getTitle();
+                        removeNoteFromCollection(currentCollectionTitle);
+                        removeCollectionFromNote(currentCollectionTitle);
+                    } else {
+                        return;
+                    }
+                }
+                System.out.println("adding");
                 addNoteToCollection(collectionToAdd);
+                setSelectionComboBox();
             }
         });
     }
@@ -529,6 +540,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 noteCollectionService.addCollectionToNote(note, theCollection);
             }
         }
+    }
+
+    /**
+     * Removes Note from a NoteCollection.
+     * @param collection The name of the collection.
+     */
+    public void removeNoteFromCollection(String collection) {
+        long collectionId = noteCollectionService.findCollectionByTitle(collection).getId();
+        noteCollectionService.removeNoteFromCollection(collectionId, currentNote.getId());
+    }
+
+    public void removeCollectionFromNote(String collection) {
+        long collectionId = noteCollectionService.findCollectionByTitle(collection).getId();
+        noteService.removeCollectionFromNote(currentNote.getId(), collectionId);
     }
 
     /**

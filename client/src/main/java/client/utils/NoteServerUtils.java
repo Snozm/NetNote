@@ -105,6 +105,7 @@ public class NoteServerUtils {
     public void removeCollectionFromNote(long noteId, long collectionId) {
         ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path("api/notes/removeCollectionFromNote/" + noteId + "/" + collectionId)
+                .queryParam("id", noteId)
                 .request(APPLICATION_JSON)
                 .put(Entity.text(""));
     }

@@ -212,6 +212,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             selectionComboBox.getSelectionModel().clearSelection();
             return;
         }
+        currentNote = noteService.getNoteByTitle(currentNote.getTitle());
         selectionComboBox.getSelectionModel().select(currentNote.getCollections().get(0).getTitle());
     }
 
@@ -242,7 +243,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 .toList());
         selectionComboBox.getItems().removeAll();
         selectionComboBox.getItems().setAll(collections);
-        //selectionComboBox.getSelectionModel().select("All"); --add getter of collection the current note is in and select
     }
 
     /**
@@ -270,7 +270,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if (collectionToAdd != null && currentNote != null) {
                 if (!currentNote.getCollections().isEmpty()) {
                     if (!currentNote.getCollections().get(0).getTitle().equals(collectionToAdd)) {
-                        System.out.println("removing");
                         var currentCollectionTitle = currentNote.getCollections().get(0).getTitle();
                         removeNoteFromCollection(currentCollectionTitle);
                         removeCollectionFromNote(currentCollectionTitle);
@@ -278,7 +277,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         return;
                     }
                 }
-                System.out.println("adding");
                 addNoteToCollection(collectionToAdd);
                 setSelectionComboBox();
             }
@@ -335,6 +333,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNote() {
         try {
+            selectionComboBox.getSelectionModel().clearSelection();
             isSearching = false;
             searchTextBox.clear();
             updateNote();

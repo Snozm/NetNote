@@ -24,6 +24,7 @@ public class NoteCollectionController {
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
      * @param noteRepository The Notes from the database.
+     * @param noteCollectionRepository The NoteCollections from the database.
      */
     @Autowired
     public NoteCollectionController(NoteCollectionService noteCollectionService, NoteRepository noteRepository, NoteCollectionRepository noteCollectionRepository) {
@@ -185,7 +186,12 @@ public class NoteCollectionController {
         return ResponseEntity.ok("Collection updated successfully.");
     }
 
-
+    /**
+     * Removes a Note from a NoteCollection's note list.
+     * @param collectionId The id of the NoteCollection.
+     * @param noteId The id of the Note.
+     * @return The ResponseEntity that is returned by the NoteCollectionService.
+     */
     @PutMapping("/removeNoteFromCollection/{collectionId}/{noteId}")
     public ResponseEntity<String> removeNoteFromCollection(@PathVariable long collectionId, @PathVariable long noteId) {
         return noteCollectionService.removeNoteFromCollection(collectionId, noteId);

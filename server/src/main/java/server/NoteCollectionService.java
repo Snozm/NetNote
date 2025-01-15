@@ -116,6 +116,12 @@ public class NoteCollectionService {
         noteCollectionRepository.save(noteCollection);
     }
 
+    /**
+     * Removes a Note from a Collection.
+     * @param collectionId The id of the NoteCollection.
+     * @param noteId The id of the Note.
+     * @return 200 OK if successful, null else (ran into some issues with this).
+     */
     public ResponseEntity<String> removeNoteFromCollection(long collectionId, long noteId) {
         var noteCollection = noteCollectionRepository.findById(collectionId);
         if (noteCollection.isPresent()) {
@@ -130,6 +136,11 @@ public class NoteCollectionService {
         } return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body("Did not find the NOTECOLLECTION");
     }
 
+    /**
+     * Retrieves collection with the same title as the title that is passed in.
+     * @param title The title of the collection we want to find.
+     * @return An optional NoteCollection which is empty when the collection is not found.
+     */
     public Optional<NoteCollection> getCollectionByTitle(String title) {
         return noteCollectionRepository.findByTitle(title);
     }

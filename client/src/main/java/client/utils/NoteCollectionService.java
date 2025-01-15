@@ -48,10 +48,20 @@ public class NoteCollectionService {
         noteCollectionServerUtils.addNoteToCollection(noteCollection);
     }
 
+    /**
+     * Calls the removeNoteFromCollection in NoteCollectionServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
     public void removeNoteFromCollection(long collectionId, long noteId) {
         noteCollectionServerUtils.removeNoteFromCollection(collectionId, noteId);
     }
 
+    /**
+     * Calls the removeCollectionFromNotes in NoteServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
     public void removeCollectionFromNote(long collectionId, long noteId) {
         noteServerUtils.removeCollectionFromNote(collectionId, noteId);
     }

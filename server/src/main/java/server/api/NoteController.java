@@ -90,13 +90,23 @@ public class NoteController {
         }
     }
 
-
+    /**
+     * Updates the NoteCollection list of a Note (only used after addition, so subject to refactor).
+     * @param note The Note of which the NoteCollection list should be updated.
+     * @return 200 OK if the update is succesful.
+     */
     @PutMapping("/updateCollections")
     public ResponseEntity<Note> updateNoteCollections(@RequestParam Note note) {
         Note newNote = updateNoteService.updateCollections(note);
         return ResponseEntity.ok(newNote);
     }
 
+    /**
+     * Removes a NoteCollection from the collection list of a Note.
+     * @param noteId The id of the Note.
+     * @param collectionId The id of the NoteCollection.
+     * @return 200 OK if successful.
+     */
     @PutMapping("/removeCollectionFromNote/{noteId}/{collectionId}")
     public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId, @PathVariable long collectionId) {
         var note = noteRepository.findById(noteId);

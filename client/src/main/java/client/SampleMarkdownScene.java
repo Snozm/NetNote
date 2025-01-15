@@ -364,6 +364,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void deleteNote() {
         try {
+            if (!currentNote.getCollections().isEmpty()) {
+                removeCollectionFromNote(currentNote.getCollections().get(0).getTitle());
+                removeNoteFromCollection(currentNote.getCollections().get(0).getTitle());
+            }
             noteService.deleteNote(getTitle());
             noteTitles.remove(getTitle());
             refreshNoteList();

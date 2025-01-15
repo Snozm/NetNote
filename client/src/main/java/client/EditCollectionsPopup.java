@@ -6,11 +6,16 @@ import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+
+import java.util.List;
 
 public class EditCollectionsPopup {
 
@@ -115,6 +120,10 @@ public class EditCollectionsPopup {
                     try {
                         noteCollectionService.createCollection(title);
                         collections.add(title);
+                        List<NoteCollection> fileCollections = noteCollectionService.readFile();
+                        // TODO: fix the 0 index issue
+                        fileCollections.add(noteCollectionService.findCollectionByTitle(title));
+                        noteCollectionService.writeFile(fileCollections);
                         collectionListView.getItems().setAll(collections);
                         statusLabel.setText("Collection: " + title + " successfully created.");
                     } catch (JsonProcessingException ex) {

@@ -135,7 +135,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         filterComboBoxSelection();
         editComboBoxSelection();
 
-        readFile();
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -205,11 +204,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void refreshCollections() {
         collections.clear();
-        collections.add("All");
-        collections.addAll(noteCollectionService.getAllCollections()
+        collections.addAll(noteCollectionService.readFile()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
+        collections.set(0, "All");
         collections.add("Edit Collections...");
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
@@ -584,73 +583,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 Thread.sleep(5000);
             }
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Gets a List with all NoteCollections and writes this to the local Config file
-     * @param collections - The List with all NoteCollections made by the user
-     */
-    public void writeFile(List<NoteCollection> collections){
-        File file = new File("Config.json");
-
-        if(!file.exists()) {
-            int totalUsers = noteCollectionService.
-                    getNoteCollectionByTitleContaining("user_collection_").size();
-            userCollection = "user_collection_" + totalUsers;
-            NoteCollection collection = new NoteCollection(userCollection, false);
-            try {
-                noteCollectionService.createCollectionDefault(userCollection);
-            } catch (JsonProcessingException e) {
-                System.out.println("Something went wrong while writing to config file.");
-                throw new RuntimeException(e);
-            }
-        }
-
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            String jsonString = mapper.writeValueAsString(collections);
-            FileUtils.writeStringToFile(file, jsonString);
-        } catch (IOException e) {
-            System.out.println("Something went wrong while writing to config file.");
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Returns the List made from reading the Config file where all the NoteCollections made by the user are stored.
-     * @return - The List with all the NoteCollections made by the user
-     */
-    public List<NoteCollection> readFile(){
-        File file = new File("Config.json");
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            String jsonString;
-
-            if(!file.exists()) {
-                int totalUsers = noteCollectionService.
-                        getNoteCollectionByTitleContaining("user_collection_").size();
-                userCollection = "user_collection_" + totalUsers;
-                try {
-                    noteCollectionService.createCollectionDefault(userCollection);
-                } catch (JsonProcessingException e) {
-                    System.out.println("Something went wrong while writing to config file.");
-                    throw new RuntimeException(e);
-                }
-                List<NoteCollection> user = new ArrayList<>();
-                user.add(new NoteCollection(userCollection, true));
-                jsonString = mapper.writeValueAsString(user);
-            }
-            else{
-                jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
-            }
-
-            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
-            });
-            return collections;
-        } catch (IOException e) {
-            System.out.println("Something went wrong while reading from config file.");
             throw new RuntimeException(e);
         }
     }

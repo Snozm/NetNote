@@ -1,10 +1,16 @@
 package client.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Note;
 import commons.NoteCollection;
+import org.apache.commons.io.FileUtils;
 import org.jvnet.hk2.annotations.Service;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -116,5 +122,59 @@ public class NoteCollectionService {
      */
     public NoteCollection findCollectionByTitle(String title) {
         return noteCollectionServerUtils.findCollectionByTitle(title);
+    }
+
+    /**
+     * Gets a List with all NoteCollections and writes this to the local Config file
+     * @param collections - The List with all NoteCollections made by the user
+     */
+    public void writeFile(List<NoteCollection> collections){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String jsonString = mapper.writeValueAsString(collections);
+            FileUtils.writeStringToFile(file, jsonString);
+        } catch (IOException e) {
+            System.out.println("Something went wrong while writing to config file.");
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Returns the List made from reading the Config file where all the NoteCollections made by the user are stored.
+     * @return - The List with all the NoteCollections made by the user
+     */
+    public List<NoteCollection> readFile(){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString;
+            String userCollection;
+            if(!file.exists()) {
+                int totalUsers = getNoteCollectionByTitleContaining("user_collection_").size();
+                userCollection = "user_collection_" + totalUsers;
+                try {
+                    createCollectionDefault(userCollection);
+                    List<NoteCollection> user = new ArrayList<>();
+                    user.add(new NoteCollection(userCollection, true));
+                    writeFile(user);
+                    jsonString = mapper.writeValueAsString(user);
+                } catch (JsonProcessingException e) {
+                    System.out.println("Something went wrong while reading from config file.");
+                    throw new RuntimeException(e);
+                }
+            }
+            else{
+                jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            }
+
+            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
+            });
+            return collections;
+        } catch (IOException e) {
+            System.out.println("Something went wrong while reading from config file.");
+            throw new RuntimeException(e);
+        }
     }
 }

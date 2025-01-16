@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.utils.NoteService;
 import client.utils.NoteCollectionService;
+import client.utils.UserFeedbackUtils;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -29,8 +30,12 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -46,11 +51,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.net.URL;
 import java.util.*;
+import java.util.List;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
     Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
+    private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+    private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
 
@@ -80,6 +88,21 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @FXML
     private TextField titleBox;
 
+    @FXML
+    private Pane confirmationPane;
+
+    @FXML
+    private Label confirmationText;
+
+    @FXML
+    private Label userFeedback;
+
+    @FXML
+    private Pane popUp;
+
+    @FXML
+    private Rectangle popUpBackground;
+
     private boolean isSearching = false;
 
     // this boolean keeps track whether the textbox needs to be disabled or not
@@ -87,10 +110,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private Note currentNote;
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
-    private boolean noteAdded = false;
+    private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-
     /**
      * Options and settings for the FlexMark parser
      */
@@ -109,7 +131,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     EmojiShortcutType.GITHUB)  // Use GitHub emoji shortcuts
             .set(EmojiExtension.USE_IMAGE_TYPE,
                     EmojiImageType.IMAGE_ONLY);  // Fallback to Unicode doesn't work as expected,
-                                                // will change if needed in future
+    // will change if needed in future
 
     private final Parser parser = Parser.builder(options).build();
     private final HtmlRenderer renderer = HtmlRenderer.builder(options).build();
@@ -129,6 +151,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        userFeedbackUtils.pane = popUp;
+        feedbackThread.start();
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
@@ -144,6 +168,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             textBox.setDisable(false);
                             titleBox.setDisable(false);
                             disabled = false;
+                        }
+                        if(currentNote!=null&&!titleBox.getText().equals(currentNote.getTitle())){
+                            addNote();
                         }
                         updateNote();
                         if(myListView.getSelectionModel().getSelectedItem()!=null){
@@ -174,7 +201,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 focusOnSearchBar();
             }
             if(event.getCode() == KeyCode.F1){
-                addNote();
+                requestAddNote();
             }
             if(event.getCode() == KeyCode.ENTER){
                 if(searchTextBox.focusedProperty().get()){
@@ -186,6 +213,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         myListView.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ENTER){
                 focusOnNote();
+            }
+        });
+        titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> observableValue, Boolean aBoolean, Boolean t1) {
+                if(currentNote==null||!titleBox.getText().equals(currentNote.getTitle())){
+                    addNote();
+                }
             }
         });
     }
@@ -302,9 +337,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         searchTextBox.requestFocus();
     }
     /**
-     * Tries to add a note into the database, and shows an alert if it fails
+     * Requests to add a note into the database, and shows an alert if it fails
      */
-    public void addNote() {
+    public void requestAddNote() {
         try {
             isSearching = false;
             searchTextBox.clear();
@@ -317,7 +352,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 textBox.clear();
                 titleBox.clear();
             }
-            textBox.requestFocus();
+            titleBox.requestFocus();
+            if(!myListView.getSelectionModel().isEmpty()){
+                myListView.getSelectionModel().clearSelection();
+            }
             noteAdded = false;
         } catch (WebApplicationException e) {
 
@@ -327,16 +365,72 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             alert.showAndWait();
         }
     }
+    /**
+     * Adds the requested note to the server
+     */
+    public void addNote(){
+        if (!titleBox.getText().trim().isEmpty()) {
+            System.out.println(noteAdded);
+            if (!noteAdded) {
+                if(noteService.getNoteByTitle(titleBox.getText())==null) {
+                    currentNote = getNote();
+                    long id = noteService.addNote(currentNote);
+                    showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
+                    if (id < 0) {
+                        return;
+                    }
+                    noteTitles.add(currentNote.getTitle());
+                    refreshNoteList();
+                    myListView.getSelectionModel().select(currentNote.getTitle());
+                    currentNote.setId(id);
+                    noteAdded = true;
+                }else{
+                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                }
+            }
+        }
+    }
 
-
-    
+    /**
+     * Shows the user a confirmation window to be sure if the note that is selected needs to be deleted or not.
+     * If no note is selected it notifies the user that no note is selected
+     */
+    public void deletionRequested() throws InterruptedException {
+        if(!myListView.getSelectionModel().isEmpty()){
+            confirmationPane.setVisible(true);
+            confirmationText.setText("Are you sure you want to delete: " + currentNote.getTitle() + "?");
+        }else{
+            showUserFeedback(Color.RED, "No note selected!", 3000);
+        }
+    }
+    /**
+     * Closes the confirmation window, that asks the user if the note needs to be deleted or not
+     */
+    public void closeConfirmation(){
+        confirmationPane.setVisible(false);
+    }
+    /**
+     * Shows the user feedback pop up
+     * @param paint - the colour of the background of the pop-up
+     * @param text - the text the pop-up displays
+     * @param ms - the amount of milliseconds the pop-up needs to be shown
+     */
+    public void showUserFeedback(Paint paint, String text, int ms){
+        popUp.setVisible(true);
+        popUpBackground.setFill(paint);
+        userFeedback.setText(text);
+        userFeedbackUtils.milliseconds = ms;
+        userFeedbackUtils.feedback = true;
+    }
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
      */
     public void deleteNote() {
+        closeConfirmation();
         try {
-            noteService.deleteNote(getTitle());
-            noteTitles.remove(getTitle());
+            String title = getTitle();
+            noteService.deleteNote(title);
+            noteTitles.remove(title);
             refreshNoteList();
             textBox.clear();
             titleBox.clear();
@@ -344,6 +438,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             titleBox.setDisable(true);
             disabled = true;
             updateRender();
+            showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
@@ -357,18 +452,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void updateNote() {
         try {
-            if (!textBox.getText().trim().isEmpty()) {
-                if(!noteAdded){
-                    currentNote = getNote();
-                    long id = noteService.addNote(currentNote);
-                    if(id<0){
-                        return;
-                    }
-                    currentNote.setId(id);
-                    noteAdded = true;
-                }else{
-                    noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
-                }
+            if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded) {
+                noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
             }
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);

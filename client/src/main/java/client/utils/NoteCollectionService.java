@@ -5,13 +5,13 @@ import commons.Note;
 import commons.NoteCollection;
 import org.jvnet.hk2.annotations.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
 @Service
 public class NoteCollectionService {
-    private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils =
+            new NoteCollectionServerUtils();
     private final NoteServerUtils noteServerUtils = new NoteServerUtils();
 
     /**
@@ -46,6 +46,27 @@ public class NoteCollectionService {
     public void addNoteToCollection(Note note, NoteCollection noteCollection) {
         noteCollection.addNote(note);
         noteCollectionServerUtils.addNoteToCollection(noteCollection);
+    }
+
+    /**
+     * Calls the removeNoteFromCollection in NoteCollectionServerUtils with
+     * the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to
+     *                    NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        noteCollectionServerUtils.removeNoteFromCollection(collectionId, noteId);
+    }
+
+    /**
+     * Calls the removeCollectionFromNotes in NoteServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to
+     *                    NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeCollectionFromNote(long collectionId, long noteId) {
+        noteServerUtils.removeCollectionFromNote(collectionId, noteId);
     }
 
     /**

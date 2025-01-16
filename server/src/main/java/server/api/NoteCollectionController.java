@@ -4,6 +4,7 @@ import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.database.NoteCollectionRepository;
 import server.database.NoteRepository;
 import server.NoteCollectionService;
 
@@ -16,16 +17,21 @@ public class NoteCollectionController {
 
     private final NoteCollectionService noteCollectionService;
     private final NoteRepository noteRepository;
+    private final NoteCollectionRepository noteCollectionRepository;
 
     /**
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
      * @param noteRepository The Notes from the database.
+     * @param noteCollectionRepository The NoteCollections from the database.
      */
     @Autowired
-    public NoteCollectionController(NoteCollectionService noteCollectionService, NoteRepository noteRepository) {
+    public NoteCollectionController(NoteCollectionService noteCollectionService,
+                                    NoteRepository noteRepository,
+                                    NoteCollectionRepository noteCollectionRepository) {
         this.noteCollectionService = noteCollectionService;
         this.noteRepository = noteRepository;
+        this.noteCollectionRepository = noteCollectionRepository;
     }
 
     /**
@@ -34,7 +40,8 @@ public class NoteCollectionController {
      * @return - returns the notecollection that was saved
      */
     @PostMapping("/createNoteCollection")
-    public ResponseEntity<NoteCollection> createNoteCollection(@RequestBody NoteCollection collection) {
+    public ResponseEntity<NoteCollection> createNoteCollection(
+            @RequestBody NoteCollection collection) {
         return ResponseEntity.ok(noteCollectionService.createNoteCollection(collection));
     }
 
@@ -141,7 +148,8 @@ public class NoteCollectionController {
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
     @PutMapping("/changeTitle/{id}")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id, @RequestParam String newTitle) {
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id,
+                                                        @RequestParam String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -157,9 +165,11 @@ public class NoteCollectionController {
     }
 
     /**
-     * Retrieves an optional noteCollection from the database by title search, returns it if it is present.
+     * Retrieves an optional noteCollection from the database by title search,
+     * returns it if it is present.
      * @param title The title used to perform title search.
-     * @return 200 OK and the retrieved collection or 404 if the collection with a certain title could not be found.
+     * @return 200 OK and the retrieved collection or
+     * 404 if the collection with a certain title could not be found.
      */
     @GetMapping("/getCollectionByTitle/{title}")
     public ResponseEntity<NoteCollection> getCollectionByTitle(@PathVariable String title) {
@@ -171,7 +181,8 @@ public class NoteCollectionController {
     }
 
     /**
-     * Add a note to a collection. The noteCollection with updated values for Notes is passed in and gets saved.
+     * Add a note to a collection. The noteCollection with updated values
+     * for Notes is passed in and gets saved.
      * @param noteCollection the updated noteCollection that has to be added to the database.
      * @return HTTP 200 when successful.
      */
@@ -179,5 +190,17 @@ public class NoteCollectionController {
     public ResponseEntity<String> addNoteToCollection(@RequestBody NoteCollection noteCollection) {
         noteCollectionService.addNoteToCollection(noteCollection);
         return ResponseEntity.ok("Collection updated successfully.");
+    }
+
+    /**
+     * Removes a Note from a NoteCollection's note list.
+     * @param collectionId The id of the NoteCollection.
+     * @param noteId The id of the Note.
+     * @return The ResponseEntity that is returned by the NoteCollectionService.
+     */
+    @PutMapping("/removeNoteFromCollection/{collectionId}/{noteId}")
+    public ResponseEntity<String> removeNoteFromCollection(@PathVariable long collectionId,
+                                                           @PathVariable long noteId) {
+        return noteCollectionService.removeNoteFromCollection(collectionId, noteId);
     }
 }

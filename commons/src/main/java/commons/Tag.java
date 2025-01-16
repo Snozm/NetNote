@@ -93,19 +93,28 @@ public class Tag {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
     }
 
+    /**
+     * Getter for all notes that have this tag.
+     * @return Set of notes.
+     */
     @ManyToMany
     public HashSet<Note> getNotes(){
         return notes;
     }
 
     /**
-     * Returns the tag in a custom link format, making it clickable and referring to the getNotes method in the TagController
+     * Returns the tag in a custom link format, making it clickable and referring to
+     * the getNotes method in the TagController
      * @return - The link format for returning all notes with this tag
      */
     public String toLink(){
         return "<a href=\"https://server.nl/getAllNotes/" + id + ">#" + name + "</a>";
     }
 
+    /**
+     * Add a note to this tag.
+     * @param note The note to add.
+     */
     public void addNote(Note note){
         notes.add(note);
     }

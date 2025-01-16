@@ -29,7 +29,6 @@ public class EditCollectionsPopup {
     private Button closeButton;
     private HBox buttons;
 
-
     private NoteCollection selectedCollection;
 
 

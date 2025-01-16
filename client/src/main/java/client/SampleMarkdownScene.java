@@ -48,7 +48,7 @@ import java.net.URL;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    Scene scene;
+    private Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
@@ -87,7 +87,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private Note currentNote;
     // this boolean keeps track whether a note is added to the database or not,
     // notes cannot be immediately added because that would add an empty note
-    private boolean noteAdded = false;
+    private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
 
@@ -135,40 +135,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         filterComboBoxSelection();
         editComboBoxSelection();
 
-        myListView.getSelectionModel().selectedItemProperty()
-                .addListener(new ChangeListener<>() {
-                    @Override
-                    public void changed(ObservableValue<? extends String> observableValue,
-                                String s, String t1) {
-                        if(disabled){
-                            textBox.setDisable(false);
-                            titleBox.setDisable(false);
-                            disabled = false;
-                        }
-                        updateNote();
-                        if(myListView.getSelectionModel().getSelectedItem()!=null){
-                            String title = myListView.getSelectionModel().getSelectedItem();
-                            String text = noteService.getNoteByTitle(title).getText();
-                            textBox.setText(text);
-                            titleBox.setText(title);
-                            currentNote = noteService.getNoteByTitle(title);
-                            updateRender();
-                        }
-                    }
-                });
+        addListenerToListView();
+        addListenerToCollectionBox();
 
-        collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldValue, newValue) -> {
-                    if ("Edit Collections...".equals(newValue)) {
-                        openEditCollectionsPopup();
-                    } else if ("All".equals(newValue)) {
-                        currentCollection = null;
-                        refreshNoteList();
-                    } else {
-                        currentCollection = newValue;
-                        refreshNoteList();
-                    }
-                });
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE){
                 focusOnSearchBar();
@@ -190,6 +159,46 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         });
     }
 
+    private void addListenerToListView() {
+        myListView.getSelectionModel().selectedItemProperty()
+                .addListener(new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> observableValue,
+                                String s, String t1) {
+                        if(disabled){
+                            textBox.setDisable(false);
+                            titleBox.setDisable(false);
+                            disabled = false;
+                        }
+                        updateNote();
+                        if(myListView.getSelectionModel().getSelectedItem()!=null){
+                            String title = myListView.getSelectionModel().getSelectedItem();
+                            String text = noteService.getNoteByTitle(title).getText();
+                            textBox.setText(text);
+                            titleBox.setText(title);
+                            currentNote = noteService.getNoteByTitle(title);
+                            updateRender();
+                        }
+                        setSelectionComboBox();
+                    }
+                });
+    }
+
+    private void addListenerToCollectionBox() {
+        collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    if ("Edit Collections...".equals(newValue)) {
+                        openEditCollectionsPopup();
+                    } else if ("All".equals(newValue)) {
+                        currentCollection = null;
+                        refreshNoteList();
+                    } else {
+                        currentCollection = newValue;
+                        refreshNoteList();
+                    }
+                });
+    }
+
     /**
      * Open the edit collections popup and refresh the collections after it's closed.
      */
@@ -197,6 +206,24 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
         popup.showPopup();
         refreshCollections();
+    }
+
+    /**
+     * Selects the collection title of the collection that contains the current note,
+     * in the combobox.
+     */
+    private void setSelectionComboBox() {
+        if (currentNote == null){
+            selectionComboBox.getSelectionModel().clearSelection();
+            return;
+        }
+        if (currentNote.getCollections().isEmpty()) {
+            selectionComboBox.getSelectionModel().clearSelection();
+            return;
+        }
+        currentNote = noteService.getNoteByTitle(currentNote.getTitle());
+        selectionComboBox.getSelectionModel().select(currentNote.getCollections()
+                .getFirst().getTitle());
     }
 
     /**
@@ -226,33 +253,46 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 .toList());
         selectionComboBox.getItems().removeAll();
         selectionComboBox.getItems().setAll(collections);
-        //selectionComboBox.getSelectionModel().select("All"); --add getter of collection the current note is in and select
     }
 
     /**
-     * Handles the selection of items in the combobox that is responsible for filtering the listView.
+     * Handles the selection of items in the combobox that is responsible for
+     * filtering the listView.
      * When an item is clicked, the name of the current collection is changed
      * to the selected value, and the setLabel method is called with this name.
-     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
+     * Furthermore, the refreshNoteList method is called so that the listView is
+     * immediately refreshed.
      */
     public void filterComboBoxSelection() {
         collectionComboBox.setOnAction(event -> {
             currentCollection = (String) collectionComboBox.getSelectionModel().getSelectedItem();
-            System.out.println(currentCollection);
             setLabel(currentCollection);
             refreshNoteList();
         });
     }
 
     /**
-     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
+     * Handles the selection of items in the combobox that is responsible for
+     * adding Notes to NoteCollections.
      * When an item is clicked, the collectionToAdd variable is changed
      * to the selected value, and the addNoteToCollection method is called with this value.
      */
     public void editComboBoxSelection() {
         selectionComboBox.setOnAction(event -> {
             collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
-            addNoteToCollection(collectionToAdd);
+            if (collectionToAdd != null && currentNote != null) {
+                if (!currentNote.getCollections().isEmpty()) {
+                    if (!currentNote.getCollections().get(0).getTitle().equals(collectionToAdd)) {
+                        var currentCollectionTitle = currentNote.getCollections().get(0).getTitle();
+                        removeNoteFromCollection(currentCollectionTitle);
+                        removeCollectionFromNote(currentCollectionTitle);
+                    } else {
+                        return;
+                    }
+                }
+                addNoteToCollection(collectionToAdd);
+                setSelectionComboBox();
+            }
         });
     }
 
@@ -306,6 +346,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNote() {
         try {
+            selectionComboBox.getSelectionModel().clearSelection();
             isSearching = false;
             searchTextBox.clear();
             updateNote();
@@ -335,6 +376,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void deleteNote() {
         try {
+            if (!currentNote.getCollections().isEmpty()) {
+                removeCollectionFromNote(currentNote.getCollections().get(0).getTitle());
+                removeNoteFromCollection(currentNote.getCollections().get(0).getTitle());
+            }
             noteService.deleteNote(getTitle());
             noteTitles.remove(getTitle());
             refreshNoteList();
@@ -365,7 +410,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         return;
                     }
                     currentNote.setId(id);
-                    noteAdded = true;
+                    noteAdded = false;
                 }else{
                     noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
                 }
@@ -431,17 +476,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void refreshNoteList(){
         int selected = myListView.getSelectionModel().getSelectedIndex();
+        int cursorPosition = textBox.getCaretPosition();
         if(!isSearching){
             noteTitles.clear();
             if(currentCollection==null){
                 setLabel("Notes:");
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
-                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
+                noteTitles.addAll(noteService.getTitlesOfNoteList(
+                        noteService.getNotesByCollection(currentCollection)));
             }
         }
         myListView.getItems().setAll(noteTitles);
         myListView.getSelectionModel().select(selected);
+        textBox.positionCaret(cursorPosition);
     }
 
     /**
@@ -477,7 +525,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @param title The title of the collection that is to be created.
      * @throws JsonProcessingException when something goes wrong with JSON processing.
      */
-    public void createCollection(String title) throws JsonProcessingException { //the throws declaration might be removable
+    public void createCollection(String title) throws JsonProcessingException {
+        //the throws declaration might be removable
         noteCollectionService.createCollection(title);
     }
 
@@ -503,16 +552,30 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 if (!isCollectionAlreadyAdded) {
                     noteCollectionService.addNoteToCollection(note, theCollection);
                     noteCollectionService.addCollectionToNote(note, theCollection);
-                    System.out.println("Saving note " + note.getTitle() + " to collection " + theCollection.getTitle());
                 }
             } else {
                 noteCollectionService.addNoteToCollection(note, theCollection);
                 noteCollectionService.addCollectionToNote(note, theCollection);
-                System.out.println("Saving note " + note.getTitle() + " to collection " + theCollection);
             }
-        } else {
-            System.out.println("The note is null.");
         }
+    }
+
+    /**
+     * Removes Note from a NoteCollection.
+     * @param collection The name of the collection.
+     */
+    public void removeNoteFromCollection(String collection) {
+        long collectionId = noteCollectionService.findCollectionByTitle(collection).getId();
+        noteCollectionService.removeNoteFromCollection(collectionId, currentNote.getId());
+    }
+
+    /**
+     * Remove a collection from a note's collection list.
+     * @param collection The collection.
+     */
+    public void removeCollectionFromNote(String collection) {
+        long collectionId = noteCollectionService.findCollectionByTitle(collection).getId();
+        noteService.removeCollectionFromNote(currentNote.getId(), collectionId);
     }
 
     /**
@@ -546,12 +609,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
-                        if(!isSearching) {
-                            noteTitles.clear();
-                            noteTitles.addAll(noteService.getNotesFromServer());
-                            refreshNoteList();
-                        }
+                    updateNote();
+                    if(!isSearching) {
+                        noteTitles.clear();
+                        noteTitles.addAll(noteService.getNotesFromServer());
+                        refreshNoteList();
+                    }
 
                 });
                 Thread.sleep(5000);
@@ -572,13 +635,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             String jsonString = mapper.writeValueAsString(collections);
             FileUtils.writeStringToFile(file, jsonString);
         } catch (IOException e) {
-            System.out.println("Something went wrong while writing to config file.");
             throw new RuntimeException(e);
         }
     }
 
     /**
-     * Returns the List made from reading the Config file where all the NoteCollections made by the user are stored.
+     * Returns the List made from reading the Config file where all the
+     * NoteCollections made by the user are stored.
      * @return - The List with all the NoteCollections made by the user
      */
     public List<NoteCollection> readFile(){
@@ -590,7 +653,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             });
             return collections;
         } catch (IOException e) {
-            System.out.println("Something went wrong while reading from config file.");
             throw new RuntimeException(e);
         }
     }

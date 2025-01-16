@@ -83,7 +83,8 @@ public class TagController {
     }
 
     /**
-     * Updates the name of the id, and also of all the instances in other notes where this tag is used
+     * Updates the name of the id, and also of all the instances in
+     * other notes where this tag is used
      * @param id - The id of the tag that will be updated
      * @param name - The new name of the tag
      * @return - Returns the ResponseEntity signaling a (un)successful operation

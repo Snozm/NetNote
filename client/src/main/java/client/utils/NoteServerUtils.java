@@ -19,10 +19,8 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
 import java.util.List;
-import java.util.Optional;
 
 import commons.Note;
-import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -97,6 +95,19 @@ public class NoteServerUtils {
                 .target(SERVER).path("api/notes/updateCollections")
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(note, APPLICATION_JSON));
+    }
+
+    /**
+     * Removes the collection from the Note's collection list.
+     * @param noteId The id of the Note.
+     * @param collectionId The id of the collection.
+     */
+    public void removeCollectionFromNote(long noteId, long collectionId) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/notes/removeCollectionFromNote/" + noteId + "/" + collectionId)
+                .queryParam("id", noteId)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
     }
 
     /**

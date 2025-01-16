@@ -63,6 +63,24 @@ public class NoteCollectionService {
     }
 
     /**
+     * Calls the removeNoteFromCollection in NoteCollectionServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        noteCollectionServerUtils.removeNoteFromCollection(collectionId, noteId);
+    }
+
+    /**
+     * Calls the removeCollectionFromNotes in NoteServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeCollectionFromNote(long collectionId, long noteId) {
+        noteServerUtils.removeCollectionFromNote(collectionId, noteId);
+    }
+
+    /**
      * Adds a note with a specified title to a collection with a specified id.
      * @param note The note to which the collection will be added.
      * @param noteCollection the NoteCollection that will be added to the Note.
@@ -136,7 +154,6 @@ public class NoteCollectionService {
             String jsonString = mapper.writeValueAsString(collections);
             FileUtils.writeStringToFile(file, jsonString);
         } catch (IOException e) {
-            System.out.println("Something went wrong while writing to config file.");
             throw new RuntimeException(e);
         }
     }
@@ -161,7 +178,6 @@ public class NoteCollectionService {
                     writeFile(user);
                     jsonString = mapper.writeValueAsString(user);
                 } catch (JsonProcessingException e) {
-                    System.out.println("Something went wrong while reading from config file.");
                     throw new RuntimeException(e);
                 }
             }
@@ -173,7 +189,6 @@ public class NoteCollectionService {
             });
             return collections;
         } catch (IOException e) {
-            System.out.println("Something went wrong while reading from config file.");
             throw new RuntimeException(e);
         }
     }

@@ -68,6 +68,18 @@ public class NoteCollectionServerUtils {
     }
 
     /**
+     * Sends a PUT request to the server to remove a note from a collection.
+     * @param collectionId The id of the collection from which the note will be removed.
+     * @param noteId The id of the note that will be removed from the collection.
+     */
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/note-collections/removeNoteFromCollection/" + collectionId + "/" + noteId)
+                .queryParam("id", noteId)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
+    }
+    /**
      * Gets all the collections that are saved in the database.
      * @return A list of all collections that are saved in the database.
      */

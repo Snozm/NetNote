@@ -4,7 +4,6 @@ import commons.Note;
 import commons.NoteCollection;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -110,7 +109,8 @@ public class NoteCollectionService {
 
     /**
      * Saves a note that has had a new note added.
-     * @param noteCollection The updated noteCollection (with new Notes added) that has to be saved in DB.
+     * @param noteCollection The updated noteCollection (with new Notes added)
+     *                      that has to be saved in DB.
      */
     public void addNoteToCollection(NoteCollection noteCollection) {
         noteCollectionRepository.save(noteCollection);
@@ -131,9 +131,11 @@ public class NoteCollectionService {
                     noteCollectionRepository.save(noteCollection.get());
                     return ResponseEntity.ok("Successfully removed note from collection!");
                 }
-                return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body("Did not find matching NOTE");
+                return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body
+                // ("Did not find matching NOTE");
             }
-        } return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body("Did not find the NOTECOLLECTION");
+        } return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body
+        // ("Did not find the NOTECOLLECTION");
     }
 
     /**

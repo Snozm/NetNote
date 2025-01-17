@@ -61,6 +61,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
+    private List<String> forbiddenTitles = new ArrayList<>();
 
     @FXML
     private TextArea textBox;
@@ -169,17 +170,28 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             titleBox.setDisable(false);
                             disabled = false;
                         }
-                        if(currentNote!=null&&!titleBox.getText().equals(currentNote.getTitle())){
-                            addNote();
-                        }
                         updateNote();
                         if(myListView.getSelectionModel().getSelectedItem()!=null){
                             String title = myListView.getSelectionModel().getSelectedItem();
                             String text = noteService.getNoteByTitle(title).getText();
                             textBox.setText(text);
                             titleBox.setText(title);
+                            if(currentNote == null || !title.equals(currentNote.getTitle())){
+                                noteAdded = true;
+                            }
                             currentNote = noteService.getNoteByTitle(title);
                             updateRender();
+                        }
+                        if(currentNote!=null){
+                            forbiddenTitles.clear();
+                            forbiddenTitles.addAll(noteTitles);
+                            forbiddenTitles.remove(currentNote.getTitle());
+
+                            if(!forbiddenTitles.contains(titleBox.getText())){
+                                if(!noteAdded){
+                                    addNote();
+                                }
+                            }
                         }
                     }
                 });
@@ -217,9 +229,17 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         });
         titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
-            public void changed(ObservableValue<? extends Boolean> observableValue, Boolean aBoolean, Boolean t1) {
-                if(currentNote==null||!titleBox.getText().equals(currentNote.getTitle())){
-                    addNote();
+            public void changed(ObservableValue<? extends Boolean> arg0, Boolean oldPropertyValue, Boolean newPropertyValue) {
+                String title = titleBox.getText();
+                System.out.println(forbiddenTitles);
+                if(currentNote!=null&&!title.trim().isEmpty()&&forbiddenTitles.contains(title)&&!newPropertyValue){
+                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                    noteAdded = true;
+                }
+                if(currentNote==null||!title.equals(currentNote.getTitle())){
+                    if(!noteAdded){
+                        addNote();
+                    }
                 }
             }
         });
@@ -341,9 +361,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void requestAddNote() {
         try {
+            noteAdded = false;
             isSearching = false;
             searchTextBox.clear();
-            updateNote();
             if(disabled){
                 textBox.setDisable(false);
                 titleBox.setDisable(false);
@@ -356,7 +376,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if(!myListView.getSelectionModel().isEmpty()){
                 myListView.getSelectionModel().clearSelection();
             }
-            noteAdded = false;
+            forbiddenTitles.clear();
+            forbiddenTitles.addAll(noteTitles);
         } catch (WebApplicationException e) {
 
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -370,22 +391,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void addNote(){
         if (!titleBox.getText().trim().isEmpty()) {
-            System.out.println(noteAdded);
             if (!noteAdded) {
-                if(noteService.getNoteByTitle(titleBox.getText())==null) {
+                if(!forbiddenTitles.contains(titleBox.getText())) {
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
                     showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
+                    System.out.println("qaAWNHUJoiaesdnjhu");
                     if (id < 0) {
                         return;
                     }
                     noteTitles.add(currentNote.getTitle());
                     refreshNoteList();
+                    noteAdded = true;
                     myListView.getSelectionModel().select(currentNote.getTitle());
                     currentNote.setId(id);
-                    noteAdded = true;
-                }else{
-                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
                 }
             }
         }
@@ -431,6 +450,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             String title = getTitle();
             noteService.deleteNote(title);
             noteTitles.remove(title);
+            forbiddenTitles.clear();
+            forbiddenTitles.addAll(noteTitles);
             refreshNoteList();
             textBox.clear();
             titleBox.clear();
@@ -452,8 +473,15 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void updateNote() {
         try {
-            if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded) {
-                noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+            if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded ) {
+                if(!forbiddenTitles.contains(titleBox.getText())){
+                    noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+                }
+            }
+            if(forbiddenTitles.contains(titleBox.getText())){
+                System.out.println("ÜPDATE");
+                System.out.println(forbiddenTitles);
+                showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
             }
         } catch (WebApplicationException e) {
             var alert = new Alert(Alert.AlertType.ERROR);

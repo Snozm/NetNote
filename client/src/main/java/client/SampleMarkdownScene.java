@@ -181,11 +181,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> arg0, 
-            Boolean oldPropertyValue, Boolean newPropertyValue) {
+                Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
                 System.out.println(forbiddenTitles);
                 if(currentNote!=null&&!title.trim().isEmpty()&&
-                forbiddenTitles.contains(title)&&!newPropertyValue){
+                    forbiddenTitles.contains(title)&&!newPropertyValue){
                     showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
                     noteAdded = true;
                 }
@@ -455,7 +455,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         if(!myListView.getSelectionModel().isEmpty()){
             confirmationPane.setVisible(true);
             confirmationText.setText("Are you sure you want to delete: " 
-            + currentNote.getTitle() + "?");
+                + currentNote.getTitle() + "?");
         }else{
             showUserFeedback(Color.RED, "No note selected!", 3000);
         }

@@ -96,6 +96,15 @@ public class NoteService {
     }
 
     /**
+     * Removes collection with specified id from the collection list of the Note with noteId.
+     * @param noteId The id of the note from which the collection should be removed.
+     * @param collectionId The id of the collection that should be removed from the collection list.
+     */
+    public void removeCollectionFromNote(long noteId, long collectionId) {
+        noteServerUtils.removeCollectionFromNote(noteId, collectionId);
+    }
+
+    /**
      * converts a list of notes to a list of the titles of those notes
      * @param noteList - the list of notes to convert
      * @return - the list of titles of that list

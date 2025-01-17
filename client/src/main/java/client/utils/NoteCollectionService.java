@@ -1,17 +1,24 @@
 package client.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Note;
 import commons.NoteCollection;
+import org.apache.commons.io.FileUtils;
 import org.jvnet.hk2.annotations.Service;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 
 @Service
 public class NoteCollectionService {
-    private final NoteCollectionServerUtils noteCollectionServerUtils = new NoteCollectionServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils =
+            new NoteCollectionServerUtils();
     private final NoteServerUtils noteServerUtils = new NoteServerUtils();
 
     /**
@@ -20,6 +27,14 @@ public class NoteCollectionService {
      */
     public void createCollection(String title) throws JsonProcessingException {
         noteCollectionServerUtils.createCollection(new NoteCollection(title, false));
+    }
+
+    /**
+     * Creates a new default collection with a set title.
+     * @param title The new title for the collection.
+     */
+    public void createCollectionDefault(String title) throws JsonProcessingException {
+        noteCollectionServerUtils.createCollection(new NoteCollection(title, true));
     }
 
     /**
@@ -49,6 +64,27 @@ public class NoteCollectionService {
     }
 
     /**
+     * Calls the removeNoteFromCollection in NoteCollectionServerUtils with
+     * the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to
+     *                    NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeNoteFromCollection(long collectionId, long noteId) {
+        noteCollectionServerUtils.removeNoteFromCollection(collectionId, noteId);
+    }
+
+    /**
+     * Calls the removeCollectionFromNotes in NoteServerUtils with the noteId and collectionId.
+     * @param collectionId The id of the collection which will be passed to
+     *                    NoteCollectionServerUtils.
+     * @param noteId The id of the note which will be passed to NoteCollectionServerUtils.
+     */
+    public void removeCollectionFromNote(long collectionId, long noteId) {
+        noteServerUtils.removeCollectionFromNote(collectionId, noteId);
+    }
+
+    /**
      * Adds a note with a specified title to a collection with a specified id.
      * @param note The note to which the collection will be added.
      * @param noteCollection the NoteCollection that will be added to the Note.
@@ -65,6 +101,15 @@ public class NoteCollectionService {
      */
     public NoteCollection getNoteCollection(long id) {
         return noteCollectionServerUtils.getNoteCollection(id);
+    }
+
+    /**
+     * Gets the NoteCollection with the specified partial title.
+     * @param title The partial title of the note that is to be fetched from the database.
+     * @return The NoteCollection with the specified partial title.
+     */
+    public List<NoteCollection> getNoteCollectionByTitleContaining(String title) {
+        return noteCollectionServerUtils.getCollectionByTitleContaining(title);
     }
 
     /**
@@ -99,5 +144,57 @@ public class NoteCollectionService {
      */
     public NoteCollection findCollectionByTitle(String title) {
         return noteCollectionServerUtils.findCollectionByTitle(title);
+    }
+
+    /**
+     * Gets a List with all NoteCollections and writes this to the local Config file
+     * @param collections - The List with all NoteCollections made by the user
+     */
+    public void writeFile(List<NoteCollection> collections){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String jsonString = mapper.writeValueAsString(collections);
+            FileUtils.writeStringToFile(file, jsonString);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Returns the List made from reading the Config file where all the
+     * NoteCollections made by the user are stored.
+     * @return - The List with all the NoteCollections made by the user
+     */
+    public List<NoteCollection> readFile(){
+        File file = new File("Config.json");
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonString;
+            String userCollection;
+            if(!file.exists()) {
+                int totalUsers = getNoteCollectionByTitleContaining("user_collection_").size();
+                userCollection = "user_collection_" + totalUsers;
+                try {
+                    createCollectionDefault(userCollection);
+                    List<NoteCollection> user = new ArrayList<>();
+                    user.add(new NoteCollection(userCollection, true));
+                    writeFile(user);
+                    jsonString = mapper.writeValueAsString(user);
+                } catch (JsonProcessingException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            else{
+                jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            }
+
+            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
+            });
+            return collections;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

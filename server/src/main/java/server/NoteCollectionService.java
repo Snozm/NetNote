@@ -1,8 +1,10 @@
 package server;
 
+import commons.Note;
 import commons.NoteCollection;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.NoteCollectionRepository;
@@ -107,12 +109,40 @@ public class NoteCollectionService {
 
     /**
      * Saves a note that has had a new note added.
-     * @param noteCollection The updated noteCollection (with new Notes added) that has to be saved in DB.
+     * @param noteCollection The updated noteCollection (with new Notes added)
+     *                      that has to be saved in DB.
      */
     public void addNoteToCollection(NoteCollection noteCollection) {
         noteCollectionRepository.save(noteCollection);
     }
 
+    /**
+     * Removes a Note from a Collection.
+     * @param collectionId The id of the NoteCollection.
+     * @param noteId The id of the Note.
+     * @return 200 OK if successful, null else (ran into some issues with this).
+     */
+    public ResponseEntity<String> removeNoteFromCollection(long collectionId, long noteId) {
+        var noteCollection = noteCollectionRepository.findById(collectionId);
+        if (noteCollection.isPresent()) {
+            for (Note note : noteCollection.get().getNotes()) {
+                if (note.getId() == noteId) {
+                    noteCollection.get().getNotes().remove(note);
+                    noteCollectionRepository.save(noteCollection.get());
+                    return ResponseEntity.ok("Successfully removed note from collection!");
+                }
+                return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body
+                // ("Did not find matching NOTE");
+            }
+        } return null;// ResponseEntity.status(HttpStatus.NOT_FOUND).body
+        // ("Did not find the NOTECOLLECTION");
+    }
+
+    /**
+     * Retrieves collection with the same title as the title that is passed in.
+     * @param title The title of the collection we want to find.
+     * @return An optional NoteCollection which is empty when the collection is not found.
+     */
     public Optional<NoteCollection> getCollectionByTitle(String title) {
         return noteCollectionRepository.findByTitle(title);
     }

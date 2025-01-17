@@ -15,26 +15,28 @@
  */
 package client.utils;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-
-import java.net.ConnectException;
-import java.util.List;
-import java.util.Optional;
-
 import commons.Note;
-import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import org.glassfish.jersey.client.ClientConfig;
 
+import java.net.ConnectException;
+import java.util.List;
+
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+
 public class NoteServerUtils {
 
-    private static String SERVER = "http://localhost:8080/";
+    private static String server = UtilsServerString.server;
 
+    /**
+     * Setter for server URL.
+     * @param url The new URL.
+     */
     public void setURL(String url){
-        SERVER = url;
+        server = url;
     }
 
     /**
@@ -43,7 +45,7 @@ public class NoteServerUtils {
      */
     public List<Note> getNotes() {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes") //
+                .target(server).path("api/notes") //
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<>() {
                 });
@@ -55,7 +57,7 @@ public class NoteServerUtils {
      */
     public void addNote(Note note) {
         ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes/add") //
+                .target(server).path("api/notes/add") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }
@@ -66,7 +68,7 @@ public class NoteServerUtils {
      */
     public void deleteNote(String title) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/notes/delete")
+                .target(server).path("api/notes/delete")
                 .queryParam("title", title)
                 .request(APPLICATION_JSON)
                 .delete();
@@ -80,7 +82,7 @@ public class NoteServerUtils {
      */
     public void updateNote(String title, String text, long id) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/notes/update")
+                .target(server).path("api/notes/update")
                 .queryParam("title", title)
                 .queryParam("text", text)
                 .queryParam("id", id)
@@ -94,9 +96,23 @@ public class NoteServerUtils {
      */
     public void updateNoteCollections(Note note) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/notes/updateCollections")
+                .target(server).path("api/notes/updateCollections")
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(note, APPLICATION_JSON));
+    }
+
+    /**
+     * Removes the collection from the Note's collection list.
+     * @param noteId The id of the Note.
+     * @param collectionId The id of the collection.
+     */
+    public void removeCollectionFromNote(long noteId, long collectionId) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(server).path("api/notes/removeCollectionFromNote/" +
+                        noteId + "/" + collectionId)
+                .queryParam("id", noteId)
+                .request(APPLICATION_JSON)
+                .put(Entity.text(""));
     }
 
     /**
@@ -107,7 +123,7 @@ public class NoteServerUtils {
     public List<Note> getNotesByCollection(String collection) {
         String path = "api/notes/getByCollection/" + collection;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(server).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<Note>>() {});
     }
@@ -120,7 +136,7 @@ public class NoteServerUtils {
     public Note getNoteByTitle(String title) {
         String path = "api/notes/getByTitle/" + title;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(server).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<Note>() {});
     }
@@ -132,7 +148,7 @@ public class NoteServerUtils {
     public long getLatestId(){
         try{
             return ClientBuilder.newClient(new ClientConfig())
-                    .target(SERVER).path("api/notes/latestId/")
+                    .target(server).path("api/notes/latestId/")
                     .request(APPLICATION_JSON)
                     .get(new GenericType<>() {});
         }catch(NullPointerException e){
@@ -149,7 +165,7 @@ public class NoteServerUtils {
     public List<Note> getNoteByTitleContaining(String title) {
         String path = "api/notes/getByTitleContaining/" + title;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(server).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<Note>>() {});
     }
@@ -163,7 +179,7 @@ public class NoteServerUtils {
     public List<Note> getNoteByTextContaining(String text) {
         String path = "api/notes/getByTextContaining/" + text;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(server).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<Note>>() {});
     }
@@ -175,7 +191,7 @@ public class NoteServerUtils {
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
-                    .target(SERVER) //
+                    .target(server) //
                     .request(APPLICATION_JSON) //
                     .get();
         } catch (ProcessingException e) {

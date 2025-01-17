@@ -45,3 +45,6 @@ out/
 
 ### Stack trace ###
 /h2-database.trace.db
+
+### Config ###
+/Config.json

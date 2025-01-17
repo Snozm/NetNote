@@ -148,7 +148,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        userFeedbackUtils.pane = popUp;
+        userFeedbackUtils.setPane(popUp);
         feedbackThread.start();
         refreshNoteList();
         refreshCollections();
@@ -180,10 +180,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         });
         titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
-            public void changed(ObservableValue<? extends Boolean> arg0, Boolean oldPropertyValue, Boolean newPropertyValue) {
+            public void changed(ObservableValue<? extends Boolean> arg0, 
+            Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
                 System.out.println(forbiddenTitles);
-                if(currentNote!=null&&!title.trim().isEmpty()&&forbiddenTitles.contains(title)&&!newPropertyValue){
+                if(currentNote!=null&&!title.trim().isEmpty()&&
+                forbiddenTitles.contains(title)&&!newPropertyValue){
                     showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
                     noteAdded = true;
                 }
@@ -225,9 +227,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                             forbiddenTitles.remove(currentNote.getTitle());
 
                             if(!forbiddenTitles.contains(titleBox.getText())){
-                                if(!noteAdded){
-                                    addNote();
-                                }
+                                addNote();
                             }
                         }
                     }
@@ -447,13 +447,15 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Shows the user a confirmation window to be sure if the note that is selected needs to be deleted or not.
+     * Shows the user a confirmation window to be sure if the note that is selected 
+     * needs to be deleted or not.
      * If no note is selected it notifies the user that no note is selected
      */
     public void deletionRequested() throws InterruptedException {
         if(!myListView.getSelectionModel().isEmpty()){
             confirmationPane.setVisible(true);
-            confirmationText.setText("Are you sure you want to delete: " + currentNote.getTitle() + "?");
+            confirmationText.setText("Are you sure you want to delete: " 
+            + currentNote.getTitle() + "?");
         }else{
             showUserFeedback(Color.RED, "No note selected!", 3000);
         }
@@ -474,8 +476,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         popUp.setVisible(true);
         popUpBackground.setFill(paint);
         userFeedback.setText(text);
-        userFeedbackUtils.milliseconds = ms;
-        userFeedbackUtils.feedback = true;
+        userFeedbackUtils.setMilliseconds(ms);
+        userFeedbackUtils.setFeedback(true);
     }
     /**
      * Tries to delete a note from the database, and shows an alert if it fails

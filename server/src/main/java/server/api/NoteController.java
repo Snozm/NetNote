@@ -108,12 +108,14 @@ public class NoteController {
      * @return 200 OK if successful.
      */
     @PutMapping("/removeCollectionFromNote/{noteId}/{collectionId}")
-    public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId, @PathVariable long collectionId) {
+    public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId,
+                                                           @PathVariable long collectionId) {
         var note = noteRepository.findById(noteId);
         if (note.isPresent()) {
             note.get().getCollections().remove(0);
             noteRepository.save(note.get());
-            return ResponseEntity.ok("Note " + note.get().getTitle() + " removed from collection " + collectionId);
+            return ResponseEntity.ok("Note " + note.get().getTitle() +
+                    " removed from collection " + collectionId);
         }
         throw new NoteNotFoundException("Could not find note with id " + noteId);
     }
@@ -212,6 +214,11 @@ public class NoteController {
         return null;
     }
 
+    /**
+     * Get all notes that belong to the given collection.
+     * @param collection The note collection.
+     * @return List of notes.
+     */
     @GetMapping("/getByCollection/{collection}")
     public List<Note> getNoteByCollection(@PathVariable String collection) {
         var allNotes = noteRepository.findAll();
@@ -222,12 +229,12 @@ public class NoteController {
         }
         for (Note note : allNotes) {
             if (note.getCollections() != null) {
-               for (NoteCollection noteCollection : note.getCollections()) {
-                   if (noteCollection.getTitle().equals(collection)) {
-                       noteList.add(note);
-                       break;
-                   }
-               }
+                for (NoteCollection noteCollection : note.getCollections()) {
+                    if (noteCollection.getTitle().equals(collection)) {
+                        noteList.add(note);
+                        break;
+                    }
+                }
             }
         }
         return noteList;

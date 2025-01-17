@@ -14,10 +14,14 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 public class NoteCollectionServerUtils {
 
-    private static String SERVER = UtilsServerString.SERVER;
+    private static String server = UtilsServerString.server;
 
+    /**
+     * Setter for the server URL.
+     * @param url The new URL.
+     */
     public void setURL(String url){
-        SERVER = url;
+        server = url;
     }
 
     /**
@@ -26,7 +30,7 @@ public class NoteCollectionServerUtils {
      */
     public void createCollection(NoteCollection collection) {
         ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/createNoteCollection") //
+                .target(server).path("api/note-collections/createNoteCollection") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(collection, APPLICATION_JSON), NoteCollection.class);
     }
@@ -40,7 +44,7 @@ public class NoteCollectionServerUtils {
     public List<NoteCollection> getCollectionByTitleContaining(String title) {
         String path = "api/note-collections/getByTitleContaining/" + title;
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path(path)
+                .target(server).path(path)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<List<NoteCollection>>(){});
     }
@@ -51,7 +55,7 @@ public class NoteCollectionServerUtils {
      */
     public void deleteCollection(long id) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/delete/" + id)
+                .target(server).path("api/note-collections/delete/" + id)
                 .request(APPLICATION_JSON)
                 .delete();
     }
@@ -62,7 +66,7 @@ public class NoteCollectionServerUtils {
      */
     public void addNoteToCollection(NoteCollection noteCollection) {
         ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/addNoteToCollection") //
+                .target(server).path("api/note-collections/addNoteToCollection") //
                 .request(APPLICATION_JSON) //
                 .put(Entity.entity(noteCollection, APPLICATION_JSON));
     }
@@ -74,7 +78,8 @@ public class NoteCollectionServerUtils {
      */
     public void removeNoteFromCollection(long collectionId, long noteId) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/removeNoteFromCollection/" + collectionId + "/" + noteId)
+                .target(server).path("api/note-collections/removeNoteFromCollection/" +
+                        collectionId + "/" + noteId)
                 .queryParam("id", noteId)
                 .request(APPLICATION_JSON)
                 .put(Entity.text(""));
@@ -85,7 +90,7 @@ public class NoteCollectionServerUtils {
      */
     public List<NoteCollection> getAllCollections() {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/note-collections/getAllCollections") //
+                .target(server).path("api/note-collections/getAllCollections") //
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<>() {
                 });
@@ -98,7 +103,7 @@ public class NoteCollectionServerUtils {
      */
     public NoteCollection getNoteCollection(long id) {
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/getCollection/" + id)
+                .target(server).path("api/note-collections/getCollection/" + id)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }
@@ -109,7 +114,7 @@ public class NoteCollectionServerUtils {
      */
     public void makeDefault(long id) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/makeDefault/" + id)
+                .target(server).path("api/note-collections/makeDefault/" + id)
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(id, APPLICATION_JSON));
     }
@@ -121,7 +126,7 @@ public class NoteCollectionServerUtils {
      */
     public void makeNotDefault(long id) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/unDefault/" + id)
+                .target(server).path("api/note-collections/unDefault/" + id)
                 .request(APPLICATION_JSON)
                 .put(Entity.entity(id, APPLICATION_JSON));
     }
@@ -133,7 +138,7 @@ public class NoteCollectionServerUtils {
      */
     public void changeCollectionTitle(long id, String newTitle) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/changeTitle/" + id)
+                .target(server).path("api/note-collections/changeTitle/" + id)
                 .queryParam("newTitle", newTitle)
                 .request(APPLICATION_JSON)
                 .put(Entity.text(""));
@@ -146,7 +151,7 @@ public class NoteCollectionServerUtils {
      */
     public NoteCollection findCollectionByTitle(String title) {
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/note-collections/getCollectionByTitle/" + title)
+                .target(server).path("api/note-collections/getCollectionByTitle/" + title)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<NoteCollection>() {});
     }
@@ -158,7 +163,7 @@ public class NoteCollectionServerUtils {
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
-                    .target(SERVER) //
+                    .target(server) //
                     .request(APPLICATION_JSON) //
                     .get();
         } catch (ProcessingException e) {

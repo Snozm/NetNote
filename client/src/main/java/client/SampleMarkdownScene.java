@@ -40,7 +40,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    Scene scene;
+    private Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final List<String> noteTitles = new ArrayList<>();
@@ -130,6 +130,31 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         filterComboBoxSelection();
         editComboBoxSelection();
 
+        addListenerToListView();
+        addListenerToCollectionBox();
+
+        scenePane.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ESCAPE){
+                focusOnSearchBar();
+            }
+            if(event.getCode() == KeyCode.F1){
+                addNote();
+            }
+            if(event.getCode() == KeyCode.ENTER){
+                if(searchTextBox.focusedProperty().get()){
+                    search();
+                    focusOnNotesView(0);
+                }
+            }
+        });
+        myListView.setOnKeyPressed(event -> {
+            if(event.getCode() == KeyCode.ENTER){
+                focusOnNote();
+            }
+        });
+    }
+
+    private void addListenerToListView() {
         myListView.getSelectionModel().selectedItemProperty()
                 .addListener(new ChangeListener<>() {
                     @Override
@@ -152,7 +177,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         setSelectionComboBox();
                     }
                 });
+    }
 
+    private void addListenerToCollectionBox() {
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if ("Edit Collections...".equals(newValue)) {
@@ -165,25 +192,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                         refreshNoteList();
                     }
                 });
-        scenePane.setOnKeyPressed(event -> {
-            if(event.getCode() == KeyCode.ESCAPE){
-                focusOnSearchBar();
-            }
-            if(event.getCode() == KeyCode.F1){
-                addNote();
-            }
-            if(event.getCode() == KeyCode.ENTER){
-                if(searchTextBox.focusedProperty().get()){
-                    search();
-                    focusOnNotesView(0);
-                }
-            }
-        });
-        myListView.setOnKeyPressed(event -> {
-            if(event.getCode() == KeyCode.ENTER){
-                focusOnNote();
-            }
-        });
     }
 
     /**
@@ -196,7 +204,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Selects the collection title of the collection that contains the current note, in the combobox.
+     * Selects the collection title of the collection that contains the current note,
+     * in the combobox.
      */
     private void setSelectionComboBox() {
         if (currentNote == null){
@@ -208,7 +217,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             return;
         }
         currentNote = noteService.getNoteByTitle(currentNote.getTitle());
-        selectionComboBox.getSelectionModel().select(currentNote.getCollections().get(0).getTitle());
+        selectionComboBox.getSelectionModel().select(currentNote.getCollections()
+                .getFirst().getTitle());
     }
 
     /**
@@ -241,10 +251,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Handles the selection of items in the combobox that is responsible for filtering the listView.
+     * Handles the selection of items in the combobox that is responsible for
+     * filtering the listView.
      * When an item is clicked, the name of the current collection is changed
      * to the selected value, and the setLabel method is called with this name.
-     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
+     * Furthermore, the refreshNoteList method is called so that the listView is
+     * immediately refreshed.
      */
     public void filterComboBoxSelection() {
         collectionComboBox.setOnAction(event -> {
@@ -255,7 +267,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     }
 
     /**
-     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
+     * Handles the selection of items in the combobox that is responsible for
+     * adding Notes to NoteCollections.
      * When an item is clicked, the collectionToAdd variable is changed
      * to the selected value, and the addNoteToCollection method is called with this value.
      */
@@ -463,7 +476,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 setLabel("Notes:");
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
-                noteTitles.addAll(noteService.getTitlesOfNoteList(noteService.getNotesByCollection(currentCollection)));
+                noteTitles.addAll(noteService.getTitlesOfNoteList(
+                        noteService.getNotesByCollection(currentCollection)));
             }
         }
         myListView.getItems().setAll(noteTitles);
@@ -504,36 +518,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @param title The title of the collection that is to be created.
      * @throws JsonProcessingException when something goes wrong with JSON processing.
      */
-    public void createCollection(String title) throws JsonProcessingException { //the throws declaration might be removable
+    public void createCollection(String title) throws JsonProcessingException {
+        //the throws declaration might be removable
         noteCollectionService.createCollection(title);
-    }
-
-    /**
-     * Handles the selection of items in the combobox that is responsible for filtering the listView.
-     * When an item is clicked, the name of the current collection is changed
-     * to the selected value, and the setLabel method is called with this name.
-     * Furthermore, the refreshNoteList method is called so that the listView is immediately refreshed.
-     * @param comboBox The combobox from the JavaFX scene that is used for filtering the listView.
-     */
-    public void filterComboBoxSelection(ComboBox<String> comboBox) {
-        comboBox.setOnAction(event -> {
-            currentCollection = (String) comboBox.getSelectionModel().getSelectedItem();
-            setLabel(currentCollection);
-            refreshNoteList();
-        });
-    }
-
-    /**
-     * Handles the selection of items in the combobox that is responsible for adding Notes to NoteCollections.
-     * When an item is clicked, the collectionToAdd variable is changed
-     * to the selected value, and the addNoteToCollection method is called with this value.
-     * @param comboBox The combobox from the JavaFX scene that is used for adding Notes to Collections.
-     */
-    public void editComboBoxSelection(ComboBox<String> comboBox) {
-        comboBox.setOnAction(event -> {
-            collectionToAdd = (String) comboBox.getSelectionModel().getSelectedItem();
-            addNoteToCollection(collectionToAdd);
-        });
     }
 
     /**
@@ -575,6 +562,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         noteCollectionService.removeNoteFromCollection(collectionId, currentNote.getId());
     }
 
+    /**
+     * Remove a collection from a note's collection list.
+     * @param collection The collection.
+     */
     public void removeCollectionFromNote(String collection) {
         long collectionId = noteCollectionService.findCollectionByTitle(collection).getId();
         noteService.removeCollectionFromNote(currentNote.getId(), collectionId);
@@ -611,12 +602,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         try {
             while (true) {
                 Platform.runLater(() -> {
-                        updateNote();
-                        if(!isSearching) {
-                            noteTitles.clear();
-                            noteTitles.addAll(noteService.getNotesFromServer());
-                            refreshNoteList();
-                        }
+                    updateNote();
+                    if(!isSearching) {
+                        noteTitles.clear();
+                        noteTitles.addAll(noteService.getNotesFromServer());
+                        refreshNoteList();
+                    }
 
                 });
                 Thread.sleep(5000);

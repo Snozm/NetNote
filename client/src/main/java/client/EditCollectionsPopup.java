@@ -22,6 +22,18 @@ public class EditCollectionsPopup {
     private final NoteCollectionService noteCollectionService;
     private final ObservableList<String> collections;
 
+    private Stage popupStage;
+    private GridPane layout;
+    private ListView<String> collectionListView;
+    private TextField titleField;
+    private Label statusLabel;
+    private Button addButton;
+    private Button deleteButton;
+    private Button saveButton;
+    private Button makeDefaultButton;
+    private Button closeButton;
+    private HBox buttons;
+
     private NoteCollection selectedCollection;
 
     /**
@@ -42,57 +54,9 @@ public class EditCollectionsPopup {
      * Shows the edit collections popup.
      */
     public void showPopup() {
+        buildPopup();
 
-        // WILL BE SPLIT UP IN MULTIPLE METHODS LATER!
-
-        // Create the popup stage.
-        Stage popupStage = new Stage();
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.setTitle("Edit Collections");
-
-        // Layout of the popup.
-        GridPane layout = new GridPane();
-        layout.setHgap(10);
-        layout.setVgap(10);
-
-        // List view to display all note collections.
-        ListView<String> collectionListView = new ListView<>(collections);
-        collectionListView.setPrefWidth(200);
-        layout.add(collectionListView, 0, 0, 1, 4);
-
-        // Text fields to edit collections and status label.
-        TextField titleField = new TextField();
-        Label statusLabel = new Label();
-
-        layout.add(new Label("Title:"), 1, 0);
-        layout.add(titleField, 2, 0);
-        layout.add(new Label("Status:"), 1, 2);
-        layout.add(statusLabel, 2, 2);
-
-        // Buttons for actions.
-        Button addButton = new Button("Add New");
-        Button deleteButton = new Button("Delete");
-        Button saveButton = new Button("Save");
-        Button makeDefaultButton = new Button("Make Default");
-        Button closeButton = new Button("Close");
-
-        HBox buttons = new HBox(addButton, deleteButton, saveButton,
-                makeDefaultButton, closeButton);
-        layout.add(buttons, 2, 4);
-
-        // Load selected collection into the fields.
-        collectionListView.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldValue, newValue) -> {
-                    if (newValue != null) {
-                        selectedCollection = noteCollectionService.findCollectionByTitle(newValue);
-                        titleField.setText(selectedCollection.getTitle());
-                        statusLabel.setText("Selected Collection: " +
-                                selectedCollection.getTitle());
-                    } else {
-                        selectedCollection = null;
-                    }
-                }
-        );
+        addListenerToListView();
 
         // Close the popup.
         closeButton.setOnAction(e -> popupStage.close());
@@ -103,7 +67,46 @@ public class EditCollectionsPopup {
             statusLabel.setText("Create new collection by giving a title.");
         });
 
-        // Save collection.
+        setSaveFunctionality();
+
+        setDeleteFunctionality();
+
+        // Create and set the scene.
+        Scene popupScene = new Scene(layout);
+        popupStage.setScene(popupScene);
+
+        // Show the popup.
+        popupStage.showAndWait();
+    }
+
+    /**
+     * Sets the functionality for the delete button.
+     */
+    private void setDeleteFunctionality() {
+        deleteButton.setOnAction(e -> {
+            if (selectedCollection != null) {
+                try {
+                    noteCollectionService.deleteCollection(selectedCollection.getId());
+                    collections.remove(selectedCollection.getTitle());
+                    collectionListView.getItems().setAll(collections);
+                    statusLabel.setText("Collection: " +
+                            selectedCollection.getTitle() + " successfully deleted.");
+                    selectedCollection = null;
+                    titleField.clear();
+                } catch (Exception ex) {
+                    statusLabel.setText("Server not reachable. Failed to delete collection: " +
+                            ex.getMessage());
+                }
+            } else {
+                statusLabel.setText("No existing collection selected.");
+            }
+        });
+    }
+
+    /**
+     * Sets the functionality for the save button.
+     */
+    private void setSaveFunctionality() {
         saveButton.setOnAction(e -> {
             String title = titleField.getText();
             if (title.isEmpty()) {
@@ -152,32 +155,64 @@ public class EditCollectionsPopup {
                 }
             }
         });
+    }
 
-        // Delete collection.
-        deleteButton.setOnAction(e -> {
-            if (selectedCollection != null) {
-                try {
-                    noteCollectionService.deleteCollection(selectedCollection.getId());
-                    collections.remove(selectedCollection.getTitle());
-                    collectionListView.getItems().setAll(collections);
-                    statusLabel.setText("Collection: " +
-                            selectedCollection.getTitle() + " successfully deleted.");
-                    selectedCollection = null;
-                    titleField.clear();
-                } catch (Exception ex) {
-                    statusLabel.setText("Server not reachable. Failed to delete collection: " +
-                            ex.getMessage());
+    /**
+     * Add a listener to the selection model of the collection list view and
+     * loads the corresponding data into the text fields.
+     */
+    private void addListenerToListView() {
+        collectionListView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    if (newValue != null) {
+                        selectedCollection = noteCollectionService.findCollectionByTitle(newValue);
+                        titleField.setText(selectedCollection.getTitle());
+                        statusLabel.setText("Selected Collection: " +
+                                selectedCollection.getTitle());
+                    } else {
+                        selectedCollection = null;
+                    }
                 }
-            } else {
-                statusLabel.setText("No existing collection selected.");
-            }
-        });
+        );
+    }
 
-        // Create and set the scene.
-        Scene popupScene = new Scene(layout);
-        popupStage.setScene(popupScene);
+    /**
+     * Create and place all parts of the popup.
+     */
+    private void buildPopup() {
+        // Create the popup stage.
+        popupStage = new Stage();
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.setTitle("Edit Collections");
 
-        // Show the popup.
-        popupStage.showAndWait();
+        // Layout of the popup.
+        layout = new GridPane();
+        layout.setHgap(10);
+        layout.setVgap(10);
+
+        // List view to display all note collections.
+        collectionListView = new ListView<>(collections);
+        collectionListView.setPrefWidth(200);
+        layout.add(collectionListView, 0, 0, 1, 4);
+
+        // Text fields to edit collections and status label.
+        titleField = new TextField();
+        statusLabel = new Label();
+
+        layout.add(new Label("Title:"), 1, 0);
+        layout.add(titleField, 2, 0);
+        layout.add(new Label("Status:"), 1, 2);
+        layout.add(statusLabel, 2, 2);
+
+        // Buttons for actions.
+        addButton = new Button("Add New");
+        deleteButton = new Button("Delete");
+        saveButton = new Button("Save");
+        makeDefaultButton = new Button("Make Default");
+        closeButton = new Button("Close");
+
+        buttons = new HBox(addButton, deleteButton, saveButton,
+                makeDefaultButton, closeButton);
+        layout.add(buttons, 2, 4);
     }
 }

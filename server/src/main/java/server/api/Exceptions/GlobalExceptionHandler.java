@@ -48,7 +48,8 @@ public class GlobalExceptionHandler {
      * @return A response entity with the appropriate status and message.
      */
     @ExceptionHandler(ServerUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleServerUnavailableException(ServerUnavailableException ex) {
+    public ResponseEntity<ErrorResponse> handleServerUnavailableException(
+            ServerUnavailableException ex) {
         ErrorResponse errorResponse = new ErrorResponse("Service Unavailable", ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
     }

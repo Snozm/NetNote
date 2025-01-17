@@ -1,10 +1,5 @@
 package client.utils;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-
-import java.net.ConnectException;
-import java.util.List;
-
 import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -12,9 +7,14 @@ import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import org.glassfish.jersey.client.ClientConfig;
 
+import java.net.ConnectException;
+import java.util.List;
+
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+
 public class NoteCollectionServerUtils {
 
-    private static String server = "http://localhost:8080/";
+    private static String server = UtilsServerString.server;
 
     /**
      * Setter for the server URL.
@@ -33,6 +33,20 @@ public class NoteCollectionServerUtils {
                 .target(server).path("api/note-collections/createNoteCollection") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(collection, APPLICATION_JSON), NoteCollection.class);
+    }
+
+    /**
+     * Sends a GET request to the server to get all collections with a certain
+     * string of text in its title.
+     * @param title The title text string.
+     * @return List of collections with this in its title.
+     */
+    public List<NoteCollection> getCollectionByTitleContaining(String title) {
+        String path = "api/note-collections/getByTitleContaining/" + title;
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(server).path(path)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<NoteCollection>>(){});
     }
 
     /**

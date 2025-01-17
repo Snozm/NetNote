@@ -4,9 +4,9 @@ import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.NoteCollectionService;
 import server.database.NoteCollectionRepository;
 import server.database.NoteRepository;
-import server.NoteCollectionService;
 
 import java.util.List;
 import java.util.Optional;
@@ -202,5 +202,15 @@ public class NoteCollectionController {
     public ResponseEntity<String> removeNoteFromCollection(@PathVariable long collectionId,
                                                            @PathVariable long noteId) {
         return noteCollectionService.removeNoteFromCollection(collectionId, noteId);
+    }
+
+    /**
+     * Gets all collections from the database that have a given partial title
+     * @param title the partial title that the collections should be fetched by
+     * @return a List of all found collections with the given partial title
+     */
+    @GetMapping("/getByTitleContaining/{title}")
+    public List<NoteCollection> getNoteByTitleContaining(@PathVariable String title) {
+        return noteCollectionRepository.findByTitleContaining(title);
     }
 }

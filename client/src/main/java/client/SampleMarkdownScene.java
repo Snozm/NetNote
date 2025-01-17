@@ -1,10 +1,8 @@
 package client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import client.utils.NoteService;
 import client.utils.NoteCollectionService;
+import client.utils.NoteService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -34,17 +32,11 @@ import javafx.scene.layout.Pane;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import org.apache.commons.io.FileUtils;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.*;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
@@ -91,6 +83,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private String currentCollection;
     private String collectionToAdd;
 
+    // this string keeps track of the user's unique basic collection
+    // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
+    private String userCollection;
+
     /**
      * Options and settings for the FlexMark parser
      */
@@ -121,7 +117,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public static void main(String[] args) {
         launch(args);
     }
-
 
     /**
      * Initializes the listView and loads the appropriate note into the textbox
@@ -231,11 +226,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void refreshCollections() {
         collections.clear();
-        collections.add("All");
-        collections.addAll(noteCollectionService.getAllCollections()
+        collections.addAll(noteCollectionService.readFile()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
+        collections.set(0, "All");
         collections.add("Edit Collections...");
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
@@ -369,8 +364,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         }
     }
 
-
-    
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
      */
@@ -623,38 +616,4 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             throw new RuntimeException(e);
         }
     }
-
-    /**
-     * Gets a List with all NoteCollections and writes this to the local Config file
-     * @param collections - The List with all NoteCollections made by the user
-     */
-    public void writeFile(List<NoteCollection> collections){
-        File file = new File("Config.json");
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            String jsonString = mapper.writeValueAsString(collections);
-            FileUtils.writeStringToFile(file, jsonString);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Returns the List made from reading the Config file where all the
-     * NoteCollections made by the user are stored.
-     * @return - The List with all the NoteCollections made by the user
-     */
-    public List<NoteCollection> readFile(){
-        File file = new File("Config.json");
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            String jsonString = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
-            List<NoteCollection> collections = mapper.readValue(jsonString, new TypeReference<>() {
-            });
-            return collections;
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
 }

@@ -69,7 +69,7 @@ public class NoteStatusHandler {
         });
 
         PauseTransition delay = new PauseTransition(Duration.seconds(2));
-        delay.setOnFinished(_ -> {
+        delay.setOnFinished(event -> {
             isSavedState = false;
             setNoNoteStatus();
         });
@@ -80,13 +80,13 @@ public class NoteStatusHandler {
      * Adds listeners to monitor changes in textBox and titleBox.
      */
     private void addUpdateListeners() {
-        textBox.textProperty().addListener((_, _, newValue) -> {
+        textBox.textProperty().addListener((observable, oldValue, newValue) -> {
             if (!newValue.trim().isEmpty() && !isSavedState) {
                 setUpdatingNoteStatus();
             }
         });
 
-        titleBox.textProperty().addListener((_, _, newValue) -> {
+        titleBox.textProperty().addListener((observable, oldValue, newValue) -> {
             if (!newValue.trim().isEmpty() && !isSavedState) {
                 setUpdatingNoteStatus();
             }

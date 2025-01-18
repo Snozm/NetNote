@@ -97,7 +97,7 @@ public class NotificationPopup {
                 new KeyFrame(Duration.seconds(3), new KeyValue(root.opacityProperty(), 1)),
                 new KeyFrame(Duration.seconds(3.5), new KeyValue(root.opacityProperty(), 0))
         );
-        fadeOut.setOnFinished(_ -> popup.hide());
+        fadeOut.setOnFinished(event -> popup.hide());
         fadeOut.play();
     }
 }

@@ -1,6 +1,7 @@
 package client;
 
 import client.utils.NoteCollectionService;
+import client.utils.NoteStatusHandler;
 import client.utils.UserFeedbackUtils;
 import client.utils.NoteService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -50,6 +51,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+    private NoteStatusHandler noteStatusHandler;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
@@ -95,6 +97,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @FXML
     private Rectangle popUpBackground;
+
+    @FXML
+    private Label statusLabel;
 
     private boolean isSearching = false;
 
@@ -150,12 +155,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void initialize(URL location, ResourceBundle resources) {
         userFeedbackUtils.setPane(popUp);
         feedbackThread.start();
+        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
         filterComboBoxSelection();
         editComboBoxSelection();
-
         addListenerToListView();
         addListenerToCollectionBox();
 
@@ -432,7 +437,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
                     showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
-                    System.out.println("qaAWNHUJoiaesdnjhu");
+                    System.out.println("Note added");
                     if (id < 0) {
                         return;
                     }
@@ -521,6 +526,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded ) {
                 if(!forbiddenTitles.contains(titleBox.getText())){
                     noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+                    noteStatusHandler.setNoteSavedStatus();
                 }
             }
             if(forbiddenTitles.contains(titleBox.getText())){

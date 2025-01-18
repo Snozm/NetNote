@@ -25,6 +25,7 @@
         <TextArea fx:id="textBox" disable="true" layoutX="130.0" layoutY="30.0" onKeyTyped="#updateRender" prefHeight="370.0" prefWidth="235.0" />
         <WebView fx:id="renderBox" layoutX="365.0" layoutY="30.0" onKeyTyped="#updateRender" prefHeight="341.0" prefWidth="235.0" />
         <ListView fx:id="myListView" layoutY="60.0" prefHeight="308.0" prefWidth="127.0" />
+        <Label fx:id="statusLabel" layoutX="370.0" layoutY="380.0" prefHeight="25.0" prefWidth="230.0" text="No Note Status" textFill="gray" />
         <Label alignment="CENTER" layoutX="8.0" layoutY="27.0" prefHeight="35.0" prefWidth="111.0" text="Notes:" textFill="#ff00a6">
             <font>
                 <Font size="24.0" />

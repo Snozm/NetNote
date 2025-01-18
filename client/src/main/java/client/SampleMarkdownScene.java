@@ -149,16 +149,15 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userFeedbackUtils.setPane(popUp);
+        feedbackThread.setDaemon(true);
         feedbackThread.start();
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
         filterComboBoxSelection();
         editComboBoxSelection();
-
         addListenerToListView();
         addListenerToCollectionBox();
-
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE){
                 focusOnSearchBar();

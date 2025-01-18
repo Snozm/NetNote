@@ -36,11 +36,12 @@ public class UserFeedbackUtils implements Runnable{
      */
     @Override
     public void run() {
-        while(true){
+        while(!Thread.currentThread().isInterrupted()){
             try {
                 Thread.sleep(10);
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                Thread.currentThread().interrupt();
+                break;
             }
             if(feedback){
                 try {
@@ -48,7 +49,8 @@ public class UserFeedbackUtils implements Runnable{
                     pane.setVisible(false);
                     feedback = false;
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
         }

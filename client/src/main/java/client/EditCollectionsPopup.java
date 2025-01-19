@@ -116,13 +116,17 @@ public class EditCollectionsPopup {
         deleteButton.setOnAction(e -> {
             if (selectedCollection != null) {
                 try {
+                    var title = titleField.getText();
+                    selectedCollection = noteCollectionService
+                            .findCollectionByTitle(title);
                     noteCollectionService.deleteCollection(selectedCollection.getId());
                     statusLabel.setText("Collection: " +
                             selectedCollection.getTitle() + " successfully deleted.");
-                    refreshCollectionsList();
+                    //refreshCollectionsList();
                     collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
                             (selectedCollection.isDefault() ? " (Default)" : ""));
                     titleField.clear();
+                    refreshCollectionsList();
                 } catch (Exception ex) {
                     statusLabel.setText("Server not reachable. Failed to delete collection: " +
                             ex.getMessage());
@@ -218,7 +222,6 @@ public class EditCollectionsPopup {
                         }
                         selectedCollection = noteCollectionService
                                 .findCollectionByTitle(collectionTitle);
-                        System.out.println(collectionTitle);
                         if (selectedCollection != null) {
                             titleField.setText(selectedCollection.getTitle());
                             statusLabel.setText("Selected Collection: " +

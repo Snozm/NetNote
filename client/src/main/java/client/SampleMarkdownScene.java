@@ -1,8 +1,9 @@
 package client;
 
+import client.utils.ConfigBuilder;
 import client.utils.NoteCollectionService;
-import client.utils.UserFeedbackUtils;
 import client.utils.NoteService;
+import client.utils.UserFeedbackUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -28,7 +29,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -43,12 +43,12 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.List;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
     private Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
+    private final ConfigBuilder configBuilder = new ConfigBuilder();
     private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
@@ -281,7 +281,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void refreshCollections() {
         collections.clear();
-        collections.addAll(noteCollectionService.readFile()
+        configBuilder.readFile();
+        collections.addAll(configBuilder.getCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());

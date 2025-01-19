@@ -1,5 +1,6 @@
 package client;
 
+import client.utils.ConfigBuilder;
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import commons.NoteCollection;
@@ -15,11 +16,10 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.util.List;
-
 public class EditCollectionsPopup {
 
     private final NoteCollectionService noteCollectionService;
+    private final ConfigBuilder configBuilder = new ConfigBuilder();
     private final ObservableList<String> collections;
 
     private Stage popupStage;
@@ -87,6 +87,7 @@ public class EditCollectionsPopup {
             if (selectedCollection != null) {
                 try {
                     noteCollectionService.deleteCollection(selectedCollection.getId());
+                    configBuilder.deleteCollection(selectedCollection.getTitle());
                     collections.remove(selectedCollection.getTitle());
                     collectionListView.getItems().setAll(collections);
                     statusLabel.setText("Collection: " +
@@ -123,10 +124,8 @@ public class EditCollectionsPopup {
                     try {
                         noteCollectionService.createCollection(title);
                         collections.add(title);
-                        List<NoteCollection> fileCollections = noteCollectionService.readFile();
-                        // TODO: fix the 0 index issue
-                        fileCollections.add(noteCollectionService.findCollectionByTitle(title));
-                        noteCollectionService.writeFile(fileCollections);
+                        configBuilder.addCollection(
+                                noteCollectionService.findCollectionByTitle(title));
                         collectionListView.getItems().setAll(collections);
                         statusLabel.setText("Collection: " + title + " successfully created.");
                     } catch (JsonProcessingException ex) {
@@ -142,6 +141,8 @@ public class EditCollectionsPopup {
                 } else {
                     try {
                         noteCollectionService.changeTitle(selectedCollection.getId(), title);
+                        configBuilder.editCollection(selectedCollection.getTitle(),
+                                noteCollectionService.findCollectionByTitle(title));
                         collections.set(collections.indexOf(selectedCollection.getTitle()), title);
                         collectionListView.getItems().setAll(collections);
                         collectionListView.getSelectionModel().select(title);

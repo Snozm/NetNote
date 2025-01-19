@@ -2,6 +2,7 @@ package client;
 
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Inject;
 import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -41,6 +42,7 @@ public class EditCollectionsPopup {
      * to retrieve data from the existing collections.
      * @param noteCollectionService The note collection service on the client side.
      */
+    @Inject
     public EditCollectionsPopup(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
         this.collections = FXCollections.observableArrayList(

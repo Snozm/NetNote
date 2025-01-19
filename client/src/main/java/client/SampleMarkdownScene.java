@@ -4,6 +4,9 @@ import client.utils.NoteCollectionService;
 import client.utils.UserFeedbackUtils;
 import client.utils.NoteService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Guice;
+import com.google.inject.Inject;
+import com.google.inject.Injector;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -46,10 +49,18 @@ import java.util.*;
 import java.util.List;
 
 public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    private Scene scene;
-    private final NoteService noteService = new NoteService();
-    private final NoteCollectionService noteCollectionService = new NoteCollectionService();
+
+    private static final Injector INJECTOR = Guice.createInjector(new MyModule());
+
+    @Inject
+    private NoteService noteService;
+
+    @Inject
+    private NoteCollectionService noteCollectionService;
+
     private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+
+    private Scene scene;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
@@ -253,7 +264,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+        EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
         popup.showPopup();
         refreshCollections();
     }
@@ -351,13 +362,16 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void start(Stage primaryStage) throws Exception{
-        var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/basicOverview.fxml"));
-        scene = new Scene(fxml.load());
+        FXMLLoader fxmlLoader = new FXMLLoader();
+        fxmlLoader.setLocation(getLocation("client/basicOverview.fxml"));
+
+        fxmlLoader.setControllerFactory(INJECTOR::getInstance);
+
+        scene = new Scene(fxmlLoader.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        SampleMarkdownScene controller = fxml.getController();
+        SampleMarkdownScene controller = fxmlLoader.getController();
         Thread pollingThread = new Thread(controller);
         pollingThread.setDaemon(true);
         pollingThread.start();

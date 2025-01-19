@@ -15,11 +15,10 @@
  */
 package client;
 
+import client.utils.*;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
-
-import client.scenes.MainCtrl;
 
 public class MyModule implements Module {
 
@@ -29,7 +28,11 @@ public class MyModule implements Module {
      */
     @Override
     public void configure(Binder binder) {
-        binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(NoteService.class).in(Scopes.SINGLETON);
+        binder.bind(NoteServerUtils.class).in(Scopes.SINGLETON);
+        binder.bind(NoteCollectionService.class).in(Scopes.SINGLETON);
+        binder.bind(NoteCollectionServerUtils.class).in(Scopes.SINGLETON);
         binder.bind(SampleMarkdownScene.class).in(Scopes.SINGLETON);
+        binder.bind(EditCollectionsPopup.class).in(Scopes.SINGLETON);
     }
 }

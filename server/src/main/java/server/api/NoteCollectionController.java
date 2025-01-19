@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.NoteCollectionService;
 import server.database.NoteCollectionRepository;
-import server.database.NoteRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,21 +15,17 @@ import java.util.Optional;
 public class NoteCollectionController {
 
     private final NoteCollectionService noteCollectionService;
-    private final NoteRepository noteRepository;
     private final NoteCollectionRepository noteCollectionRepository;
 
     /**
      * Constructor for the Note Collection Controller, injecting the Note Collection Service.
      * @param noteCollectionService The Note Collection Service where all the business logic is.
-     * @param noteRepository The Notes from the database.
      * @param noteCollectionRepository The NoteCollections from the database.
      */
     @Autowired
     public NoteCollectionController(NoteCollectionService noteCollectionService,
-                                    NoteRepository noteRepository,
                                     NoteCollectionRepository noteCollectionRepository) {
         this.noteCollectionService = noteCollectionService;
-        this.noteRepository = noteRepository;
         this.noteCollectionRepository = noteCollectionRepository;
     }
 

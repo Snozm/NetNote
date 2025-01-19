@@ -17,17 +17,20 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
-    @Autowired
-    private UpdateNoteService updateNoteService;
+    private final UpdateNoteService updateNoteService;
 
     private final List<Note> noteHistory = new ArrayList<>();
 
     private final NoteRepository noteRepository;
+
     /**
      * constructor of the noteController
+     * @param updateNoteService - the updateNoteService that will be used
      * @param noteRepository - the noteRepository that will be used
      */
-    public NoteController(NoteRepository noteRepository) {
+    @Autowired
+    public NoteController(UpdateNoteService updateNoteService, NoteRepository noteRepository) {
+        this.updateNoteService = updateNoteService;
         this.noteRepository = noteRepository;
     }
 
@@ -149,22 +152,6 @@ public class NoteController {
             return ResponseEntity.badRequest().build();
         }
         Note newNote = updateNoteService.updateNoteTitle(id, title);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
-
-    /**
-     * Adds a new tag to the content of the note
-     * @param id - id of the note
-     * @param tagId - id of the tag
-     * @return - Returns the note as a ResponseEntity
-     */
-    @PatchMapping("/addTag")
-    public ResponseEntity<Note> addTag(Long id, @RequestBody Long tagId){
-        if(id == null ){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.addTag(id, tagId);
         noteHistory.add(newNote);
         return ResponseEntity.ok(newNote);
     }

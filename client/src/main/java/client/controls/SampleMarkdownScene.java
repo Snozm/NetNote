@@ -352,7 +352,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/scenes/basicOverview.fxml"));
+        fxml.setLocation(getLocation("client/basicOverview.fxml"));
         scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -715,7 +715,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void run() {
         FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getLocation("client/scenes/basicOverview.fxml"));
+        loader.setLocation(getLocation("client/basicOverview.fxml"));
 
         try {
             while (true) {

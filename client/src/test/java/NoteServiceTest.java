@@ -1,9 +1,7 @@
-import client.utils.NoteServerUtils;
 import client.utils.NoteService;
 import commons.Note;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,12 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class NoteServiceTest {
     // TODO: test the NoteService file, now the business logic is separated from the UI logic
     private NoteService noteService;
-    private NoteServerUtils mockNoteServerUtils;
 
     @BeforeEach
     public void setUp() {
-        mockNoteServerUtils = Mockito.mock(NoteServerUtils.class);
-        noteService = new NoteService(mockNoteServerUtils);
+        noteService = new NoteService(null);
     }
 
     @Test

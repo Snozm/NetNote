@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
@@ -17,8 +18,8 @@
         <Button fx:id="searchButton" layoutX="268.0" layoutY="2.0" mnemonicParsing="false" onAction="#search" prefHeight="25.0" prefWidth="65.0" text="%searchLabel" />
         <ButtonBar buttonMinWidth="25.0" layoutX="-17.0" layoutY="368.0" prefHeight="35.0" prefWidth="143.0">
             <buttons>
-                <Button minWidth="0.0" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="182.0" text="+" />
-                <Button minWidth="0.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="25.0" text="-" />
+                <Button minWidth="0.0" mnemonicParsing="false" onAction="#requestAddNote" prefHeight="25.0" prefWidth="182.0" text="+" />
+                <Button minWidth="0.0" mnemonicParsing="false" onAction="#deletionRequested" prefHeight="25.0" text="-" />
                 <Button minWidth="1.0" mnemonicParsing="false" onAction="#refreshNoteList" prefHeight="25.0" text="⟳" />
             </buttons>
         </ButtonBar>
@@ -34,5 +35,36 @@
       <ComboBox fx:id="selectionComboBox" layoutX="298.0" layoutY="34.0" onShowing="#loadSelectionComboBox" prefHeight="20.0" prefWidth="65.0" />
       <TextField fx:id="titleBox" layoutX="131.0" layoutY="34.0" prefHeight="25.0" prefWidth="166.0" promptText="%titleLabel" />
       <ComboBox fx:id="languageComboBox" layoutX="535.0" layoutY="2.0" onAction="#changeLanguageBox" prefHeight="25.0" prefWidth="65.0" />
+<!--      <TextField fx:id="titleBox" disable="true" layoutX="131.0" layoutY="34.0" prefHeight="25.0" prefWidth="166.0" promptText="Enter Title" />-->
+      <Pane fx:id="confirmationPane" layoutX="77.0" layoutY="60.0" prefHeight="290.0" prefWidth="447.0" visible="false">
+         <children>
+            <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="290.0" stroke="BLACK" strokeType="INSIDE" width="447.0" />
+            <Label fx:id="confirmationText" alignment="CENTER" layoutX="2.0" layoutY="14.0" prefHeight="35.0" prefWidth="447.0" text="text" textAlignment="CENTER">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Label>
+            <Button layoutX="177.0" layoutY="96.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="49.0" prefWidth="96.0" text="Yes">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Button>
+            <Button layoutX="178.0" layoutY="183.0" mnemonicParsing="false" onAction="#closeConfirmation" prefHeight="49.0" prefWidth="96.0" text="No">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Button>
+         </children>
+      </Pane>
+      <Pane fx:id="popUp" layoutX="87.0" layoutY="70.0" prefHeight="35.0" prefWidth="447.0" visible="false">
+         <children>
+            <Rectangle fx:id="popUpBackground" arcHeight="5.0" arcWidth="5.0" fill="#ff2525" height="35.0" opacity="0.75" stroke="BLACK" strokeType="INSIDE" width="447.0" />
+            <Label fx:id="userFeedback" alignment="CENTER" layoutX="2.0" prefHeight="35.0" prefWidth="447.0" text="text" textAlignment="CENTER">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Label>
+         </children>
+      </Pane>
     </children>
 </Pane>

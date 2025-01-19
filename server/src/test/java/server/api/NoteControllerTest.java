@@ -9,7 +9,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
-import server.UpdateNoteService;
+import server.services.UpdateNoteService;
 import server.database.NoteRepository;
 
 import java.util.Arrays;

@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import commons.Note;
 import commons.NoteCollection;
@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.NoteCollectionRepository;
-import server.database.NoteRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,18 +15,14 @@ import java.util.Optional;
 @Service
 public class NoteCollectionService {
     private final NoteCollectionRepository noteCollectionRepository;
-    private final NoteRepository noteRepository;
 
     /**
      * Constructor for the Note Collection Service.
      * @param noteCollectionRepository The Note Collections from the database.
-     * @param noteRepository The Notes from the database.
      */
     @Autowired
-    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository,
-                                 NoteRepository noteRepository) {
+    public NoteCollectionService(NoteCollectionRepository noteCollectionRepository) {
         this.noteCollectionRepository = noteCollectionRepository;
-        this.noteRepository = noteRepository;
     }
 
     /**

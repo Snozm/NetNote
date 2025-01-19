@@ -6,10 +6,7 @@ import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
@@ -38,6 +35,7 @@ public class EditCollectionsPopup {
 
     private NoteCollection selectedCollection;
 
+
     /**
      * Constructor for the edit collections popup, which needs the note collection service
      * to retrieve data from the existing collections.
@@ -52,7 +50,7 @@ public class EditCollectionsPopup {
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()
-                        .map(NoteCollection::getTitle)
+                        .map(c -> c.getTitle() + (c.isDefault() ? " (Default)" : ""))
                         .toList());
     }
 
@@ -69,6 +67,7 @@ public class EditCollectionsPopup {
 
         // Add collection.
         addButton.setOnAction(e -> {
+            collectionListView.getSelectionModel().clearSelection();
             titleField.clear();
             statusLabel.setText(bundle.getString("statusPopupcreateLabel"));
         });
@@ -76,6 +75,8 @@ public class EditCollectionsPopup {
         setSaveFunctionality();
 
         setDeleteFunctionality();
+
+        setDefaultFunctionality();
 
         // Create and set the scene.
         Scene popupScene = new Scene(layout);
@@ -86,12 +87,46 @@ public class EditCollectionsPopup {
     }
 
     /**
+     * Sets the functionality for the default button.
+     */
+    private void setDefaultFunctionality() {
+        makeDefaultButton.setOnAction(e -> {
+            if (selectedCollection != null) {
+                try {
+                    if (selectedCollection.isDefault()) {
+                        noteCollectionService.unDefault(selectedCollection.getId());
+                        statusLabel.setText("Collection: " + selectedCollection.getTitle() +
+                                " is no longer default.");
+                        makeDefaultButton.setText("Make Default");
+                    } else {
+                        noteCollectionService.makeDefault(selectedCollection.getId());
+                        statusLabel.setText("Collection: " + selectedCollection.getTitle() +
+                                "is now default.");
+                        makeDefaultButton.setText("Un-Default");
+                    }
+                    refreshCollectionsList();
+                    collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
+                            (selectedCollection.isDefault() ? " (Default)" : ""));
+                } catch (Exception ex) {
+                    statusLabel.setText("Server not reachable. Failed to change default status: " +
+                            ex.getMessage());
+                }
+            } else {
+                statusLabel.setText("No existing collection selected.");
+            }
+        });
+    }
+
+    /**
      * Sets the functionality for the delete button.
      */
     private void setDeleteFunctionality() {
         deleteButton.setOnAction(e -> {
             if (selectedCollection != null) {
                 try {
+                    var title = titleField.getText();
+                    selectedCollection = noteCollectionService
+                            .findCollectionByTitle(title);
                     noteCollectionService.deleteCollection(selectedCollection.getId());
                     collections.remove(selectedCollection.getTitle());
                     collectionListView.getItems().setAll(collections);
@@ -99,6 +134,7 @@ public class EditCollectionsPopup {
                             selectedCollection.getTitle());
                     selectedCollection = null;
                     titleField.clear();
+                    refreshCollectionsList();
                 } catch (Exception ex) {
                     statusLabel.setText(bundle.getString("serverNotFoundLabel"));
                 }
@@ -161,6 +197,57 @@ public class EditCollectionsPopup {
     }
 
     /**
+     * Save the title change of a selected collection.
+     * @param title The new title.
+     */
+    private void saveTitleChange(String title) {
+        if (title.equals(selectedCollection.getTitle())) {
+            statusLabel.setText("You have entered the same title.");
+        } else {
+            try {
+                noteCollectionService.changeTitle(selectedCollection.getId(), title);
+                statusLabel.setText("Collection: " + selectedCollection.getTitle() +
+                        " successfully changed to " + title + ".");
+                refreshCollectionsList();
+                collectionListView.getSelectionModel().select(
+                        selectedCollection.getTitle() +
+                        (selectedCollection.isDefault() ? " (Default)" : ""));
+            } catch (Exception ex) {
+                statusLabel.setText("Server not reachable. Failed to change title: " +
+                        ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Save a new collection with the given title.
+     * @param title The title for the new collection.
+     */
+    private void saveNewCollection(String title) {
+        if (noteCollectionService.getAllCollections()
+                .stream()
+                .map(NoteCollection::getTitle)
+                .anyMatch(title::equals)) {
+            statusLabel.setText("Collection already exists.");
+        } else {
+            try {
+                noteCollectionService.createCollection(title);
+                statusLabel.setText("Collection: " + title + " successfully created.");
+                refreshCollectionsList();
+                selectedCollection = noteCollectionService
+                        .findCollectionByTitle(title);
+                //this fixes it, as the selectedCollection was null.
+                collectionListView.getSelectionModel().select(
+                        selectedCollection.getTitle() +
+                        (selectedCollection.isDefault() ? " (Default)" : ""));
+            } catch (JsonProcessingException ex) {
+                statusLabel.setText("Server not reachable. " +
+                        "Failed to create collection: " + ex.getMessage());
+            }
+        }
+    }
+
+    /**
      * Add a listener to the selection model of the collection list view and
      * loads the corresponding data into the text fields.
      */
@@ -172,8 +259,30 @@ public class EditCollectionsPopup {
                         titleField.setText(selectedCollection.getTitle());
                         statusLabel.setText(bundle.getString("selectedCollectionLabel") +
                                 selectedCollection.getTitle());
+//                        String collectionTitle = newValue;
+//                        if (newValue.contains(" (Default)")) {
+//                            collectionTitle = newValue.replace(" (Default)", "");
+//                            System.out.println("title changed to: " + collectionTitle);
+//                        }
+//                        selectedCollection = noteCollectionService
+//                                .findCollectionByTitle(collectionTitle);
+//                        if (selectedCollection != null) {
+//                            titleField.setText(selectedCollection.getTitle());
+//                            statusLabel.setText("Selected Collection: " +
+//                                    selectedCollection.getTitle());
+//                            if (selectedCollection.isDefault()) {
+//                                makeDefaultButton.setText("Un-Default");
+//                            } else {
+//                                makeDefaultButton.setText("Make Default");
+//                            }
+//                        } else {
+//                            statusLabel.setText("Collection not found: " + collectionTitle);
+//                        }
                     } else {
                         selectedCollection = null;
+                        makeDefaultButton.setText("Make Default");
+                        titleField.clear();
+                        statusLabel.setText("No collection selected.");
                     }
                 }
         );
@@ -217,5 +326,16 @@ public class EditCollectionsPopup {
         buttons = new HBox(addButton, deleteButton, saveButton,
                 makeDefaultButton, closeButton);
         layout.add(buttons, 2, 4);
+    }
+
+    /**
+     * Refresh the collections list view.
+     */
+    private void refreshCollectionsList() {
+        collections.clear();
+        collections.addAll(noteCollectionService.getAllCollections()
+                .stream()
+                .map(c -> c.isDefault() ? c.getTitle() + " (Default)" : c.getTitle())
+                .toList());
     }
 }

@@ -191,7 +191,8 @@ public class EditCollectionsPopup {
                 statusLabel.setText("Collection: " + title + " successfully created.");
                 refreshCollectionsList();
                 selectedCollection = noteCollectionService
-                        .findCollectionByTitle(title); //this fixes it, as the selectedCollection was null.
+                        .findCollectionByTitle(title);
+                //this fixes it, as the selectedCollection was null.
                 collectionListView.getSelectionModel().select(
                         selectedCollection.getTitle() +
                         (selectedCollection.isDefault() ? " (Default)" : ""));

@@ -162,7 +162,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         setLanguageBox();
         addListenerToListView();
         addListenerToCollectionBox();
-
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE){
                 focusOnSearchBar();

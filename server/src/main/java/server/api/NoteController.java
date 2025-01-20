@@ -211,7 +211,7 @@ public class NoteController {
         var allNotes = noteRepository.findAll();
         var noteList = new ArrayList<Note>();
 
-        if (allNotes == null) {
+        if (allNotes.isEmpty()) {
             return noteList;
         }
         for (Note note : allNotes) {

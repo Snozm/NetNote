@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import commons.Note;
 import commons.NoteCollection;

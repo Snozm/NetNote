@@ -4,7 +4,7 @@ import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import server.NoteCollectionService;
+import server.services.NoteCollectionService;
 import server.database.NoteCollectionRepository;
 
 import java.util.List;
@@ -74,7 +74,7 @@ public class NoteCollectionController {
      * @param id The Note Collection to delete.
      * @return 204 no content if successful, or 404 if not found.
      */
-    @DeleteMapping("/deleteCollection/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);

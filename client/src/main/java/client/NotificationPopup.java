@@ -79,8 +79,8 @@ public class NotificationPopup {
         Stage primaryStage = (Stage) Stage.getWindows().filtered(Window::isShowing).getFirst();
         Scene primaryScene = primaryStage.getScene();
 
-        popup.setX(primaryStage.getX() + primaryScene.getWidth() - 200);
-        popup.setY(primaryStage.getY() + primaryScene.getHeight() - 20);
+        popup.setX(primaryStage.getX() + primaryScene.getWidth() - 225);
+        popup.setY(primaryStage.getY() + primaryScene.getHeight() - 25);
         popup.show(primaryStage);
 
         runAnimations(root, popup);

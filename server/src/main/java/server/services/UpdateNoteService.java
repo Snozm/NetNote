@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import commons.Note;
 import org.springframework.beans.factory.annotation.Autowired;

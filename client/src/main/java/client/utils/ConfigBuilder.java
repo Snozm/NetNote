@@ -131,9 +131,9 @@ public class ConfigBuilder {
      */
     public void editCollection(String oldTitle, NoteCollection newCollection) {
         readFile();
-        for (NoteCollection collection : collections) {
-            if (collection.getTitle().equals(oldTitle)) {
-                collection = newCollection;
+        for (int i = 0; i < collections.size(); i++) {
+            if (collections.get(i).getTitle().equals(oldTitle)) {
+                collections.set(i, newCollection);
             }
         }
         writeFile();

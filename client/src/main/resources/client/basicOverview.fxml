@@ -14,8 +14,8 @@
 
 <Pane fx:id="scenePane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.SampleMarkdownScene">
     <children>
-        <TextField fx:id="searchTextBox" layoutX="5.0" layoutY="2.0" onKeyPressed="#resetSearch" prefHeight="25.0" prefWidth="263.0" />
-        <Button fx:id="searchButton" layoutX="268.0" layoutY="2.0" mnemonicParsing="false" onAction="#search" prefHeight="25.0" prefWidth="65.0" text="Search" />
+        <TextField fx:id="searchTextBox" layoutX="5.0" layoutY="2.0" onKeyPressed="#resetSearch" prefHeight="25.0" prefWidth="263.0" promptText="%searchLabel" />
+        <Button fx:id="searchButton" layoutX="268.0" layoutY="2.0" mnemonicParsing="false" onAction="#search" prefHeight="25.0" prefWidth="65.0" text="%searchLabel" />
         <ButtonBar buttonMinWidth="25.0" layoutX="-17.0" layoutY="368.0" prefHeight="35.0" prefWidth="143.0">
             <buttons>
                 <Button minWidth="0.0" mnemonicParsing="false" onAction="#requestAddNote" prefHeight="25.0" prefWidth="182.0" text="+" />
@@ -23,17 +23,19 @@
                 <Button minWidth="1.0" mnemonicParsing="false" onAction="#refreshNoteList" prefHeight="25.0" text="⟳" />
             </buttons>
         </ButtonBar>
-        <TextArea fx:id="textBox" disable="true" layoutX="130.0" layoutY="60.0" onKeyTyped="#updateRender" prefHeight="340.0" prefWidth="235.0" promptText="Enter text" />
+        <TextArea fx:id="textBox" disable="true" layoutX="130.0" layoutY="60.0" onKeyTyped="#updateRender" prefHeight="340.0" prefWidth="235.0" promptText="%textLabel" />
         <WebView fx:id="renderBox" layoutX="367.0" layoutY="34.0" onKeyTyped="#updateRender" prefHeight="341.0" prefWidth="229.0" />
         <ListView fx:id="myListView" layoutY="60.0" prefHeight="305.0" prefWidth="127.0" />
-        <Label fx:id="collectionLabel" alignment="CENTER" layoutX="8.0" layoutY="27.0" prefHeight="35.0" prefWidth="111.0" text="Notes:" textFill="#ff00a6">
+        <Label fx:id="collectionLabel" alignment="CENTER" layoutX="8.0" layoutY="27.0" prefHeight="35.0" prefWidth="111.0" text="%notesLabel" textFill="#ff00a6">
             <font>
                 <Font size="24.0" />
             </font>
         </Label>
-        <ComboBox fx:id="collectionComboBox" layoutX="365.0" layoutY="2.0" onShowing="#refreshCollections" prefHeight="25.0" prefWidth="229.0" />
+        <ComboBox fx:id="collectionComboBox" layoutX="333.0" layoutY="2.0" onShowing="#refreshCollections" prefHeight="25.0" prefWidth="200.0" promptText="%allLabel" />
       <ComboBox fx:id="selectionComboBox" layoutX="298.0" layoutY="34.0" onShowing="#loadSelectionComboBox" prefHeight="20.0" prefWidth="65.0" />
-      <TextField fx:id="titleBox" disable="true" layoutX="131.0" layoutY="34.0" prefHeight="25.0" prefWidth="166.0" promptText="Enter Title" />
+      <TextField fx:id="titleBox" layoutX="131.0" layoutY="34.0" prefHeight="25.0" prefWidth="166.0" promptText="%titleLabel" />
+      <ComboBox fx:id="languageComboBox" layoutX="535.0" layoutY="2.0" onAction="#changeLanguageBox" prefHeight="25.0" prefWidth="65.0" />
+<!--      <TextField fx:id="titleBox" disable="true" layoutX="131.0" layoutY="34.0" prefHeight="25.0" prefWidth="166.0" promptText="Enter Title" />-->
       <Pane fx:id="confirmationPane" layoutX="77.0" layoutY="60.0" prefHeight="290.0" prefWidth="447.0" visible="false">
          <children>
             <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="290.0" stroke="BLACK" strokeType="INSIDE" width="447.0" />

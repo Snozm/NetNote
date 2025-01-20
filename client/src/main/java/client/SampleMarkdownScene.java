@@ -80,6 +80,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @FXML
     private TextField titleBox;
+    @FXML
+    private ComboBox<String> languageComboBox;
 
     @FXML
     private Pane confirmationPane;
@@ -106,6 +108,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
+    private String selectedLanguage;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -153,12 +156,12 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
+        changeLanguageBox();
         filterComboBoxSelection();
         editComboBoxSelection();
-
+        setLanguageBox();
         addListenerToListView();
         addListenerToCollectionBox();
-
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE){
                 focusOnSearchBar();
@@ -253,7 +256,23 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService);
+        String temp;
+        switch(selectedLanguage){
+            case "\uD83C\uDDE9\uD83C\uDDEA":
+                temp = "ge";
+                break;
+            case "\uD83C\uDDF3\uD83C\uDDF1":
+                temp = "du";
+                break;
+            case "\uD83C\uDDEA\uD83C\uDDF8":
+                temp = "sp";
+                break;
+            default:
+                temp = "en";
+                break;
+        }
+        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService
+                , ResourceBundle.getBundle("client.scenes.appLanguage", new Locale(temp)));
         popup.showPopup();
         refreshCollections();
     }
@@ -316,7 +335,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void filterComboBoxSelection() {
         collectionComboBox.setOnAction(event -> {
             currentCollection = (String) collectionComboBox.getSelectionModel().getSelectedItem();
-            setLabel(currentCollection);
+//            setLabel(currentCollection);
             refreshNoteList();
         });
     }
@@ -353,6 +372,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
         fxml.setLocation(getLocation("client/basicOverview.fxml"));
+        fxml.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
         scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -591,7 +611,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         if(!isSearching){
             noteTitles.clear();
             if(currentCollection==null){
-                setLabel("Notes:");
+//                setLabel("Notes:");
                 noteTitles.addAll(noteService.getNotesFromServer());
             }else{
                 noteTitles.addAll(noteService.getTitlesOfNoteList(
@@ -732,6 +752,82 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+    Initializes the languageComboBox to show the languages supported and sets english as
+    the standard language
+     */
+    public void setLanguageBox(){
+        selectedLanguage = "\uD83C\uDDEC\uD83C\uDDE7";
+        languageComboBox.getItems().addAll("\uD83C\uDDEC\uD83C\uDDE7"
+                , "\uD83C\uDDF3\uD83C\uDDF1"
+                , "\uD83C\uDDEA\uD83C\uDDF8"
+                , "\uD83C\uDDE9\uD83C\uDDEA");
+        languageComboBox.getSelectionModel().select(selectedLanguage);
+        setLanguage();
+    }
+
+    /**
+    Changes the language selected in the languageComboBox
+     */
+    public void changeLanguageBox() {
+        languageComboBox.setOnAction(event -> {
+            selectedLanguage = languageComboBox.getSelectionModel().getSelectedItem();
+            setLanguage();
+        });
+
+    }
+
+    /**
+    Checks which language is selected and then calls the loadTranslation method
+     to change the language of the app.
+     */
+    public void setLanguage(){
+        switch(selectedLanguage){
+            case "\uD83C\uDDE9\uD83C\uDDEA":
+                loadTranslation(new Locale("ge"));
+                break;
+            case "\uD83C\uDDF3\uD83C\uDDF1":
+                loadTranslation(new Locale("du"));
+                break;
+            case "\uD83C\uDDEA\uD83C\uDDF8":
+                loadTranslation(new Locale("sp"));
+                break;
+            default:
+                loadTranslation(new Locale("en"));
+                break;
+        }
+    }
+
+    /**
+    Loads the new language selected to the UI. Sets all necessary labels to their new translation.
+     @param locale The new Locale for the app
+     */
+    public void loadTranslation(Locale locale){
+        try {
+            // Load the new resource bundle
+            ResourceBundle bundle = ResourceBundle.getBundle("client.scenes.appLanguage", locale);
+
+            // Set the new resource bundle dynamically for the UI
+            FXMLLoader loader = new FXMLLoader();
+            loader.setResources(bundle);
+
+            // Update the text in individual UI components
+            Platform.runLater(() -> {
+                setLabel(bundle.getString("notesLabel")); // Update label
+                searchTextBox.setPromptText(bundle.getString("searchLabel"));
+                titleBox.setPromptText(bundle.getString("titleLabel"));
+                textBox.setPromptText(bundle.getString("textLabel"));
+                collectionComboBox.setPromptText(bundle.getString("allLabel"));
+                collections.set(0, bundle.getString("allLabel"));
+                collections.set(collections.size()-1, bundle.getString("editLabel"));
+                // Update search box
+                // Add more UI updates as needed
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

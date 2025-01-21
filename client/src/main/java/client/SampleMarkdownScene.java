@@ -170,16 +170,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE) focusOnSearchBar();
             if(event.getCode() == KeyCode.F1) requestAddNote();
+            if(event.getCode() == KeyCode.F2) focusOnCollectionDropdown();
             if(event.getCode() == KeyCode.ENTER){
                 if(searchTextBox.focusedProperty().get()){
                     search();
                     focusOnNotesView(0);
                 }
+                if(titleBox.focusedProperty().get()){
+                    focusOnNote();
+                }
             }
         });
         myListView.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ENTER){
-                focusOnNote();
+                focusOnTitle();
             }
         });
         titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
@@ -187,7 +191,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             public void changed(ObservableValue<? extends Boolean> arg0, 
                 Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
-                System.out.println(forbiddenTitles);
                 if(currentNote!=null&&!title.trim().isEmpty()&&
                     forbiddenTitles.contains(title)&&!newPropertyValue){
                     showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
@@ -200,6 +203,16 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 }
             }
         });
+    }
+
+    /**
+     * Focuses on the NoteCollection dropdown so the user can reach
+     * it via a keyboard shortcut
+     */
+    private void focusOnCollectionDropdown() {
+        collectionComboBox.show();
+        collectionComboBox.requestFocus();
+        collectionComboBox.getSelectionModel().select(0);
     }
 
     private void addListenerToListView() {
@@ -397,6 +410,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void focusOnNote(){
         textBox.requestFocus();
     }
+
+    /**
+     * Focuses on the title area for the note
+     */
+    public void focusOnTitle(){
+        titleBox.requestFocus();
+    }
     /**
      * Focuses on the listview containing the notes, this is used for a keyboard shortcut
      * @param i - the element that needs to be focused on
@@ -404,6 +424,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void focusOnNotesView(int i){
         myListView.requestFocus();
         myListView.getFocusModel().focus(i);
+        myListView.getSelectionModel().select(i);
     }
     /**
      * Focuses on the searchbar, this is used for a keyboard shortcut
@@ -449,7 +470,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
                     showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
-                    System.out.println("Note added");
                     if (id < 0) {
                         return;
                     }

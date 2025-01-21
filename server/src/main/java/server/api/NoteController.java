@@ -5,7 +5,7 @@ import commons.NoteCollection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import server.UpdateNoteService;
+import server.services.UpdateNoteService;
 import server.api.Exceptions.NoteNotFoundException;
 import server.database.NoteRepository;
 
@@ -154,22 +154,6 @@ public class NoteController {
     }
 
     /**
-     * Adds a new tag to the content of the note
-     * @param id - id of the note
-     * @param tagId - id of the tag
-     * @return - Returns the note as a ResponseEntity
-     */
-    @PatchMapping("/addTag")
-    public ResponseEntity<Note> addTag(Long id, @RequestBody Long tagId){
-        if(id == null ){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.addTag(id, tagId);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
-
-    /**
      * reverts the last update of the note
      * @param id - the id of the note that needs to be reverted
      * @return - returns the note that was reverted as a ResponseEntity
@@ -224,7 +208,7 @@ public class NoteController {
         var allNotes = noteRepository.findAll();
         var noteList = new ArrayList<Note>();
 
-        if (allNotes == null) {
+        if (allNotes.isEmpty()) {
             return noteList;
         }
         for (Note note : allNotes) {

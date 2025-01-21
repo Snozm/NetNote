@@ -1,9 +1,6 @@
 package client;
 
-import client.utils.ConfigBuilder;
-import client.utils.NoteCollectionService;
-import client.utils.NoteService;
-import client.utils.UserFeedbackUtils;
+import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
@@ -35,7 +32,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.web.WebView;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -50,6 +46,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final ConfigBuilder configBuilder = new ConfigBuilder();
     private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+    private NoteStatusHandler noteStatusHandler;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
@@ -97,6 +94,9 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @FXML
     private Rectangle popUpBackground;
+
+    @FXML
+    private Label statusLabel;
 
     private boolean isSearching = false;
 
@@ -153,6 +153,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void initialize(URL location, ResourceBundle resources) {
         userFeedbackUtils.setPane(popUp);
         feedbackThread.start();
+        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
@@ -163,12 +164,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         addListenerToListView();
         addListenerToCollectionBox();
         scenePane.setOnKeyPressed(event -> {
-            if(event.getCode() == KeyCode.ESCAPE){
-                focusOnSearchBar();
-            }
-            if(event.getCode() == KeyCode.F1){
-                requestAddNote();
-            }
+            if(event.getCode() == KeyCode.ESCAPE) focusOnSearchBar();
+            if(event.getCode() == KeyCode.F1) requestAddNote();
             if(event.getCode() == KeyCode.ENTER){
                 if(searchTextBox.focusedProperty().get()){
                     search();
@@ -436,11 +433,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             forbiddenTitles.clear();
             forbiddenTitles.addAll(noteTitles);
         } catch (WebApplicationException e) {
-
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            NotificationPopup.showNotification(e.getMessage(),"error");
         }
     }
     /**
@@ -453,7 +446,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
                     showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
-                    System.out.println("qaAWNHUJoiaesdnjhu");
+                    System.out.println("Note added");
                     if (id < 0) {
                         return;
                     }
@@ -465,6 +458,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 }
             }
         }
+        else if(titleBox.getText().isEmpty() || !titleBox.isFocused())
+            NotificationPopup.showNotification("Title of the note cannot be empty!", "warning");
     }
 
     /**
@@ -526,10 +521,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             updateRender();
             showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
         } catch (WebApplicationException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            NotificationPopup.showNotification(e.getMessage(),"error");
         }
     }
 
@@ -542,16 +534,14 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded ) {
                 if(!forbiddenTitles.contains(titleBox.getText())){
                     noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+                    noteStatusHandler.setNoteSavedStatus();
                 }
             }
             if(forbiddenTitles.contains(titleBox.getText())){
                 showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
             }
         } catch (WebApplicationException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            NotificationPopup.showNotification(e.getMessage(),"error");
         }
     }
 
@@ -645,10 +635,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             }
             refreshNoteList();
         } catch (WebApplicationException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            NotificationPopup.showNotification(e.getMessage(),"error");
         }
     }
 

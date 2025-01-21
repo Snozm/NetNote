@@ -172,13 +172,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             if(event.getCode() == KeyCode.F1) requestAddNote();
             if(event.getCode() == KeyCode.F2) focusOnCollectionDropdown();
             if(event.getCode() == KeyCode.ENTER){
-                if(searchTextBox.focusedProperty().get()){
-                    search();
-                    focusOnNotesView(0);
-                }
-                if(titleBox.focusedProperty().get()){
-                    focusOnNote();
-                }
+                enterPressed();
             }
         });
         myListView.setOnKeyPressed(event -> {
@@ -203,6 +197,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 }
             }
         });
+    }
+
+    /**
+     * Calls focusfunctions depending on what is selected
+     * when enter is pressed
+     */
+    private void enterPressed(){
+        if(searchTextBox.focusedProperty().get()){
+            search();
+            focusOnNotesView(0);
+        }
+        if(titleBox.focusedProperty().get()){
+            focusOnNote();
+        }
     }
 
     /**

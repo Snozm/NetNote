@@ -52,7 +52,7 @@
                 <VBox fx:id="middlePane" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS" spacing="10">
                     <children>
                         <TextField fx:id="titleBox" disable="false" promptText="%titleLabel" minWidth="150.0" prefWidth="300.0" />
-                        <TextArea fx:id="textBox" disable="true" onKeyTyped="#updateRender" promptText="%textLabel" VBox.vgrow="ALWAYS" minWidth="200.0" prefWidth="300.0" />
+                        <TextArea fx:id="textBox" disable="true" onKeyTyped="#updateRender" promptText="%textLabel" VBox.vgrow="ALWAYS" minWidth="200.0" prefWidth="300.0" wrapText="true" />
                     </children>
                 </VBox>
 

@@ -145,7 +145,44 @@ public class NoteCollectionService {
     public NoteCollection findCollectionByTitle(String title) {
         return noteCollectionServerUtils.findCollectionByTitle(title);
     }
+    /**
+     * Adds a note to a collection
+     * @param note - the note that needs to be added
+     * @param collection - the collection it needs to be added to
+     */
+    public void noteAddedToCollection(Note note, String collection) {
+        if (note != null) {
+            NoteCollection theCollection = findCollectionByTitle(collection);
 
+            if (note.getCollections() != null) {
+                boolean isCollectionAlreadyAdded = false;
+
+                for (NoteCollection noteCollection : note.getCollections()) {
+                    if (noteCollection.getTitle().equals(collection)) {
+                        isCollectionAlreadyAdded = true;
+                        break;
+                    }
+                }
+
+                if (!isCollectionAlreadyAdded) {
+                    addNoteAndCollection(note, theCollection);
+                }
+            } else {
+                addNoteAndCollection(note, theCollection);
+            }
+        }
+    }
+
+    /**
+     * Adds a note to a collection and
+     * the collection to the note
+     * @param note - the note that needs to be added
+     * @param noteCollection - the collection it needs to be added to
+     */
+    private void addNoteAndCollection(Note note, NoteCollection noteCollection) {
+        addNoteToCollection(note, noteCollection);
+        addCollectionToNote(note, noteCollection);
+    }
     /**
      * Gets a List with all NoteCollections and writes this to the local Config file
      * @param collections - The List with all NoteCollections made by the user

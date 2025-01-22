@@ -688,29 +688,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @param collection The title of the collection to which the Note should be added.
      */
     public void addNoteToCollection(String collection) {
-        Note note = currentNote;
-        if (note != null) {
-            NoteCollection theCollection = noteCollectionService.findCollectionByTitle(collection);
-
-            if (note.getCollections() != null) {
-                boolean isCollectionAlreadyAdded = false;
-
-                for (NoteCollection noteCollection : note.getCollections()) {
-                    if (noteCollection.getTitle().equals(collection)) {
-                        isCollectionAlreadyAdded = true;
-                        break;
-                    }
-                }
-
-                if (!isCollectionAlreadyAdded) {
-                    noteCollectionService.addNoteToCollection(note, theCollection);
-                    noteCollectionService.addCollectionToNote(note, theCollection);
-                }
-            } else {
-                noteCollectionService.addNoteToCollection(note, theCollection);
-                noteCollectionService.addCollectionToNote(note, theCollection);
-            }
-        }
+        noteCollectionService.noteAddedToCollection(currentNote, collection);
     }
 
     /**

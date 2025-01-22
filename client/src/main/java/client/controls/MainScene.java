@@ -48,7 +48,6 @@ import java.util.*;
 import java.util.List;
 
 public class MainScene extends Application implements Initializable, Runnable {
-    private Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
     private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
@@ -56,7 +55,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
-    private List<String> forbiddenTitles = new ArrayList<>();
+    private final List<String> forbiddenTitles = new ArrayList<>();
 
     @FXML
     private TextArea textBox;
@@ -118,7 +117,6 @@ public class MainScene extends Application implements Initializable, Runnable {
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
-    private String userCollection;
 
     /**
      * Options and settings for the FlexMark parser
@@ -183,18 +181,18 @@ public class MainScene extends Application implements Initializable, Runnable {
                 focusOnTitle();
             }
         });
-        titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
+        titleBox.focusedProperty().addListener(new ChangeListener<>() {
             @Override
-            public void changed(ObservableValue<? extends Boolean> arg0, 
-                Boolean oldPropertyValue, Boolean newPropertyValue) {
+            public void changed(ObservableValue<? extends Boolean> arg0,
+                                Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
-                if(currentNote!=null&&!title.trim().isEmpty()&&
-                    forbiddenTitles.contains(title)&&!newPropertyValue){
+                if (currentNote != null && !title.trim().isEmpty() &&
+                        forbiddenTitles.contains(title) && !newPropertyValue) {
                     showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
                     noteAdded = true;
                 }
-                if(currentNote==null||!title.equals(currentNote.getTitle())){
-                    if(!noteAdded){
+                if (currentNote == null || !title.equals(currentNote.getTitle())) {
+                    if (!noteAdded) {
                         addNote();
                     }
                 }
@@ -228,35 +226,31 @@ public class MainScene extends Application implements Initializable, Runnable {
 
     private void addListenerToListView() {
         myListView.getSelectionModel().selectedItemProperty()
-                .addListener(new ChangeListener<>() {
-                    @Override
-                    public void changed(ObservableValue<? extends String> observableValue,
-                                String s, String t1) {
-                        if(disabled){
-                            textBox.setDisable(false);
-                            titleBox.setDisable(false);
-                            disabled = false;
+                .addListener((observableValue, s, t1) -> {
+                    if(disabled){
+                        textBox.setDisable(false);
+                        titleBox.setDisable(false);
+                        disabled = false;
+                    }
+                    updateNote();
+                    if(myListView.getSelectionModel().getSelectedItem()!=null){
+                        String title = myListView.getSelectionModel().getSelectedItem();
+                        String text = noteService.getNoteByTitle(title).getText();
+                        textBox.setText(text);
+                        titleBox.setText(title);
+                        if(currentNote == null || !title.equals(currentNote.getTitle())){
+                            noteAdded = true;
                         }
-                        updateNote();
-                        if(myListView.getSelectionModel().getSelectedItem()!=null){
-                            String title = myListView.getSelectionModel().getSelectedItem();
-                            String text = noteService.getNoteByTitle(title).getText();
-                            textBox.setText(text);
-                            titleBox.setText(title);
-                            if(currentNote == null || !title.equals(currentNote.getTitle())){
-                                noteAdded = true;
-                            }
-                            currentNote = noteService.getNoteByTitle(title);
-                            updateRender();
-                        }
-                        if(currentNote!=null){
-                            forbiddenTitles.clear();
-                            forbiddenTitles.addAll(noteTitles);
-                            forbiddenTitles.remove(currentNote.getTitle());
+                        currentNote = noteService.getNoteByTitle(title);
+                        updateRender();
+                    }
+                    if(currentNote!=null){
+                        forbiddenTitles.clear();
+                        forbiddenTitles.addAll(noteTitles);
+                        forbiddenTitles.remove(currentNote.getTitle());
 
-                            if(!forbiddenTitles.contains(titleBox.getText())){
-                                addNote();
-                            }
+                        if(!forbiddenTitles.contains(titleBox.getText())){
+                            addNote();
                         }
                     }
                 });
@@ -281,21 +275,12 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp;
-        switch(selectedLanguage){
-            case "\uD83C\uDDE9\uD83C\uDDEA":
-                temp = "ge";
-                break;
-            case "\uD83C\uDDF3\uD83C\uDDF1":
-                temp = "du";
-                break;
-            case "\uD83C\uDDEA\uD83C\uDDF8":
-                temp = "sp";
-                break;
-            default:
-                temp = "en";
-                break;
-        }
+        String temp = switch (selectedLanguage) {
+            case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
+            case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
+            case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
+            default -> "en";
+        };
         EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService
                 , ResourceBundle.getBundle("client.scenes.appLanguage", new Locale(temp)));
         popup.showPopup();
@@ -376,8 +361,10 @@ public class MainScene extends Application implements Initializable, Runnable {
             collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
             if (collectionToAdd != null && currentNote != null) {
                 if (!currentNote.getCollections().isEmpty()) {
-                    if (!currentNote.getCollections().get(0).getTitle().equals(collectionToAdd)) {
-                        var currentCollectionTitle = currentNote.getCollections().get(0).getTitle();
+                    if (!currentNote.getCollections().getFirst()
+                            .getTitle().equals(collectionToAdd)) {
+                        var currentCollectionTitle = currentNote.getCollections()
+                                .getFirst().getTitle();
                         removeNoteFromCollection(currentCollectionTitle);
                         removeCollectionFromNote(currentCollectionTitle);
                     } else {
@@ -396,9 +383,9 @@ public class MainScene extends Application implements Initializable, Runnable {
     @Override
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/basicOverview.fxml"));
+        fxml.setLocation(getLocation());
         fxml.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
-        scene = new Scene(fxml.load());
+        Scene scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
@@ -411,8 +398,8 @@ public class MainScene extends Application implements Initializable, Runnable {
      /**
      * Gets the location of the fxml scene.
      */
-    private static URL getLocation(String path){
-        return MainScene.class.getClassLoader().getResource(path);
+    private static URL getLocation(){
+        return MainScene.class.getClassLoader().getResource("client/basicOverview.fxml");
     }
 
     /**
@@ -541,8 +528,8 @@ public class MainScene extends Application implements Initializable, Runnable {
             forbiddenTitles.clear();
             forbiddenTitles.addAll(noteTitles);
             if (!currentNote.getCollections().isEmpty()) {
-                removeCollectionFromNote(currentNote.getCollections().get(0).getTitle());
-                removeNoteFromCollection(currentNote.getCollections().get(0).getTitle());
+                removeCollectionFromNote(currentNote.getCollections().getFirst().getTitle());
+                removeNoteFromCollection(currentNote.getCollections().getFirst().getTitle());
             }
             noteService.deleteNote(getTitle());
             noteTitles.remove(getTitle());
@@ -728,7 +715,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     @Override
     public void run() {
         FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getLocation("client/basicOverview.fxml"));
+        loader.setLocation(getLocation());
 
         try {
             while (true) {

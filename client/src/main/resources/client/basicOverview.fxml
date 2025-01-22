@@ -11,9 +11,10 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.web.WebView?>
 <?import javafx.scene.text.Font?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.shape.Rectangle?>
 
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.Pane?>
 <AnchorPane fx:id="scenePane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.SampleMarkdownScene" prefHeight="600.0" prefWidth="800.0">
     <children>
 
@@ -84,25 +85,29 @@
         </HBox>
 
         <!-- Confirmation Pane -->
-        <Pane fx:id="confirmationPane" layoutX="200.0" layoutY="200.0" prefHeight="150.0" prefWidth="400.0" visible="false" AnchorPane.leftAnchor="200.0" AnchorPane.rightAnchor="200.0" AnchorPane.topAnchor="150.0">
+        <VBox fx:id="confirmationPane" alignment="CENTER" visible="false"  AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
             <children>
-                <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="150.0" width="400.0" stroke="BLACK" />
-                <Label fx:id="confirmationText" alignment="CENTER" layoutY="20.0" prefHeight="35.0" prefWidth="400.0" text="Confirm your action" textAlignment="CENTER">
-                    <font>
-                        <Font size="18.0" />
-                    </font>
-                </Label>
-                <HBox spacing="10" alignment="CENTER" layoutY="90.0" prefWidth="400.0">
-                    <children>
-                        <Button mnemonicParsing="false" onAction="#deleteNote" prefHeight="35.0" prefWidth="90.0" text="Yes" />
-                        <Button mnemonicParsing="false" onAction="#closeConfirmation" prefHeight="35.0" prefWidth="90.0" text="No" />
-                    </children>
-                </HBox>
+                <StackPane>
+                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="150.0" width="400.0" stroke="BLACK" />
+                    <VBox alignment="CENTER" spacing="20">
+                        <Label fx:id="confirmationText" alignment="CENTER"  prefHeight="35.0" prefWidth="400.0" textAlignment="CENTER">
+                            <font>
+                                <Font size="18.0" />
+                            </font>
+                        </Label>
+                        <HBox spacing="10" alignment="CENTER" prefWidth="400.0">
+                            <children>
+                                <Button mnemonicParsing="false" onAction="#deleteNote" prefHeight="35.0" prefWidth="90.0" text="Yes" />
+                                <Button mnemonicParsing="false" onAction="#closeConfirmation" prefHeight="35.0" prefWidth="90.0" text="No" />
+                            </children>
+                        </HBox>
+                    </VBox>
+                </StackPane>
             </children>
-        </Pane>
+        </VBox>
 
         <!-- Feedback Pane -->
-        <Pane fx:id="popUp" layoutX="250.0" layoutY="250.0" prefHeight="35.0" prefWidth="300.0" visible="false" AnchorPane.leftAnchor="250.0" AnchorPane.topAnchor="150.0">
+        <StackPane fx:id="popUp" visible="false" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
             <children>
                 <Rectangle fx:id="popUpBackground" arcHeight="5.0" arcWidth="5.0" fill="#ff2525" height="35.0" opacity="0.75" stroke="BLACK" width="300.0" />
                 <Label fx:id="userFeedback" alignment="CENTER" prefHeight="35.0" prefWidth="300.0" textAlignment="CENTER">
@@ -111,7 +116,7 @@
                     </font>
                 </Label>
             </children>
-        </Pane>
+        </StackPane>
 
     </children>
 </AnchorPane>

@@ -32,6 +32,8 @@ import javafx.scene.control.*;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
@@ -85,7 +87,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private ComboBox<String> languageComboBox;
 
     @FXML
-    private Pane confirmationPane;
+    private VBox confirmationPane;
 
     @FXML
     private Label confirmationText;
@@ -94,7 +96,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private Label userFeedback;
 
     @FXML
-    private Pane popUp;
+    private StackPane popUp;
 
     @FXML
     private Rectangle popUpBackground;

@@ -4,7 +4,9 @@ import commons.Note;
 import org.jvnet.hk2.annotations.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class NoteService {
@@ -115,5 +117,23 @@ public class NoteService {
             titles.add(note.getTitle());
         }
         return titles;
+    }
+    /**
+     * Searches on the server if there notes that correspond with
+     * the entered text
+     * @param text - the text that was entered in the searchbar
+     * @return - returns the list of titles of notes that were found
+     */
+    public List<String> searchForNotes(String text){
+        Set<Note> notes = new HashSet<>();
+        notes.addAll(getNoteByTitleContaining(text));
+        notes.addAll(getNoteByTextContaining(text));
+
+        List<String> result = new ArrayList<>();
+
+        for (Note note : notes) {
+            result.add(note.getTitle());
+        }
+        return result;
     }
 }

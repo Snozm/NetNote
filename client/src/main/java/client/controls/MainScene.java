@@ -47,7 +47,7 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.List;
 
-public class SampleMarkdownScene extends Application implements Initializable, Runnable {
+public class MainScene extends Application implements Initializable, Runnable {
     private Scene scene;
     private final NoteService noteService = new NoteService();
     private final NoteCollectionService noteCollectionService = new NoteCollectionService();
@@ -402,7 +402,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        SampleMarkdownScene controller = fxml.getController();
+        MainScene controller = fxml.getController();
         Thread pollingThread = new Thread(controller);
         pollingThread.setDaemon(true);
         pollingThread.start();
@@ -412,7 +412,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Gets the location of the fxml scene.
      */
     private static URL getLocation(String path){
-        return SampleMarkdownScene.class.getClassLoader().getResource(path);
+        return MainScene.class.getClassLoader().getResource(path);
     }
 
     /**
@@ -656,17 +656,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void search(){
         try{
-            Set<Note> notes = new HashSet<>();
-            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
-            notes.addAll(noteService.getNoteByTitleContaining(text));
-            notes.addAll(noteService.getNoteByTextContaining(text));
-
             isSearching = true;
-
+            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
             noteTitles.clear();
-            for (Note note : notes) {
-                noteTitles.add(note.getTitle());
-            }
+            noteTitles.addAll(noteService.searchForNotes(text));
             refreshNoteList();
         } catch (WebApplicationException e) {
             NotificationPopup.showNotification(e.getMessage(),"error");

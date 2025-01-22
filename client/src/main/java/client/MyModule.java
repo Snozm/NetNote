@@ -15,11 +15,10 @@
  */
 package client;
 
+import client.controls.SampleMarkdownScene;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
-
-import client.scenes.MainCtrl;
 
 public class MyModule implements Module {
 
@@ -29,7 +28,6 @@ public class MyModule implements Module {
      */
     @Override
     public void configure(Binder binder) {
-        binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
         binder.bind(SampleMarkdownScene.class).in(Scopes.SINGLETON);
     }
 }

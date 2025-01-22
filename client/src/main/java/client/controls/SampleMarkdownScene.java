@@ -1,4 +1,4 @@
-package client;
+package client.controls;
 
 import client.utils.NoteCollectionService;
 import client.utils.NoteStatusHandler;
@@ -393,7 +393,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void start(Stage primaryStage) throws Exception{
         var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/basicOverview.fxml"));
+        fxml.setLocation(getLocation("client/scenes/basicOverview.fxml"));
         fxml.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
         scene = new Scene(fxml.load());
         primaryStage.setScene(scene);
@@ -754,7 +754,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void run() {
         FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getLocation("client/basicOverview.fxml"));
+        loader.setLocation(getLocation("client/scenes/basicOverview.fxml"));
 
         try {
             while (true) {

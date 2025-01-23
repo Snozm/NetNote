@@ -2,6 +2,7 @@ package client.controls;
 
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Inject;
 import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -43,6 +44,7 @@ public class EditCollectionsPopup {
      * @param bundle The ResourceBundle containing the necessary properties for the
      *               selected language
      */
+    @Inject
     public EditCollectionsPopup(NoteCollectionService noteCollectionService
             , ResourceBundle bundle) {
         this.noteCollectionService = noteCollectionService;

@@ -1,4 +1,4 @@
-package client;
+package client.controls;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;

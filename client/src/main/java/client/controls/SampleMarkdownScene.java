@@ -1,4 +1,4 @@
-package client;
+package client.controls;
 
 import client.utils.NoteCollectionService;
 import client.utils.NoteStatusHandler;

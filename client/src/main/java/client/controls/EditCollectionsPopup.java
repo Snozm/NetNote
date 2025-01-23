@@ -1,4 +1,4 @@
-package client;
+package client.controls;
 
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;

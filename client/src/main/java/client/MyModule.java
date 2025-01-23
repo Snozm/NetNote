@@ -16,7 +16,7 @@
 package client;
 
 import client.utils.*;
-import client.controls.SampleMarkdownScene;
+import client.controls.*;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;

@@ -15,7 +15,8 @@
  */
 package client;
 
-import client.controls.SampleMarkdownScene;
+import client.utils.*;
+import client.controls.*;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -28,6 +29,11 @@ public class MyModule implements Module {
      */
     @Override
     public void configure(Binder binder) {
+        binder.bind(NoteService.class).in(Scopes.SINGLETON);
+        binder.bind(NoteServerUtils.class).in(Scopes.SINGLETON);
+        binder.bind(NoteCollectionService.class).in(Scopes.SINGLETON);
+        binder.bind(NoteCollectionServerUtils.class).in(Scopes.SINGLETON);
         binder.bind(SampleMarkdownScene.class).in(Scopes.SINGLETON);
+        binder.bind(EditCollectionsPopup.class).in(Scopes.SINGLETON);
     }
 }

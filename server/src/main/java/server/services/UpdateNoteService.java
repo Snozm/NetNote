@@ -11,13 +11,12 @@ import java.util.NoSuchElementException;
 @Service
 public class UpdateNoteService {
 
-    @Autowired
-    private NoteRepository noteRepository;
-
+    private final NoteRepository noteRepository;
     /**
      * Constructor of the update note service
      * @param noteRepository - the note repository that will be used
      */
+    @Autowired
     public UpdateNoteService(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }

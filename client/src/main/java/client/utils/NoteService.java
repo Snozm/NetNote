@@ -1,16 +1,24 @@
 package client.utils;
 
+import com.google.inject.Inject;
 import commons.Note;
-import org.jvnet.hk2.annotations.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service
 public class NoteService {
 
     private final List<String> noteTitles = new ArrayList<>();
-    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+    private final NoteServerUtils noteServerUtils;
+
+    /**
+     * Constructor for the NoteService.
+     * @param noteServerUtils The NoteServerUtils to inject.
+     */
+    @Inject
+    public NoteService(NoteServerUtils noteServerUtils) {
+        this.noteServerUtils = noteServerUtils;
+    }
 
     /**
      * Gets a list of all notes from the database.

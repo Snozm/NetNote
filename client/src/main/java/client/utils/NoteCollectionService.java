@@ -3,10 +3,10 @@ package client.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import commons.Note;
 import commons.NoteCollection;
 import org.apache.commons.io.FileUtils;
-import org.jvnet.hk2.annotations.Service;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,11 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-@Service
 public class NoteCollectionService {
-    private final NoteCollectionServerUtils noteCollectionServerUtils =
-            new NoteCollectionServerUtils();
-    private final NoteServerUtils noteServerUtils = new NoteServerUtils();
+    private final NoteCollectionServerUtils noteCollectionServerUtils;
+    private final NoteServerUtils noteServerUtils;
+
+    /**
+     * Constructor for the NoteCollectionService.
+     * @param noteCollectionServerUtils The NoteCollectionServerUtils to inject.
+     * @param noteServerUtils The NoteServerUtils to inject.
+     */
+    @Inject
+    public NoteCollectionService(NoteCollectionServerUtils noteCollectionServerUtils,
+                                 NoteServerUtils noteServerUtils) {
+        this.noteCollectionServerUtils = noteCollectionServerUtils;
+        this.noteServerUtils = noteServerUtils;
+    }
 
     /**
      * Creates a new collection with a set title.

@@ -338,4 +338,13 @@ public class EditCollectionsPopup {
                 .map(c -> c.isDefault() ? c.getTitle() + " (Default)" : c.getTitle())
                 .toList());
     }
+
+    /**
+     * Setter for the resource bundle.
+     * Needed after getting instance from the injector.
+     * @param resourceBundle The resource bundle.
+     */
+    public void setResourceBundle(ResourceBundle resourceBundle) {
+        this.bundle = resourceBundle;
+    }
 }

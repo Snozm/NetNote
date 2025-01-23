@@ -1,5 +1,6 @@
 package client.utils;
 
+import com.google.inject.Singleton;
 import commons.NoteCollection;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -12,6 +13,7 @@ import java.util.List;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
+@Singleton
 public class NoteCollectionServerUtils {
 
     private static String server = UtilsServerString.server;

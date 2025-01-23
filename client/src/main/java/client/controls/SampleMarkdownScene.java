@@ -308,7 +308,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 temp = "en";
                 break;
         }
-        ResourceBundle resourceBundle = ResourceBundle.getBundle("client.scenes.appLanguage", new Locale(temp));
+        ResourceBundle resourceBundle = ResourceBundle.getBundle(
+                "client.scenes.appLanguage", new Locale(temp));
         EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
         popup.setResourceBundle(resourceBundle);
 
@@ -411,7 +412,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void start(Stage primaryStage) throws Exception{
         FXMLLoader fxmlLoader = new FXMLLoader();
         fxmlLoader.setLocation(getLocation("client/basicOverview.fxml"));
-        fxmlLoader.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
+        fxmlLoader.setResources(ResourceBundle.getBundle(
+                "client.scenes.appLanguage", new Locale("en")));
         fxmlLoader.setControllerFactory(INJECTOR::getInstance);
 
         scene = new Scene(fxmlLoader.load());

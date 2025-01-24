@@ -8,8 +8,9 @@ import java.util.List;
 
 public class NoteService {
 
-    private final List<String> noteTitles = new ArrayList<>();
     private final NoteServerUtils noteServerUtils;
+
+    private final List<String> noteTitles = new ArrayList<>();
 
     /**
      * Constructor for the NoteService.

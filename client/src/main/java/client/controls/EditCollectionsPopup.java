@@ -41,14 +41,10 @@ public class EditCollectionsPopup {
      * Constructor for the edit collections popup, which needs the note collection service
      * to retrieve data from the existing collections.
      * @param noteCollectionService The note collection service on the client side.
-     * @param bundle The ResourceBundle containing the necessary properties for the
-     *               selected language
      */
     @Inject
-    public EditCollectionsPopup(NoteCollectionService noteCollectionService
-            , ResourceBundle bundle) {
+    public EditCollectionsPopup(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
-        this.bundle = bundle;
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()

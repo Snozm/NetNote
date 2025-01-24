@@ -16,6 +16,7 @@ import java.util.List;
 
 
 public class NoteCollectionService {
+
     private final NoteCollectionServerUtils noteCollectionServerUtils;
     private final NoteServerUtils noteServerUtils;
 

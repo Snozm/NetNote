@@ -57,11 +57,11 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     @Inject
     private NoteService noteService;
-
     @Inject
     private NoteCollectionService noteCollectionService;
+    @Inject
+    private UserFeedbackUtils userFeedbackUtils;
 
-    private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
     private NoteStatusHandler noteStatusHandler;
 
     private Scene scene;
@@ -309,7 +309,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 break;
         }
         ResourceBundle resourceBundle = ResourceBundle.getBundle(
-                "client.scenes.appLanguage", new Locale(temp));
+                "client.appLanguage", new Locale(temp));
         EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
         popup.setResourceBundle(resourceBundle);
 
@@ -410,13 +410,20 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void start(Stage primaryStage) throws Exception{
+        INJECTOR.injectMembers(this);
+
         FXMLLoader fxmlLoader = new FXMLLoader();
         fxmlLoader.setLocation(getLocation("client/basicOverview.fxml"));
-        fxmlLoader.setResources(ResourceBundle.getBundle(
-                "client.scenes.appLanguage", new Locale("en")));
         fxmlLoader.setControllerFactory(INJECTOR::getInstance);
+        fxmlLoader.setResources(ResourceBundle.getBundle(
+                "client.appLanguage", new Locale("en")));
 
-        scene = new Scene(fxmlLoader.load());
+        try {
+            scene = new Scene(fxmlLoader.load());
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to load the FXML file.", e);
+        }
         primaryStage.setScene(scene);
         primaryStage.show();
 
@@ -848,7 +855,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void loadTranslation(Locale locale){
         try {
             // Load the new resource bundle
-            ResourceBundle bundle = ResourceBundle.getBundle("client.scenes.appLanguage", locale);
+            ResourceBundle bundle = ResourceBundle.getBundle("client.appLanguage", locale);
 
             // Set the new resource bundle dynamically for the UI
             FXMLLoader loader = new FXMLLoader();

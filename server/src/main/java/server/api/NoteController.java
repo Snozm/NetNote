@@ -17,11 +17,10 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
+    private final NoteRepository noteRepository;
     private final UpdateNoteService updateNoteService;
 
     private final List<Note> noteHistory = new ArrayList<>();
-
-    private final NoteRepository noteRepository;
 
     /**
      * constructor of the noteController

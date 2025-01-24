@@ -1,5 +1,7 @@
+import client.utils.NoteServerUtils;
 import client.utils.NoteService;
 import commons.Note;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -9,7 +11,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class NoteServiceTest {
     // TODO: test the NoteService file, now the business logic is separated from the UI logic
-    private final NoteService noteService = new NoteService();
+    private NoteServerUtils noteServerUtils;
+    private NoteService noteService;
+
+    @BeforeEach
+    public void setUp() {
+        noteServerUtils = new NoteServerUtils();
+        noteService = new NoteService(noteServerUtils);
+    }
+
     @Test
     public void titlesFromNotesTest(){
         List<Note> notes = new ArrayList<>();

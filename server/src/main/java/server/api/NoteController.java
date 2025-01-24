@@ -17,20 +17,17 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
-    private final UpdateNoteService updateNoteService;
+    @Autowired
+    private UpdateNoteService updateNoteService;
 
     private final List<Note> noteHistory = new ArrayList<>();
 
     private final NoteRepository noteRepository;
-
     /**
      * constructor of the noteController
-     * @param updateNoteService - the updateNoteService that will be used
      * @param noteRepository - the noteRepository that will be used
      */
-    @Autowired
-    public NoteController(UpdateNoteService updateNoteService, NoteRepository noteRepository) {
-        this.updateNoteService = updateNoteService;
+    public NoteController(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }
 

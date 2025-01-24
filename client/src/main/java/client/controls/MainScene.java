@@ -1,10 +1,14 @@
 package client.controls;
 
+import client.MyModule;
 import client.utils.NoteCollectionService;
 import client.utils.NoteStatusHandler;
 import client.utils.UserFeedbackUtils;
 import client.utils.NoteService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Guice;
+import com.google.inject.Inject;
+import com.google.inject.Injector;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -48,9 +52,16 @@ import java.util.*;
 import java.util.List;
 
 public class MainScene extends Application implements Initializable, Runnable {
-    private final NoteService noteService = new NoteService();
-    private final NoteCollectionService noteCollectionService = new NoteCollectionService();
-    private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+
+    private static final Injector INJECTOR = Guice.createInjector(new MyModule());
+
+    @Inject
+    private NoteService noteService;
+    @Inject
+    private NoteCollectionService noteCollectionService;
+    @Inject
+    private UserFeedbackUtils userFeedbackUtils;
+
     private NoteStatusHandler noteStatusHandler;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
@@ -281,8 +292,11 @@ public class MainScene extends Application implements Initializable, Runnable {
             case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
             default -> "en";
         };
-        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService
-                , ResourceBundle.getBundle("client.scenes.appLanguage", new Locale(temp)));
+        ResourceBundle resourceBundle = ResourceBundle.getBundle(
+                "client.appLanguage", new Locale(temp));
+        EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
+        popup.setResourceBundle(resourceBundle);
+
         popup.showPopup();
         refreshCollections();
     }
@@ -382,14 +396,19 @@ public class MainScene extends Application implements Initializable, Runnable {
      */
     @Override
     public void start(Stage primaryStage) throws Exception{
-        var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation());
-        fxml.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
-        Scene scene = new Scene(fxml.load());
+        INJECTOR.injectMembers(this);
+
+        FXMLLoader fxmlLoader = new FXMLLoader();
+        fxmlLoader.setLocation(getLocation());
+        fxmlLoader.setControllerFactory(INJECTOR::getInstance);
+        fxmlLoader.setResources(ResourceBundle.getBundle(
+                "client.appLanguage", new Locale("en")));
+
+        Scene scene = new Scene(fxmlLoader.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        MainScene controller = fxml.getController();
+        MainScene controller = fxmlLoader.getController();
         Thread pollingThread = new Thread(controller);
         pollingThread.setDaemon(true);
         pollingThread.start();
@@ -788,7 +807,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     public void loadTranslation(Locale locale){
         try {
             // Load the new resource bundle
-            ResourceBundle bundle = ResourceBundle.getBundle("client.scenes.appLanguage", locale);
+            ResourceBundle bundle = ResourceBundle.getBundle("client.appLanguage", locale);
 
             // Set the new resource bundle dynamically for the UI
             FXMLLoader loader = new FXMLLoader();

@@ -2,6 +2,7 @@ package client.controls;
 
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Inject;
 import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -40,13 +41,10 @@ public class EditCollectionsPopup {
      * Constructor for the edit collections popup, which needs the note collection service
      * to retrieve data from the existing collections.
      * @param noteCollectionService The note collection service on the client side.
-     * @param bundle The ResourceBundle containing the necessary properties for the
-     *               selected language
      */
-    public EditCollectionsPopup(NoteCollectionService noteCollectionService
-            , ResourceBundle bundle) {
+    @Inject
+    public EditCollectionsPopup(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
-        this.bundle = bundle;
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()
@@ -337,5 +335,14 @@ public class EditCollectionsPopup {
                 .stream()
                 .map(c -> c.isDefault() ? c.getTitle() + " (Default)" : c.getTitle())
                 .toList());
+    }
+
+    /**
+     * Setter for the resource bundle.
+     * Needed after getting instance from the injector.
+     * @param resourceBundle The resource bundle.
+     */
+    public void setResourceBundle(ResourceBundle resourceBundle) {
+        this.bundle = resourceBundle;
     }
 }

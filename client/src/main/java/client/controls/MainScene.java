@@ -197,9 +197,10 @@ public class MainScene extends Application implements Initializable, Runnable {
             public void changed(ObservableValue<? extends Boolean> arg0,
                                 Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
+                ResourceBundle bundle = getLanguage();
                 if (currentNote != null && !title.trim().isEmpty() &&
                         forbiddenTitles.contains(title) && !newPropertyValue) {
-                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                    showUserFeedback(Color.RED, bundle.getString("noteAlreadyExists"), 3000);
                     noteAdded = true;
                 }
                 if (currentNote == null || !title.equals(currentNote.getTitle())) {
@@ -268,11 +269,12 @@ public class MainScene extends Application implements Initializable, Runnable {
     }
 
     private void addListenerToCollectionBox() {
+        ResourceBundle bundle = getLanguage();
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    if ("Edit Collections...".equals(newValue)) {
+                    if (bundle.getString("editLabel").equals(newValue)) {
                         openEditCollectionsPopup();
-                    } else if ("All".equals(newValue)) {
+                    } else if (bundle.getString("allLabel").equals(newValue)) {
                         currentCollection = null;
                         refreshNoteList();
                     } else {
@@ -286,17 +288,9 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp = switch (selectedLanguage) {
-            case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
-            case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
-            case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
-            default -> "en";
-        };
-        ResourceBundle resourceBundle = ResourceBundle.getBundle(
-                "client.appLanguage", new Locale(temp));
         EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
-        popup.setResourceBundle(resourceBundle);
-
+        ResourceBundle bundle = getLanguage();
+        popup.setResourceBundle(bundle);
         popup.showPopup();
         refreshCollections();
     }
@@ -324,15 +318,16 @@ public class MainScene extends Application implements Initializable, Runnable {
      */
     public void refreshCollections() {
         collections.clear();
+        ResourceBundle bundle = getLanguage();
         collections.addAll(noteCollectionService.readFile()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
-        collections.set(0, "All");
-        collections.add("Edit Collections...");
+        collections.set(0, bundle.getString("allLabel"));
+        collections.add(bundle.getString("editLabel"));
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
-        collectionComboBox.getSelectionModel().select("All");
+        collectionComboBox.getSelectionModel().select(bundle.getString("allLabel"));
     }
 
     /**
@@ -346,6 +341,26 @@ public class MainScene extends Application implements Initializable, Runnable {
                 .toList());
         selectionComboBox.getItems().removeAll();
         selectionComboBox.getItems().setAll(collections);
+    }
+
+    /**
+     * Returns the ResourceBundle containing the language properties for the selectedLanguage
+     * @return - ResourceBundle with the selectedLanguage property
+     */
+    public ResourceBundle getLanguage(){
+        String temp;
+        if(selectedLanguage != null) {
+            temp = switch (selectedLanguage) {
+                case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
+                case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
+                case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
+                default -> "en";
+            };
+        }else{
+            temp = "en";
+        }
+        return ResourceBundle.getBundle(
+                "client.appLanguage", new Locale(temp));
     }
 
     /**
@@ -481,12 +496,13 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Adds the requested note to the server
      */
     public void addNote(){
+        ResourceBundle bundle = getLanguage();
         if (!titleBox.getText().trim().isEmpty()) {
             if (!noteAdded) {
                 if(!forbiddenTitles.contains(titleBox.getText())) {
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
-                    showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
+                    showUserFeedback(Color.GREEN, bundle.getString("noteAddedLabel"), 3000);
                     if (id < 0) {
                         return;
                     }
@@ -499,7 +515,7 @@ public class MainScene extends Application implements Initializable, Runnable {
             }
         }
         else if(titleBox.getText().isEmpty() || !titleBox.isFocused())
-            NotificationPopup.showNotification("Title of the note cannot be empty!", "warning");
+            NotificationPopup.showNotification(bundle.getString("noteTitleEmptyLabel"), "warning");
     }
 
     /**
@@ -508,12 +524,13 @@ public class MainScene extends Application implements Initializable, Runnable {
      * If no note is selected it notifies the user that no note is selected
      */
     public void deletionRequested() throws InterruptedException {
+        ResourceBundle bundle = getLanguage();
         if(!myListView.getSelectionModel().isEmpty()){
             confirmationPane.setVisible(true);
-            confirmationText.setText("Are you sure you want to delete: " 
+            confirmationText.setText(bundle.getString("deleteNoteCheckLabel")
                 + currentNote.getTitle() + "?");
         }else{
-            showUserFeedback(Color.RED, "No note selected!", 3000);
+            showUserFeedback(Color.RED, bundle.getString("noSelectedNoteLabel"), 3000);
         }
     }
     /**
@@ -559,7 +576,8 @@ public class MainScene extends Application implements Initializable, Runnable {
             titleBox.setDisable(true);
             disabled = true;
             updateRender();
-            showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
+            ResourceBundle bundle = getLanguage();
+            showUserFeedback(Color.GREEN, bundle.getString("deleteNoteLabel") + title , 3000);
         } catch (WebApplicationException e) {
             NotificationPopup.showNotification(e.getMessage(),"error");
         }
@@ -578,7 +596,8 @@ public class MainScene extends Application implements Initializable, Runnable {
                 }
             }
             if(forbiddenTitles.contains(titleBox.getText())){
-                showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                ResourceBundle bundle = getLanguage();
+                showUserFeedback(Color.RED, bundle.getString("noteAlreadyExists"), 3000);
             }
         } catch (WebApplicationException e) {
             NotificationPopup.showNotification(e.getMessage(),"error");
@@ -612,7 +631,8 @@ public class MainScene extends Application implements Initializable, Runnable {
             URL htmlTemplateUrl = getClass().getClassLoader()
                     .getResource("client/SceneTemplate.html");
             if (htmlTemplateUrl == null) {
-                throw new IOException("HTML template not found!");
+                ResourceBundle bundle = getLanguage();
+                throw new IOException(bundle.getString("htmlNotFoundLabel"));
             }
 
             String htmlTemplate = new String(Files.readAllBytes(Paths

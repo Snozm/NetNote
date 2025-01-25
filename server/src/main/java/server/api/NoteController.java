@@ -130,15 +130,15 @@ public class NoteController {
      * @param text - the new text of the note
      * @return - returns the note that was updated as a ResponseEntity
      */
-    @PatchMapping("/updateNote")
-    public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.updateNoteContent(id, text);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PatchMapping("/updateNote")
+//    public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.updateNoteContent(id, text);
+//        noteHistory.add(newNote);
+//        return ResponseEntity.ok(newNote);
+//    }
 
     /**
      * updates the title of a note in the database
@@ -146,29 +146,29 @@ public class NoteController {
      * @param title - the new title of the note
      * @return - returns the note that was updated as a ResponseEntity
      */
-    @PatchMapping("/updateTitle")
-    public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.updateNoteTitle(id, title);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PatchMapping("/updateTitle")
+//    public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.updateNoteTitle(id, title);
+//        noteHistory.add(newNote);
+//        return ResponseEntity.ok(newNote);
+//    }
 
     /**
      * reverts the last update of the note
      * @param id - the id of the note that needs to be reverted
      * @return - returns the note that was reverted as a ResponseEntity
      */
-    @PutMapping
-    public ResponseEntity<Note> undoLastUpdate(Long id){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.resetNote(id, noteHistory);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PutMapping
+//    public ResponseEntity<Note> undoLastUpdate(Long id){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.resetNote(id, noteHistory);
+//        return ResponseEntity.ok(newNote);
+//    }
     /**
      * gets all the notes stored in the database
      * @return - returns all the notes stored in the database

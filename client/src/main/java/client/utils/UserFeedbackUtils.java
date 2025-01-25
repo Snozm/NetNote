@@ -1,10 +1,10 @@
 package client.utils;
 
-import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 
 public class UserFeedbackUtils implements Runnable{
     private boolean feedback = false;
-    private Pane pane;
+    private StackPane pane;
     private int milliseconds;
 
     /**
@@ -19,7 +19,7 @@ public class UserFeedbackUtils implements Runnable{
      * Sets the pane to show
      * @param pane - the pane to show
      */
-    public void setPane(Pane pane) {
+    public void setPane(StackPane pane) {
         this.pane = pane;
     }
 
@@ -36,11 +36,12 @@ public class UserFeedbackUtils implements Runnable{
      */
     @Override
     public void run() {
-        while(true){
+        while(!Thread.currentThread().isInterrupted()){
             try {
                 Thread.sleep(10);
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                Thread.currentThread().interrupt();
+                break;
             }
             if(feedback){
                 try {
@@ -48,7 +49,8 @@ public class UserFeedbackUtils implements Runnable{
                     pane.setVisible(false);
                     feedback = false;
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
         }

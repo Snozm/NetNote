@@ -1,7 +1,15 @@
-package client;
+package client.controls;
 
+import client.MyModule;
+import client.utils.NoteCollectionService;
+import client.utils.NoteStatusHandler;
+import client.utils.UserFeedbackUtils;
+import client.utils.NoteService;
 import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Guice;
+import com.google.inject.Inject;
+import com.google.inject.Injector;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiExtension;
 import com.vladsch.flexmark.ext.emoji.EmojiImageType;
@@ -26,8 +34,11 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
@@ -39,18 +50,25 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.List;
 
-public class SampleMarkdownScene extends Application implements Initializable, Runnable {
-    private Scene scene;
-    private final NoteService noteService = new NoteService();
-    private final NoteCollectionService noteCollectionService = new NoteCollectionService();
-    private final ConfigBuilder configBuilder = new ConfigBuilder();
-    private final UserFeedbackUtils userFeedbackUtils = new UserFeedbackUtils();
+public class MainScene extends Application implements Initializable, Runnable {
+
+    private static final Injector INJECTOR = Guice.createInjector(new MyModule());
+
+    @Inject
+    private NoteService noteService;
+    @Inject
+    private NoteCollectionService noteCollectionService;
+    @Inject
+    private UserFeedbackUtils userFeedbackUtils;
+
+    private ConfigBuilder configBuilder;
     private NoteStatusHandler noteStatusHandler;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
-    private List<String> forbiddenTitles = new ArrayList<>();
+    private final List<String> forbiddenTitles = new ArrayList<>();
 
     @FXML
     private TextArea textBox;
@@ -81,7 +99,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private ComboBox<String> languageComboBox;
 
     @FXML
-    private Pane confirmationPane;
+    private VBox confirmationPane;
 
     @FXML
     private Label confirmationText;
@@ -90,7 +108,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     private Label userFeedback;
 
     @FXML
-    private Pane popUp;
+    private StackPane popUp;
 
     @FXML
     private Rectangle popUpBackground;
@@ -112,7 +130,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
-    private String userCollection;
 
     /**
      * Options and settings for the FlexMark parser
@@ -152,8 +169,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userFeedbackUtils.setPane(popUp);
+        feedbackThread.setDaemon(true);
         feedbackThread.start();
         noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
+        configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
@@ -166,31 +185,28 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         scenePane.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ESCAPE) focusOnSearchBar();
             if(event.getCode() == KeyCode.F1) requestAddNote();
+            if(event.getCode() == KeyCode.F2) focusOnCollectionDropdown();
             if(event.getCode() == KeyCode.ENTER){
-                if(searchTextBox.focusedProperty().get()){
-                    search();
-                    focusOnNotesView(0);
-                }
+                enterPressed();
             }
         });
         myListView.setOnKeyPressed(event -> {
             if(event.getCode() == KeyCode.ENTER){
-                focusOnNote();
+                focusOnTitle();
             }
         });
-        titleBox.focusedProperty().addListener(new ChangeListener<Boolean>() {
+        titleBox.focusedProperty().addListener(new ChangeListener<>() {
             @Override
-            public void changed(ObservableValue<? extends Boolean> arg0, 
-                Boolean oldPropertyValue, Boolean newPropertyValue) {
+            public void changed(ObservableValue<? extends Boolean> arg0,
+                                Boolean oldPropertyValue, Boolean newPropertyValue) {
                 String title = titleBox.getText();
-                System.out.println(forbiddenTitles);
-                if(currentNote!=null&&!title.trim().isEmpty()&&
-                    forbiddenTitles.contains(title)&&!newPropertyValue){
+                if (currentNote != null && !title.trim().isEmpty() &&
+                        forbiddenTitles.contains(title) && !newPropertyValue) {
                     showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
                     noteAdded = true;
                 }
-                if(currentNote==null||!title.equals(currentNote.getTitle())){
-                    if(!noteAdded){
+                if (currentNote == null || !title.equals(currentNote.getTitle())) {
+                    if (!noteAdded) {
                         addNote();
                     }
                 }
@@ -198,37 +214,57 @@ public class SampleMarkdownScene extends Application implements Initializable, R
         });
     }
 
+    /**
+     * Calls focusfunctions depending on what is selected
+     * when enter is pressed
+     */
+    private void enterPressed(){
+        if(searchTextBox.focusedProperty().get()){
+            search();
+            focusOnNotesView(0);
+        }
+        if(titleBox.focusedProperty().get()){
+            focusOnNote();
+        }
+    }
+
+    /**
+     * Focuses on the NoteCollection dropdown so the user can reach
+     * it via a keyboard shortcut
+     */
+    private void focusOnCollectionDropdown() {
+        collectionComboBox.show();
+        collectionComboBox.requestFocus();
+        collectionComboBox.getSelectionModel().select(0);
+    }
+
     private void addListenerToListView() {
         myListView.getSelectionModel().selectedItemProperty()
-                .addListener(new ChangeListener<>() {
-                    @Override
-                    public void changed(ObservableValue<? extends String> observableValue,
-                                String s, String t1) {
-                        if(disabled){
-                            textBox.setDisable(false);
-                            titleBox.setDisable(false);
-                            disabled = false;
+                .addListener((observableValue, s, t1) -> {
+                    if(disabled){
+                        textBox.setDisable(false);
+                        titleBox.setDisable(false);
+                        disabled = false;
+                    }
+                    updateNote();
+                    if(myListView.getSelectionModel().getSelectedItem()!=null){
+                        String title = myListView.getSelectionModel().getSelectedItem();
+                        String text = noteService.getNoteByTitle(title).getText();
+                        textBox.setText(text);
+                        titleBox.setText(title);
+                        if(currentNote == null || !title.equals(currentNote.getTitle())){
+                            noteAdded = true;
                         }
-                        updateNote();
-                        if(myListView.getSelectionModel().getSelectedItem()!=null){
-                            String title = myListView.getSelectionModel().getSelectedItem();
-                            String text = noteService.getNoteByTitle(title).getText();
-                            textBox.setText(text);
-                            titleBox.setText(title);
-                            if(currentNote == null || !title.equals(currentNote.getTitle())){
-                                noteAdded = true;
-                            }
-                            currentNote = noteService.getNoteByTitle(title);
-                            updateRender();
-                        }
-                        if(currentNote!=null){
-                            forbiddenTitles.clear();
-                            forbiddenTitles.addAll(noteTitles);
-                            forbiddenTitles.remove(currentNote.getTitle());
+                        currentNote = noteService.getNoteByTitle(title);
+                        updateRender();
+                    }
+                    if(currentNote!=null){
+                        forbiddenTitles.clear();
+                        forbiddenTitles.addAll(noteTitles);
+                        forbiddenTitles.remove(currentNote.getTitle());
 
-                            if(!forbiddenTitles.contains(titleBox.getText())){
-                                addNote();
-                            }
+                        if(!forbiddenTitles.contains(titleBox.getText())){
+                            addNote();
                         }
                     }
                 });
@@ -253,23 +289,17 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp;
-        switch(selectedLanguage){
-            case "\uD83C\uDDE9\uD83C\uDDEA":
-                temp = "ge";
-                break;
-            case "\uD83C\uDDF3\uD83C\uDDF1":
-                temp = "du";
-                break;
-            case "\uD83C\uDDEA\uD83C\uDDF8":
-                temp = "sp";
-                break;
-            default:
-                temp = "en";
-                break;
-        }
-        EditCollectionsPopup popup = new EditCollectionsPopup(noteCollectionService
-                , ResourceBundle.getBundle("client.scenes.appLanguage", new Locale(temp)));
+        String temp = switch (selectedLanguage) {
+            case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
+            case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
+            case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
+            default -> "en";
+        };
+        ResourceBundle resourceBundle = ResourceBundle.getBundle(
+                "client.appLanguage", new Locale(temp));
+        EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
+        popup.setResourceBundle(resourceBundle);
+
         popup.showPopup();
         refreshCollections();
     }
@@ -302,7 +332,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
-        collections.set(0, "All");
         collections.add("Edit Collections...");
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
@@ -349,8 +378,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             collectionToAdd = (String) selectionComboBox.getSelectionModel().getSelectedItem();
             if (collectionToAdd != null && currentNote != null) {
                 if (!currentNote.getCollections().isEmpty()) {
-                    if (!currentNote.getCollections().get(0).getTitle().equals(collectionToAdd)) {
-                        var currentCollectionTitle = currentNote.getCollections().get(0).getTitle();
+                    if (!currentNote.getCollections().getFirst()
+                            .getTitle().equals(collectionToAdd)) {
+                        var currentCollectionTitle = currentNote.getCollections()
+                                .getFirst().getTitle();
                         removeNoteFromCollection(currentCollectionTitle);
                         removeCollectionFromNote(currentCollectionTitle);
                     } else {
@@ -368,14 +399,19 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     @Override
     public void start(Stage primaryStage) throws Exception{
-        var fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/basicOverview.fxml"));
-        fxml.setResources(ResourceBundle.getBundle("client.scenes.appLanguage", new Locale("en")));
-        scene = new Scene(fxml.load());
+        INJECTOR.injectMembers(this);
+
+        FXMLLoader fxmlLoader = new FXMLLoader();
+        fxmlLoader.setLocation(getLocation());
+        fxmlLoader.setControllerFactory(INJECTOR::getInstance);
+        fxmlLoader.setResources(ResourceBundle.getBundle(
+                "client.appLanguage", new Locale("en")));
+
+        Scene scene = new Scene(fxmlLoader.load());
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        SampleMarkdownScene controller = fxml.getController();
+        MainScene controller = fxmlLoader.getController();
         Thread pollingThread = new Thread(controller);
         pollingThread.setDaemon(true);
         pollingThread.start();
@@ -384,8 +420,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      /**
      * Gets the location of the fxml scene.
      */
-    private static URL getLocation(String path){
-        return SampleMarkdownScene.class.getClassLoader().getResource(path);
+    private static URL getLocation(){
+        return MainScene.class.getClassLoader().getResource("client/basicOverview.fxml");
     }
 
     /**
@@ -394,6 +430,13 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void focusOnNote(){
         textBox.requestFocus();
     }
+
+    /**
+     * Focuses on the title area for the note
+     */
+    public void focusOnTitle(){
+        titleBox.requestFocus();
+    }
     /**
      * Focuses on the listview containing the notes, this is used for a keyboard shortcut
      * @param i - the element that needs to be focused on
@@ -401,6 +444,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void focusOnNotesView(int i){
         myListView.requestFocus();
         myListView.getFocusModel().focus(i);
+        myListView.getSelectionModel().select(i);
     }
     /**
      * Focuses on the searchbar, this is used for a keyboard shortcut
@@ -446,7 +490,6 @@ public class SampleMarkdownScene extends Application implements Initializable, R
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
                     showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
-                    System.out.println("Note added");
                     if (id < 0) {
                         return;
                     }
@@ -507,8 +550,8 @@ public class SampleMarkdownScene extends Application implements Initializable, R
             forbiddenTitles.clear();
             forbiddenTitles.addAll(noteTitles);
             if (!currentNote.getCollections().isEmpty()) {
-                removeCollectionFromNote(currentNote.getCollections().get(0).getTitle());
-                removeNoteFromCollection(currentNote.getCollections().get(0).getTitle());
+                removeCollectionFromNote(currentNote.getCollections().getFirst().getTitle());
+                removeNoteFromCollection(currentNote.getCollections().getFirst().getTitle());
             }
             noteService.deleteNote(getTitle());
             noteTitles.remove(getTitle());
@@ -622,17 +665,10 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      */
     public void search(){
         try{
-            Set<Note> notes = new HashSet<>();
-            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
-            notes.addAll(noteService.getNoteByTitleContaining(text));
-            notes.addAll(noteService.getNoteByTextContaining(text));
-
             isSearching = true;
-
+            String text = searchTextBox.getText() != null ? searchTextBox.getText() : "";
             noteTitles.clear();
-            for (Note note : notes) {
-                noteTitles.add(note.getTitle());
-            }
+            noteTitles.addAll(noteService.searchForNotes(text));
             refreshNoteList();
         } catch (WebApplicationException e) {
             NotificationPopup.showNotification(e.getMessage(),"error");
@@ -654,29 +690,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
      * @param collection The title of the collection to which the Note should be added.
      */
     public void addNoteToCollection(String collection) {
-        Note note = currentNote;
-        if (note != null) {
-            NoteCollection theCollection = noteCollectionService.findCollectionByTitle(collection);
-
-            if (note.getCollections() != null) {
-                boolean isCollectionAlreadyAdded = false;
-
-                for (NoteCollection noteCollection : note.getCollections()) {
-                    if (noteCollection.getTitle().equals(collection)) {
-                        isCollectionAlreadyAdded = true;
-                        break;
-                    }
-                }
-
-                if (!isCollectionAlreadyAdded) {
-                    noteCollectionService.addNoteToCollection(note, theCollection);
-                    noteCollectionService.addCollectionToNote(note, theCollection);
-                }
-            } else {
-                noteCollectionService.addNoteToCollection(note, theCollection);
-                noteCollectionService.addCollectionToNote(note, theCollection);
-            }
-        }
+        noteCollectionService.noteAddedToCollection(currentNote, collection);
     }
 
     /**
@@ -723,7 +737,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     @Override
     public void run() {
         FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getLocation("client/basicOverview.fxml"));
+        loader.setLocation(getLocation());
 
         try {
             while (true) {
@@ -796,7 +810,7 @@ public class SampleMarkdownScene extends Application implements Initializable, R
     public void loadTranslation(Locale locale){
         try {
             // Load the new resource bundle
-            ResourceBundle bundle = ResourceBundle.getBundle("client.scenes.appLanguage", locale);
+            ResourceBundle bundle = ResourceBundle.getBundle("client.appLanguage", locale);
 
             // Set the new resource bundle dynamically for the UI
             FXMLLoader loader = new FXMLLoader();

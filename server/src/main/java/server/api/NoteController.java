@@ -17,17 +17,19 @@ import java.util.ArrayList;
 @RequestMapping("api/notes")
 public class NoteController {
 
-    @Autowired
-    private UpdateNoteService updateNoteService;
+    private final NoteRepository noteRepository;
+    private final UpdateNoteService updateNoteService;
 
     private final List<Note> noteHistory = new ArrayList<>();
 
-    private final NoteRepository noteRepository;
     /**
      * constructor of the noteController
+     * @param updateNoteService - the updateNoteService that will be used
      * @param noteRepository - the noteRepository that will be used
      */
-    public NoteController(NoteRepository noteRepository) {
+    @Autowired
+    public NoteController(UpdateNoteService updateNoteService, NoteRepository noteRepository) {
+        this.updateNoteService = updateNoteService;
         this.noteRepository = noteRepository;
     }
 
@@ -108,8 +110,9 @@ public class NoteController {
      * @return 200 OK if successful.
      */
     @PutMapping("/removeCollectionFromNote/{noteId}/{collectionId}")
-    public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId,
-                                                           @PathVariable long collectionId) {
+    public ResponseEntity<String> removeCollectionFromNote(
+            @PathVariable("noteId") long noteId,
+            @PathVariable("collectionId") long collectionId) {
         var note = noteRepository.findById(noteId);
         if (note.isPresent()) {
             note.get().getCollections().remove(0);
@@ -181,7 +184,7 @@ public class NoteController {
      * @return - returns the note with the id
      */
     @GetMapping("/{id}")
-    public Optional<Note> getNote(@PathVariable long id) {
+    public Optional<Note> getNote(@PathVariable("id") long id) {
         return noteRepository.findById(id);
     }
 
@@ -191,7 +194,7 @@ public class NoteController {
      * @return - returns the note that was found
      */
     @GetMapping("/getByTitle/{title}")
-    public Note getNoteByTitle(@PathVariable String title) {
+    public Note getNoteByTitle(@PathVariable("title") String title) {
         if(noteRepository.findByTitle(title).isPresent()) {
             return noteRepository.findByTitle(title).get();
         }
@@ -204,7 +207,7 @@ public class NoteController {
      * @return List of notes.
      */
     @GetMapping("/getByCollection/{collection}")
-    public List<Note> getNoteByCollection(@PathVariable String collection) {
+    public List<Note> getNoteByCollection(@PathVariable("collection") String collection) {
         var allNotes = noteRepository.findAll();
         var noteList = new ArrayList<Note>();
 
@@ -242,7 +245,7 @@ public class NoteController {
      * @return a List of all found notes with the given partial title
      */
     @GetMapping("/getByTitleContaining/{title}")
-    public List<Note> getNoteByTitleContaining(@PathVariable String title) {
+    public List<Note> getNoteByTitleContaining(@PathVariable("title") String title) {
         return noteRepository.findByTitleContaining(title);
     }
 
@@ -252,7 +255,7 @@ public class NoteController {
      * @return a List of all found notes with the given partial text
      */
     @GetMapping("/getByTextContaining/{text}")
-    public List<Note> getNoteByTextContaining(@PathVariable String text) {
+    public List<Note> getNoteByTextContaining(@PathVariable("text") String text) {
         return noteRepository.findByTextContaining(text);
     }
 }

@@ -3,6 +3,7 @@ package client.utils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import commons.NoteCollection;
 import org.apache.commons.io.FileUtils;
 
@@ -12,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 public class ConfigBuilder {
-    private NoteCollectionService noteCollectionService = new NoteCollectionService();
+    private NoteCollectionService noteCollectionService;
     @JsonProperty("collections")
     private List<NoteCollection> collections;
     @JsonProperty("language")
@@ -27,13 +28,14 @@ public class ConfigBuilder {
     }
 
     /**
-     * Creates a new instance of the ConfigBuilder class
-     * @param collections the list of collections of the user
-     * @param language the preferred language of the user
+     * Creates a new instance of the ConfigBuilder class with a given note collection service
+     * @param noteCollectionService the note collection service that is to be injected
      */
-    public ConfigBuilder(List<NoteCollection> collections, String language) {
-        this.collections = collections;
-        this.language = language;
+    @Inject
+    public ConfigBuilder(NoteCollectionService noteCollectionService) {
+        this.noteCollectionService = noteCollectionService;
+        collections = new ArrayList<>();
+        this.language = "en";
     }
 
     /**
@@ -77,14 +79,10 @@ public class ConfigBuilder {
         ObjectMapper mapper = new ObjectMapper();
         try {
             String jsonString;
-            String userCollection;
             if(!file.exists()) {
-                int totalUsers = noteCollectionService.
-                        getNoteCollectionByTitleContaining("user_collection_").size();
-                userCollection = "user_collection_" + totalUsers;
                 try {
-                    noteCollectionService.createCollectionDefault(userCollection);
-                    collections.add(new NoteCollection(userCollection, true));
+                    noteCollectionService.createCollectionDefault("All");
+                    collections.add(new NoteCollection("All", true));
                     language = "en";
                     writeFile();
                     return;

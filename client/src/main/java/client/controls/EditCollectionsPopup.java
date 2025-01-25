@@ -1,5 +1,6 @@
 package client.controls;
 
+import client.utils.ConfigBuilder;
 import client.utils.NoteCollectionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Inject;
@@ -7,18 +8,21 @@ import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.util.List;
 import java.util.ResourceBundle;
 
 public class EditCollectionsPopup {
 
     private final NoteCollectionService noteCollectionService;
+    private final ConfigBuilder configBuilder;
     private final ObservableList<String> collections;
     private ResourceBundle bundle;
 
@@ -36,7 +40,6 @@ public class EditCollectionsPopup {
 
     private NoteCollection selectedCollection;
 
-
     /**
      * Constructor for the edit collections popup, which needs the note collection service
      * to retrieve data from the existing collections.
@@ -45,9 +48,11 @@ public class EditCollectionsPopup {
     @Inject
     public EditCollectionsPopup(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
+        this.configBuilder = new ConfigBuilder(noteCollectionService);
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()
+                        .filter(c -> !c.getTitle().equals("All"))
                         .map(c -> c.getTitle() + (c.isDefault() ? " (Default)" : ""))
                         .toList());
     }
@@ -93,18 +98,24 @@ public class EditCollectionsPopup {
                 try {
                     if (selectedCollection.isDefault()) {
                         noteCollectionService.unDefault(selectedCollection.getId());
+                        configBuilder.editCollection(selectedCollection.getTitle(),
+                                noteCollectionService.findCollectionByTitle(
+                                        selectedCollection.getTitle()));
                         statusLabel.setText("Collection: " + selectedCollection.getTitle() +
                                 " is no longer default.");
                         makeDefaultButton.setText("Make Default");
                     } else {
                         noteCollectionService.makeDefault(selectedCollection.getId());
+                        configBuilder.editCollection(selectedCollection.getTitle(),
+                                noteCollectionService.findCollectionByTitle(
+                                        selectedCollection.getTitle()));
                         statusLabel.setText("Collection: " + selectedCollection.getTitle() +
                                 "is now default.");
                         makeDefaultButton.setText("Un-Default");
                     }
                     refreshCollectionsList();
-                    collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
-                            (selectedCollection.isDefault() ? " (Default)" : ""));
+                    //collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
+                            //(selectedCollection.isDefault() ? " (Default)" : ""));
                 } catch (Exception ex) {
                     statusLabel.setText("Server not reachable. Failed to change default status: " +
                             ex.getMessage());
@@ -126,11 +137,11 @@ public class EditCollectionsPopup {
                     selectedCollection = noteCollectionService
                             .findCollectionByTitle(title);
                     noteCollectionService.deleteCollection(selectedCollection.getId());
-                    collections.remove(selectedCollection.getTitle());
-                    collectionListView.getItems().setAll(collections);
+                    configBuilder.deleteCollection(selectedCollection.getTitle());
                     statusLabel.setText(bundle.getString("successfulDeleteLabel")+
                             selectedCollection.getTitle());
-                    selectedCollection = null;
+                    collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
+                            (selectedCollection.isDefault() ? " (Default)" : ""));
                     titleField.clear();
                     refreshCollectionsList();
                 } catch (Exception ex) {
@@ -153,43 +164,10 @@ public class EditCollectionsPopup {
                 return;
             }
             if (selectedCollection == null) {
-                if (noteCollectionService.getAllCollections()
-                        .stream()
-                        .map(NoteCollection::getTitle)
-                        .anyMatch(title::equals)) {
-                    statusLabel.setText(bundle.getString("collectionAlreadyExists"));
-                } else {
-                    try {
-                        noteCollectionService.createCollection(title);
-                        collections.add(title);
-                        List<NoteCollection> fileCollections = noteCollectionService.readFile();
-                        // TODO: fix the 0 index issue
-                        fileCollections.add(noteCollectionService.findCollectionByTitle(title));
-                        noteCollectionService.writeFile(fileCollections);
-                        collectionListView.getItems().setAll(collections);
-                        statusLabel.setText(bundle.getString("successfulCreateLabel") + title);
-                    } catch (JsonProcessingException ex) {
-                        statusLabel.setText(bundle.getString("serverNotFoundLabel"));
-                        throw new RuntimeException(ex);
-                    }
-                }
+                saveNewCollection(title);
 
             } else {
-                if (title.equals(selectedCollection.getTitle())) {
-                    statusLabel.setText(bundle.getString("sameTitleLabel"));
-                } else {
-                    try {
-                        noteCollectionService.changeTitle(selectedCollection.getId(), title);
-                        collections.set(collections.indexOf(selectedCollection.getTitle()), title);
-                        collectionListView.getItems().setAll(collections);
-                        collectionListView.getSelectionModel().select(title);
-                        statusLabel.setText(bundle.getString("successfulTitleChangeLabel")
-                                + title + ".");
-                        selectedCollection = noteCollectionService.findCollectionByTitle(title);
-                    } catch (Exception ex) {
-                        statusLabel.setText(bundle.getString("serverNotFoundLabel"));
-                    }
-                }
+                saveTitleChange(title);
             }
         });
     }
@@ -200,19 +178,20 @@ public class EditCollectionsPopup {
      */
     private void saveTitleChange(String title) {
         if (title.equals(selectedCollection.getTitle())) {
-            statusLabel.setText("You have entered the same title.");
+            statusLabel.setText(bundle.getString("sameTitleLabel"));
         } else {
             try {
                 noteCollectionService.changeTitle(selectedCollection.getId(), title);
-                statusLabel.setText("Collection: " + selectedCollection.getTitle() +
-                        " successfully changed to " + title + ".");
-                refreshCollectionsList();
+                configBuilder.editCollection(selectedCollection.getTitle(),
+                        noteCollectionService.findCollectionByTitle(title));
+                statusLabel.setText(bundle.getString("successfulTitleChangeLabel")
+                        + title + ".");
                 collectionListView.getSelectionModel().select(
                         selectedCollection.getTitle() +
-                        (selectedCollection.isDefault() ? " (Default)" : ""));
+                                (selectedCollection.isDefault() ? " (Default)" : ""));
+                refreshCollectionsList();
             } catch (Exception ex) {
-                statusLabel.setText("Server not reachable. Failed to change title: " +
-                        ex.getMessage());
+                statusLabel.setText(bundle.getString("serverNotFoundLabel") + ex.getMessage());
             }
         }
     }
@@ -226,21 +205,22 @@ public class EditCollectionsPopup {
                 .stream()
                 .map(NoteCollection::getTitle)
                 .anyMatch(title::equals)) {
-            statusLabel.setText("Collection already exists.");
+            statusLabel.setText(bundle.getString("collectionAlreadyExists"));
         } else {
             try {
                 noteCollectionService.createCollection(title);
-                statusLabel.setText("Collection: " + title + " successfully created.");
+                configBuilder.addCollection(
+                        noteCollectionService.findCollectionByTitle(title));
+                statusLabel.setText(bundle.getString("successfulCreateLabel") + title);
                 refreshCollectionsList();
-                selectedCollection = noteCollectionService
-                        .findCollectionByTitle(title);
+                selectedCollection = noteCollectionService.findCollectionByTitle(title);
                 //this fixes it, as the selectedCollection was null.
                 collectionListView.getSelectionModel().select(
                         selectedCollection.getTitle() +
                         (selectedCollection.isDefault() ? " (Default)" : ""));
             } catch (JsonProcessingException ex) {
-                statusLabel.setText("Server not reachable. " +
-                        "Failed to create collection: " + ex.getMessage());
+                statusLabel.setText(bundle.getString("serverNotFoundLabel")
+                        + ex.getMessage());
             }
         }
     }
@@ -253,29 +233,25 @@ public class EditCollectionsPopup {
         collectionListView.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if (newValue != null) {
-                        selectedCollection = noteCollectionService.findCollectionByTitle(newValue);
-                        titleField.setText(selectedCollection.getTitle());
-                        statusLabel.setText(bundle.getString("selectedCollectionLabel") +
-                                selectedCollection.getTitle());
-//                        String collectionTitle = newValue;
-//                        if (newValue.contains(" (Default)")) {
-//                            collectionTitle = newValue.replace(" (Default)", "");
-//                            System.out.println("title changed to: " + collectionTitle);
-//                        }
-//                        selectedCollection = noteCollectionService
-//                                .findCollectionByTitle(collectionTitle);
-//                        if (selectedCollection != null) {
-//                            titleField.setText(selectedCollection.getTitle());
-//                            statusLabel.setText("Selected Collection: " +
-//                                    selectedCollection.getTitle());
-//                            if (selectedCollection.isDefault()) {
-//                                makeDefaultButton.setText("Un-Default");
-//                            } else {
-//                                makeDefaultButton.setText("Make Default");
-//                            }
-//                        } else {
-//                            statusLabel.setText("Collection not found: " + collectionTitle);
-//                        }
+                        String collectionTitle = newValue;
+                        if (newValue.contains(" (Default)")) {
+                            collectionTitle = newValue.replace(" (Default)", "");
+                            System.out.println("title changed to: " + collectionTitle);
+                        }
+                        selectedCollection = noteCollectionService
+                                .findCollectionByTitle(collectionTitle);
+                        if (selectedCollection != null) {
+                            titleField.setText(selectedCollection.getTitle());
+                            statusLabel.setText(bundle.getString("selectedCollectionLabel") +
+                                    selectedCollection.getTitle());
+                            if (selectedCollection.isDefault()) {
+                                makeDefaultButton.setText("Un-Default");
+                            } else {
+                                makeDefaultButton.setText("Make Default");
+                            }
+                        } else {
+                            statusLabel.setText("Collection not found: " + collectionTitle);
+                        }
                     } else {
                         selectedCollection = null;
                         makeDefaultButton.setText("Make Default");
@@ -333,6 +309,7 @@ public class EditCollectionsPopup {
         collections.clear();
         collections.addAll(noteCollectionService.getAllCollections()
                 .stream()
+                .filter(c -> !c.getTitle().equals("All"))
                 .map(c -> c.isDefault() ? c.getTitle() + " (Default)" : c.getTitle())
                 .toList());
     }

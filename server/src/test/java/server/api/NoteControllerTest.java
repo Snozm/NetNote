@@ -73,16 +73,16 @@ public class NoteControllerTest {
         verify(noteRepository, times(1)).delete(note);
     }
 
-    @Test
-    public void updateNoteByTitleTest() {
-        Note note = new Note("Test", "Old Text");
-        when(noteRepository.findByTitle("Test")).thenReturn(Optional.of(note));
-
-        noteController.updateNoteByTitle("Test", "New Text");
-
-        verify(noteRepository, times(1)).findByTitle("Test");
-        verify(updateNoteService, times(1)).updateNote(note, "Test", "New Text");
-    }
+//    @Test
+//    public void updateNoteByTitleTest() {
+//        Note note = new Note("Test", "Old Text");
+//        when(noteRepository.findByTitle("Test")).thenReturn(Optional.of(note));
+//
+//        noteController.updateNoteByTitle("Test", "New Text");
+//
+//        verify(noteRepository, times(1)).findByTitle("Test");
+//        verify(updateNoteService, times(1)).updateNote(note, "Test", "New Text");
+//    }
 
     @Test
     public void updateNoteTest_success() {
@@ -110,51 +110,51 @@ public class NoteControllerTest {
         verify(updateNoteService, never()).updateNoteTitle(anyLong(), anyString());
     }
 
-    @Test
-    public void updateNoteContentTest() {
-        Note note = new Note("Test", "Old Text");
-        note.setId(1L);
-        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
-        when(updateNoteService.updateNoteContent(1L, "Old Text")).thenReturn(note);
+//    @Test
+//    public void updateNoteContentTest() {
+//        Note note = new Note("Test", "Old Text");
+//        note.setId(1L);
+//        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
+//        when(updateNoteService.updateNoteContent(1L, "Old Text")).thenReturn(note);
+//
+//        ResponseEntity<Note> updatedNote = noteController.updateNoteContent(1L, "Updated Content");
+//
+//        verify(updateNoteService, times(1)).updateNoteContent(1L, "Updated Content");
+//        assertThat(updatedNote).isNotNull();
+//        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
+//    }
+//
+//    @Test
+//    public void updateNoteTitleTest() {
+//        Note note = new Note("Old Title", "Text");
+//        note.setId(1L);
+//        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
+//        when(updateNoteService.updateNoteTitle(1L, "Old Title")).thenReturn(note);
+//
+//        ResponseEntity<Note> updatedNote = noteController.updateNoteTitle(1L, "New Title");
+//
+//        verify(updateNoteService, times(1)).updateNoteTitle(1L, "New Title");
+//        assertThat(updatedNote).isNotNull();
+//        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
+//    }
 
-        ResponseEntity<Note> updatedNote = noteController.updateNoteContent(1L, "Updated Content");
-
-        verify(updateNoteService, times(1)).updateNoteContent(1L, "Updated Content");
-        assertThat(updatedNote).isNotNull();
-        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
-    }
-
-    @Test
-    public void updateNoteTitleTest() {
-        Note note = new Note("Old Title", "Text");
-        note.setId(1L);
-        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
-        when(updateNoteService.updateNoteTitle(1L, "Old Title")).thenReturn(note);
-
-        ResponseEntity<Note> updatedNote = noteController.updateNoteTitle(1L, "New Title");
-
-        verify(updateNoteService, times(1)).updateNoteTitle(1L, "New Title");
-        assertThat(updatedNote).isNotNull();
-        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
-    }
-
-    @Test
-    public void undoLastUpdateTest() {
-        Note note = new Note("Test", "Old Text");
-        note.setId(1L);
-        Note currentNote = new Note("Current Title", "Current Text");
-        currentNote.setId(1L);
-        noteHistory.add(note);
-        noteHistory.add(currentNote);
-        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
-        when(updateNoteService.resetNote(1L, noteHistory)).thenReturn(note);
-
-        ResponseEntity<Note> updatedNote = noteController.undoLastUpdate(1L);
-
-        verify(updateNoteService, times(1)).resetNote(1L, noteHistory);
-        assertThat(updatedNote).isNotNull();
-        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
-    }
+//    @Test
+//    public void undoLastUpdateTest() {
+//        Note note = new Note("Test", "Old Text");
+//        note.setId(1L);
+//        Note currentNote = new Note("Current Title", "Current Text");
+//        currentNote.setId(1L);
+//        noteHistory.add(note);
+//        noteHistory.add(currentNote);
+//        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
+//        when(updateNoteService.resetNote(1L, noteHistory)).thenReturn(note);
+//
+//        ResponseEntity<Note> updatedNote = noteController.undoLastUpdate(1L);
+//
+//        verify(updateNoteService, times(1)).resetNote(1L, noteHistory);
+//        assertThat(updatedNote).isNotNull();
+//        assertThat(updatedNote.getStatusCode()).isEqualTo(HttpStatus.OK);
+//    }
 
     @Test
     public void getNoteTest() {

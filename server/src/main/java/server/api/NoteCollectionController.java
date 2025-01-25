@@ -60,7 +60,7 @@ public class NoteCollectionController {
      * @return - returns the notecollection with the id, or 404 if not found.
      */
     @GetMapping("/getCollection/{id}")
-    public ResponseEntity<Optional<NoteCollection>> getNoteCollection(@PathVariable long id) {
+    public ResponseEntity<Optional<NoteCollection>> getNoteCollection(@PathVariable("id") long id) {
         Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
         if (collection.isPresent()) {
             return ResponseEntity.ok(collection);
@@ -75,7 +75,7 @@ public class NoteCollectionController {
      * @return 204 no content if successful, or 404 if not found.
      */
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteNoteCollection(@PathVariable long id) {
+    public ResponseEntity<String> deleteNoteCollection(@PathVariable("id") long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -97,7 +97,7 @@ public class NoteCollectionController {
      * @return 200 if successful, or 404 if not found.
      */
     @PutMapping("/makeDefault/{id}")
-    public ResponseEntity<String> makeDefault(@PathVariable long id) {
+    public ResponseEntity<String> makeDefault(@PathVariable("id") long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent()) {
@@ -119,7 +119,7 @@ public class NoteCollectionController {
      * @return 200 ok if successful, or 404 if not found
      */
     @PutMapping("/unDefault/{id}")
-    public ResponseEntity<String> makeNotDefault(@PathVariable long id) {
+    public ResponseEntity<String> makeNotDefault(@PathVariable("id") long id) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
             if (collection.isPresent() && collection.get().isDefault()) {
@@ -143,7 +143,7 @@ public class NoteCollectionController {
      * @return 200 OK if successful, else 404 NOT FOUND.
      */
     @PutMapping("/changeTitle/{id}")
-    public ResponseEntity<String> changeCollectionTitle(@PathVariable long id,
+    public ResponseEntity<String> changeCollectionTitle(@PathVariable("id") long id,
                                                         @RequestParam String newTitle) {
         try {
             Optional<NoteCollection> collection = noteCollectionService.getNoteCollection(id);
@@ -167,7 +167,8 @@ public class NoteCollectionController {
      * 404 if the collection with a certain title could not be found.
      */
     @GetMapping("/getCollectionByTitle/{title}")
-    public ResponseEntity<NoteCollection> getCollectionByTitle(@PathVariable String title) {
+    public ResponseEntity<NoteCollection> getCollectionByTitle(
+            @PathVariable("title") String title) {
         var retrievedCollection = noteCollectionService.getCollectionByTitle(title);
         if (retrievedCollection.isPresent()) {
             return ResponseEntity.ok(retrievedCollection.get());
@@ -194,8 +195,9 @@ public class NoteCollectionController {
      * @return The ResponseEntity that is returned by the NoteCollectionService.
      */
     @PutMapping("/removeNoteFromCollection/{collectionId}/{noteId}")
-    public ResponseEntity<String> removeNoteFromCollection(@PathVariable long collectionId,
-                                                           @PathVariable long noteId) {
+    public ResponseEntity<String> removeNoteFromCollection(
+            @PathVariable("collectionId") long collectionId,
+            @PathVariable("noteId") long noteId) {
         return noteCollectionService.removeNoteFromCollection(collectionId, noteId);
     }
 
@@ -205,7 +207,7 @@ public class NoteCollectionController {
      * @return a List of all found collections with the given partial title
      */
     @GetMapping("/getByTitleContaining/{title}")
-    public List<NoteCollection> getNoteByTitleContaining(@PathVariable String title) {
+    public List<NoteCollection> getNoteByTitleContaining(@PathVariable("title") String title) {
         return noteCollectionRepository.findByTitleContaining(title);
     }
 }

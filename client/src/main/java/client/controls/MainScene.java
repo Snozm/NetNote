@@ -5,6 +5,7 @@ import client.utils.NoteCollectionService;
 import client.utils.NoteStatusHandler;
 import client.utils.UserFeedbackUtils;
 import client.utils.NoteService;
+import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -62,6 +63,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     @Inject
     private UserFeedbackUtils userFeedbackUtils;
 
+    private ConfigBuilder configBuilder;
     private NoteStatusHandler noteStatusHandler;
     private final Thread feedbackThread = new Thread(userFeedbackUtils);
     private final List<String> noteTitles = new ArrayList<>();
@@ -170,6 +172,7 @@ public class MainScene extends Application implements Initializable, Runnable {
         feedbackThread.setDaemon(true);
         feedbackThread.start();
         noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
+        configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
         refreshCollections();
         loadSelectionComboBox();
@@ -324,11 +327,11 @@ public class MainScene extends Application implements Initializable, Runnable {
      */
     public void refreshCollections() {
         collections.clear();
-        collections.addAll(noteCollectionService.readFile()
+        configBuilder.readFile();
+        collections.addAll(configBuilder.getCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
-        collections.set(0, "All");
         collections.add("Edit Collections...");
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);

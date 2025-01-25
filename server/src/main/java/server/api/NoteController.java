@@ -110,8 +110,9 @@ public class NoteController {
      * @return 200 OK if successful.
      */
     @PutMapping("/removeCollectionFromNote/{noteId}/{collectionId}")
-    public ResponseEntity<String> removeCollectionFromNote(@PathVariable long noteId,
-                                                           @PathVariable long collectionId) {
+    public ResponseEntity<String> removeCollectionFromNote(
+            @PathVariable("noteId") long noteId,
+            @PathVariable("collectionId") long collectionId) {
         var note = noteRepository.findById(noteId);
         if (note.isPresent()) {
             note.get().getCollections().remove(0);
@@ -129,15 +130,15 @@ public class NoteController {
      * @param text - the new text of the note
      * @return - returns the note that was updated as a ResponseEntity
      */
-    @PatchMapping("/updateNote")
-    public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.updateNoteContent(id, text);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PatchMapping("/updateNote")
+//    public ResponseEntity<Note> updateNoteContent(Long id, @RequestBody String text){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.updateNoteContent(id, text);
+//        noteHistory.add(newNote);
+//        return ResponseEntity.ok(newNote);
+//    }
 
     /**
      * updates the title of a note in the database
@@ -145,29 +146,29 @@ public class NoteController {
      * @param title - the new title of the note
      * @return - returns the note that was updated as a ResponseEntity
      */
-    @PatchMapping("/updateTitle")
-    public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.updateNoteTitle(id, title);
-        noteHistory.add(newNote);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PatchMapping("/updateTitle")
+//    public ResponseEntity<Note> updateNoteTitle(Long id, @RequestBody String title){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.updateNoteTitle(id, title);
+//        noteHistory.add(newNote);
+//        return ResponseEntity.ok(newNote);
+//    }
 
     /**
      * reverts the last update of the note
      * @param id - the id of the note that needs to be reverted
      * @return - returns the note that was reverted as a ResponseEntity
      */
-    @PutMapping
-    public ResponseEntity<Note> undoLastUpdate(Long id){
-        if(id == null){
-            return ResponseEntity.badRequest().build();
-        }
-        Note newNote = updateNoteService.resetNote(id, noteHistory);
-        return ResponseEntity.ok(newNote);
-    }
+//    @PutMapping
+//    public ResponseEntity<Note> undoLastUpdate(Long id){
+//        if(id == null){
+//            return ResponseEntity.badRequest().build();
+//        }
+//        Note newNote = updateNoteService.resetNote(id, noteHistory);
+//        return ResponseEntity.ok(newNote);
+//    }
     /**
      * gets all the notes stored in the database
      * @return - returns all the notes stored in the database
@@ -183,7 +184,7 @@ public class NoteController {
      * @return - returns the note with the id
      */
     @GetMapping("/{id}")
-    public Optional<Note> getNote(@PathVariable long id) {
+    public Optional<Note> getNote(@PathVariable("id") long id) {
         return noteRepository.findById(id);
     }
 
@@ -193,7 +194,7 @@ public class NoteController {
      * @return - returns the note that was found
      */
     @GetMapping("/getByTitle/{title}")
-    public Note getNoteByTitle(@PathVariable String title) {
+    public Note getNoteByTitle(@PathVariable("title") String title) {
         if(noteRepository.findByTitle(title).isPresent()) {
             return noteRepository.findByTitle(title).get();
         }
@@ -206,7 +207,7 @@ public class NoteController {
      * @return List of notes.
      */
     @GetMapping("/getByCollection/{collection}")
-    public List<Note> getNoteByCollection(@PathVariable String collection) {
+    public List<Note> getNoteByCollection(@PathVariable("collection") String collection) {
         var allNotes = noteRepository.findAll();
         var noteList = new ArrayList<Note>();
 
@@ -244,7 +245,7 @@ public class NoteController {
      * @return a List of all found notes with the given partial title
      */
     @GetMapping("/getByTitleContaining/{title}")
-    public List<Note> getNoteByTitleContaining(@PathVariable String title) {
+    public List<Note> getNoteByTitleContaining(@PathVariable("title") String title) {
         return noteRepository.findByTitleContaining(title);
     }
 
@@ -254,7 +255,7 @@ public class NoteController {
      * @return a List of all found notes with the given partial text
      */
     @GetMapping("/getByTextContaining/{text}")
-    public List<Note> getNoteByTextContaining(@PathVariable String text) {
+    public List<Note> getNoteByTextContaining(@PathVariable("text") String text) {
         return noteRepository.findByTextContaining(text);
     }
 }

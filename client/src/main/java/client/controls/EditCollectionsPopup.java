@@ -30,6 +30,7 @@ public class EditCollectionsPopup {
     private GridPane layout;
     private ListView<String> collectionListView;
     private TextField titleField;
+    private Label defaultStatusLabel;
     private Label statusLabel;
     private Button addButton;
     private Button deleteButton;
@@ -52,8 +53,8 @@ public class EditCollectionsPopup {
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()
-                        .filter(c -> !c.getTitle().equals("All"))
-                        .map(c -> c.getTitle() + (c.isDefault() ? " (Default)" : ""))
+                        .map(NoteCollection::getTitle)
+                        .filter(title -> !title.equals("All"))
                         .toList());
     }
 
@@ -72,6 +73,7 @@ public class EditCollectionsPopup {
         addButton.setOnAction(e -> {
             collectionListView.getSelectionModel().clearSelection();
             titleField.clear();
+            defaultStatusLabel.setText("No");
             statusLabel.setText(bundle.getString("statusPopupcreateLabel"));
         });
 
@@ -103,7 +105,6 @@ public class EditCollectionsPopup {
                                         selectedCollection.getTitle()));
                         statusLabel.setText("Collection: " + selectedCollection.getTitle() +
                                 " is no longer default.");
-                        makeDefaultButton.setText("Make Default");
                     } else {
                         noteCollectionService.makeDefault(selectedCollection.getId());
                         configBuilder.editCollection(selectedCollection.getTitle(),
@@ -111,11 +112,11 @@ public class EditCollectionsPopup {
                                         selectedCollection.getTitle()));
                         statusLabel.setText("Collection: " + selectedCollection.getTitle() +
                                 "is now default.");
-                        makeDefaultButton.setText("Un-Default");
                     }
                     refreshCollectionsList();
-                    //collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
-                            //(selectedCollection.isDefault() ? " (Default)" : ""));
+                    defaultStatusLabel.setText(selectedCollection.isDefault() ? "Yes" : "No");
+                    makeDefaultButton.setText(selectedCollection.isDefault() ?
+                            "Un-Default" : "Make Default");
                 } catch (Exception ex) {
                     statusLabel.setText("Server not reachable. Failed to change default status: " +
                             ex.getMessage());
@@ -133,15 +134,11 @@ public class EditCollectionsPopup {
         deleteButton.setOnAction(e -> {
             if (selectedCollection != null) {
                 try {
-                    var title = titleField.getText();
-                    selectedCollection = noteCollectionService
-                            .findCollectionByTitle(title);
                     noteCollectionService.deleteCollection(selectedCollection.getId());
                     configBuilder.deleteCollection(selectedCollection.getTitle());
                     statusLabel.setText(bundle.getString("successfulDeleteLabel")+
                             selectedCollection.getTitle());
-                    collectionListView.getSelectionModel().select(selectedCollection.getTitle() +
-                            (selectedCollection.isDefault() ? " (Default)" : ""));
+                    collectionListView.getSelectionModel().select(selectedCollection.getTitle());
                     titleField.clear();
                     refreshCollectionsList();
                 } catch (Exception ex) {
@@ -187,8 +184,7 @@ public class EditCollectionsPopup {
                 statusLabel.setText(bundle.getString("successfulTitleChangeLabel")
                         + title + ".");
                 collectionListView.getSelectionModel().select(
-                        selectedCollection.getTitle() +
-                                (selectedCollection.isDefault() ? " (Default)" : ""));
+                        selectedCollection.getTitle());
                 refreshCollectionsList();
             } catch (Exception ex) {
                 statusLabel.setText(bundle.getString("serverNotFoundLabel") + ex.getMessage());
@@ -216,8 +212,7 @@ public class EditCollectionsPopup {
                 selectedCollection = noteCollectionService.findCollectionByTitle(title);
                 //this fixes it, as the selectedCollection was null.
                 collectionListView.getSelectionModel().select(
-                        selectedCollection.getTitle() +
-                        (selectedCollection.isDefault() ? " (Default)" : ""));
+                        selectedCollection.getTitle());
             } catch (JsonProcessingException ex) {
                 statusLabel.setText(bundle.getString("serverNotFoundLabel")
                         + ex.getMessage());
@@ -233,30 +228,24 @@ public class EditCollectionsPopup {
         collectionListView.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if (newValue != null) {
-                        String collectionTitle = newValue;
-                        if (newValue.contains(" (Default)")) {
-                            collectionTitle = newValue.replace(" (Default)", "");
-                            System.out.println("title changed to: " + collectionTitle);
-                        }
-                        selectedCollection = noteCollectionService
-                                .findCollectionByTitle(collectionTitle);
+                        selectedCollection = noteCollectionService.findCollectionByTitle(newValue);
                         if (selectedCollection != null) {
                             titleField.setText(selectedCollection.getTitle());
+                            defaultStatusLabel.setText(selectedCollection.isDefault() ?
+                                    "Yes" : "No");
                             statusLabel.setText(bundle.getString("selectedCollectionLabel") +
                                     selectedCollection.getTitle());
-                            if (selectedCollection.isDefault()) {
-                                makeDefaultButton.setText("Un-Default");
-                            } else {
-                                makeDefaultButton.setText("Make Default");
-                            }
+                            makeDefaultButton.setText(selectedCollection.isDefault() ?
+                                    "Un-Default" : "Make Default");
                         } else {
-                            statusLabel.setText("Collection not found: " + collectionTitle);
+                            statusLabel.setText("Collection not found: " + newValue);
                         }
                     } else {
                         selectedCollection = null;
-                        makeDefaultButton.setText("Make Default");
                         titleField.clear();
-                        statusLabel.setText("No collection selected.");
+                        defaultStatusLabel.setText("No");
+                        statusLabel.setText(bundle.getString("noSelectedCollectionLabel"));
+                        makeDefaultButton.setText("Make Default");
                     }
                 }
         );
@@ -283,10 +272,13 @@ public class EditCollectionsPopup {
 
         // Text fields to edit collections and status label.
         titleField = new TextField();
+        defaultStatusLabel = new Label();
         statusLabel = new Label();
 
         layout.add(new Label(bundle.getString("editTitleLabel")), 1, 0);
         layout.add(titleField, 2, 0);
+        layout.add(new Label("Default:"), 1, 1);
+        layout.add(defaultStatusLabel, 2, 1);
         layout.add(new Label(bundle.getString("editStatusLabel")), 1, 2);
         layout.add(statusLabel, 2, 2);
 
@@ -309,8 +301,8 @@ public class EditCollectionsPopup {
         collections.clear();
         collections.addAll(noteCollectionService.getAllCollections()
                 .stream()
-                .filter(c -> !c.getTitle().equals("All"))
-                .map(c -> c.isDefault() ? c.getTitle() + " (Default)" : c.getTitle())
+                .map(NoteCollection::getTitle)
+                .filter(title -> !title.equals("All"))
                 .toList());
     }
 

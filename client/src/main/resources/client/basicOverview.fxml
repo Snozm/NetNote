@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ButtonBar?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
@@ -9,34 +8,30 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.web.WebView?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-<AnchorPane fx:id="scenePane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.controls.MainScene" prefHeight="600.0" prefWidth="800.0">
+<AnchorPane fx:id="scenePane" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.controls.MainScene">
     <children>
 
         <!-- Top Bar -->
-        <HBox fx:id="topBar" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0" spacing="5">
+        <HBox fx:id="topBar" spacing="5" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
             <children>
-                <TextField fx:id="searchTextBox" onKeyPressed="#resetSearch" prefHeight="25.0" HBox.hgrow="ALWAYS" promptText="%searchLabel" />
+                <TextField fx:id="searchTextBox" onKeyPressed="#resetSearch" prefHeight="25.0" promptText="%searchLabel" HBox.hgrow="ALWAYS" />
                 <Button fx:id="searchButton" onAction="#search" prefHeight="25.0" prefWidth="80.0" text="%searchLabel" />
-                <ComboBox fx:id="collectionComboBox" onShowing="#refreshCollections" prefHeight="25.0" HBox.hgrow="ALWAYS" promptText="%allLabel" />
+                <ComboBox fx:id="collectionComboBox" onShowing="#refreshCollections" prefHeight="25.0" promptText="%allLabel" HBox.hgrow="ALWAYS" />
                 <ComboBox fx:id="languageComboBox" onAction="#changeLanguageBox" prefHeight="25.0" prefWidth="80.0" />
             </children>
         </HBox>
         <!-- Center Content -->
-        <HBox fx:id="mainContent" AnchorPane.topAnchor="50.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.bottomAnchor="10.0" spacing="10">
+        <HBox fx:id="mainContent" spacing="10" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="50.0">
             <children>
 
                 <!-- Left Pane -->
-                <VBox fx:id="leftPane" minWidth="150.0" prefWidth="250.0" maxWidth="250.0" spacing="10" alignment="TOP_CENTER">
+                <VBox fx:id="leftPane" alignment="TOP_CENTER" maxWidth="250.0" minWidth="150.0" prefWidth="250.0" spacing="10">
                     <children>
                         <Label fx:id="collectionLabel" alignment="CENTER" prefHeight="35.0" text="%notesLabel" textFill="#ff00a6">
                             <font>
@@ -46,21 +41,21 @@
                         <ListView fx:id="myListView" VBox.vgrow="ALWAYS" />
 
                         <!-- Buttons Row and Labels -->
-                        <VBox spacing="10" alignment="CENTER">
+                        <VBox alignment="CENTER" spacing="10">
                             <HBox alignment="CENTER" spacing="10">
                                 <!-- Add Button -->
                                 <VBox alignment="CENTER">
-                                    <Button fx:id="requestAddNoteButton" onAction="#requestAddNote" text="+" prefWidth="75" prefHeight="30" />
+                                    <Button fx:id="requestAddNoteButton" onAction="#requestAddNote" prefHeight="30" prefWidth="75" text="+" />
                                     <Label fx:id="labelAdd" text="Add Note" />
                                 </VBox>
                                 <!-- Delete Button -->
                                 <VBox alignment="CENTER">
-                                    <Button fx:id="deletionRequestedButton" onAction="#deletionRequested" text="-" prefWidth="75" prefHeight="30" />
+                                    <Button fx:id="deletionRequestedButton" onAction="#deletionRequested" prefHeight="30" prefWidth="75" text="-" />
                                     <Label fx:id="labelDelete" text="Delete Note" />
                                 </VBox>
                                 <!-- Undo Button -->
                                 <VBox alignment="CENTER">
-                                    <Button fx:id="refreshNoteListButton" onAction="#refreshNoteList" text="⟳" prefWidth="75" prefHeight="30" />
+                                    <Button fx:id="refreshNoteListButton" onAction="#refreshNoteList" prefHeight="30" prefWidth="75" text="⟳" />
                                     <Label fx:id="labelRefresh" text="Refresh" />
                                 </VBox>
                             </HBox>
@@ -69,18 +64,18 @@
                 </VBox>
 
                 <!-- Middle Pane -->
-                <VBox fx:id="middlePane" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS" spacing="10">
+                <VBox fx:id="middlePane" spacing="10" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
                     <children>
-                        <TextField fx:id="titleBox" disable="false" promptText="%titleLabel" minWidth="150.0" prefWidth="300.0" />
-                        <TextArea fx:id="textBox" disable="true" onKeyTyped="#updateRender" promptText="%textLabel" VBox.vgrow="ALWAYS" minWidth="200.0" prefWidth="300.0" wrapText="true" />
+                        <TextField fx:id="titleBox" disable="true" minWidth="150.0" prefWidth="300.0" promptText="%titleLabel" />
+                        <TextArea fx:id="textBox" disable="true" minWidth="200.0" onKeyTyped="#updateRender" prefWidth="300.0" promptText="%textLabel" wrapText="true" VBox.vgrow="ALWAYS" />
                     </children>
                 </VBox>
 
                 <!-- Right Pane -->
-                <VBox fx:id="rightPane" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS" spacing="10">
+                <VBox fx:id="rightPane" spacing="10" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
                     <children>
-                        <ComboBox fx:id="selectionComboBox" onShowing="#loadSelectionComboBox" minWidth="150.0" prefWidth="300.0" />
-                        <WebView fx:id="renderBox" VBox.vgrow="ALWAYS" minWidth="150.0" prefWidth="300.0" />
+                        <ComboBox fx:id="selectionComboBox" minWidth="150.0" onShowing="#loadSelectionComboBox" prefWidth="300.0" />
+                        <WebView fx:id="renderBox" minWidth="150.0" prefWidth="300.0" VBox.vgrow="ALWAYS" />
                         <Label fx:id="statusLabel" alignment="CENTER" prefHeight="25.0" text="No Note Status" textFill="gray" />
                     </children>
                 </VBox>
@@ -88,17 +83,17 @@
         </HBox>
 
         <!-- Confirmation Pane -->
-        <VBox fx:id="confirmationPane" alignment="CENTER" visible="false"  AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <VBox fx:id="confirmationPane" alignment="CENTER" visible="false" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
             <children>
                 <StackPane>
-                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="150.0" width="400.0" stroke="BLACK" />
+                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#bcbcbc" height="150.0" stroke="BLACK" width="400.0" />
                     <VBox alignment="CENTER" spacing="20">
-                        <Label fx:id="confirmationText" alignment="CENTER"  prefHeight="35.0" prefWidth="400.0" textAlignment="CENTER">
+                        <Label fx:id="confirmationText" alignment="CENTER" prefHeight="35.0" prefWidth="400.0" textAlignment="CENTER">
                             <font>
                                 <Font size="18.0" />
                             </font>
                         </Label>
-                        <HBox spacing="10" alignment="CENTER" prefWidth="400.0">
+                        <HBox alignment="CENTER" prefWidth="400.0" spacing="10">
                             <children>
                                 <Button mnemonicParsing="false" onAction="#deleteNote" prefHeight="35.0" prefWidth="90.0" text="Yes" />
                                 <Button mnemonicParsing="false" onAction="#closeConfirmation" prefHeight="35.0" prefWidth="90.0" text="No" />
@@ -110,7 +105,7 @@
         </VBox>
 
         <!-- Feedback Pane -->
-        <StackPane fx:id="popUp" visible="false" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <StackPane fx:id="popUp" visible="false" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
             <children>
                 <Rectangle fx:id="popUpBackground" arcHeight="5.0" arcWidth="5.0" fill="#ff2525" height="35.0" opacity="0.75" stroke="BLACK" width="300.0" />
                 <Label fx:id="userFeedback" alignment="CENTER" prefHeight="35.0" prefWidth="300.0" textAlignment="CENTER">

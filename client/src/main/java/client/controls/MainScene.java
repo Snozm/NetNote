@@ -134,7 +134,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-    private LanguageItem selectedLanguage;
+    private LanguageItem selectedLanguage = LanguageItem.ENGLISH;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -181,10 +181,10 @@ public class MainScene extends Application implements Initializable, Runnable {
         feedbackThread.start();
         configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
-        setLanguageBox();
         refreshCollections();
         noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox, getBundle());
         loadSelectionComboBox();
+        setLanguageBox();
         changeLanguageBox();
         filterComboBoxSelection();
         editComboBoxSelection();
@@ -284,9 +284,9 @@ public class MainScene extends Application implements Initializable, Runnable {
     }
 
     private void addListenerToCollectionBox() {
-        ResourceBundle resourceBundle = getBundle();
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
+                    ResourceBundle resourceBundle = getBundle();
                     if (resourceBundle.getString("editLabel").equals(newValue)) {
                         openEditCollectionsPopup();
                     } else if (resourceBundle.getString("allLabel").equals(newValue)) {
@@ -706,7 +706,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      * @return - the ResourceBundle with the specified properties file
      */
     public ResourceBundle getBundle(){
-        String temp = switch (selectedLanguage.name()) {
+        String temp = switch (selectedLanguage.getName()) {
             case "Deutsch" -> "ge";
             case "Nederlands" -> "du";
             case "español" -> "sp";
@@ -909,6 +909,7 @@ public class MainScene extends Application implements Initializable, Runnable {
             // Set the new resource bundle dynamically for the UI
             FXMLLoader loader = new FXMLLoader();
             loader.setResources(bundle);
+            noteStatusHandler.setResourceBundle(bundle);
             collections.set(0, bundle.getString("allLabel"));
             configBuilder.getCollections().get(0).setTitle(collections.get(0));
             configBuilder.writeFile();

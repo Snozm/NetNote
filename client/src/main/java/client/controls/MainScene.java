@@ -125,7 +125,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-    private LanguageItem selectedLanguage;
+    private LanguageItem selectedLanguage = LanguageItem.ENGLISH;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -173,9 +173,9 @@ public class MainScene extends Application implements Initializable, Runnable {
         noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
         configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
-        setLanguageBox();
         refreshCollections();
         loadSelectionComboBox();
+        setLanguageBox();
         changeLanguageBox();
         filterComboBoxSelection();
         editComboBoxSelection();
@@ -273,9 +273,10 @@ public class MainScene extends Application implements Initializable, Runnable {
     }
 
     private void addListenerToCollectionBox() {
-        ResourceBundle resourceBundle = getBundle();
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
+                    ResourceBundle resourceBundle = getBundle();
+                    System.out.println(newValue + resourceBundle.getString("editLabel") + selectedLanguage);
                     if (resourceBundle.getString("editLabel").equals(newValue)) {
                         openEditCollectionsPopup();
                     } else if (resourceBundle.getString("allLabel").equals(newValue)) {
@@ -565,7 +566,7 @@ public class MainScene extends Application implements Initializable, Runnable {
             updateRender();
             showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
         } catch (WebApplicationException e) {
-            String temp = switch (selectedLanguage.name()) {
+            String temp = switch (selectedLanguage.getName()) {
                 case "Deutsch" -> "ge";
                 case "Nederlands" -> "du";
                 case "español" -> "sp";
@@ -594,7 +595,7 @@ public class MainScene extends Application implements Initializable, Runnable {
                 showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
             }
         } catch (WebApplicationException e) {
-            String temp = switch (selectedLanguage.name()) {
+            String temp = switch (selectedLanguage.getName()) {
                 case "Deutsch" -> "ge";
                 case "Nederlands" -> "du";
                 case "español" -> "sp";
@@ -701,7 +702,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      * @return - the ResourceBundle with the specified properties file
      */
     public ResourceBundle getBundle(){
-        String temp = switch (selectedLanguage.name()) {
+        String temp = switch (selectedLanguage.getName()) {
             case "Deutsch" -> "ge";
             case "Nederlands" -> "du";
             case "español" -> "sp";

@@ -66,7 +66,7 @@ public class EditCollectionsPopup {
     public void showPopup() {
         collections = FXCollections.observableArrayList(
                 collections.stream()
-                        .filter(x->!x.equals(bundle.getString("allLabel")))
+                        .filter(x->!x.equals("All"))
                         .toList());
         buildPopup();
 

@@ -41,6 +41,8 @@ public class EditCollectionsPopup {
 
     private NoteCollection selectedCollection;
 
+    private long currentDefaultId;
+
     /**
      * Constructor for the edit collections popup, which needs the note collection service
      * to retrieve data from the existing collections.
@@ -50,6 +52,7 @@ public class EditCollectionsPopup {
     public EditCollectionsPopup(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
         this.configBuilder = new ConfigBuilder(noteCollectionService);
+        configBuilder.readFile();
         this.collections = FXCollections.observableArrayList(
                 noteCollectionService.getAllCollections()
                         .stream()
@@ -104,12 +107,17 @@ public class EditCollectionsPopup {
                 try {
                     if (selectedCollection.isDefault()) {
                         noteCollectionService.unDefault(selectedCollection.getId());
+                        System.out.println(configBuilder.getCollections());
+                        currentDefaultId = configBuilder.getCollections().getFirst().getId();
+                        noteCollectionService.makeDefault(currentDefaultId);
                         configBuilder.editCollection(selectedCollection.getTitle(),
                                 noteCollectionService.findCollectionByTitle(
                                         selectedCollection.getTitle()));
                         statusLabel.setText(selectedCollection.getTitle() +
                                 bundle.getString("noLongerDefaultLabel"));
                     } else {
+                        noteCollectionService.unDefault(currentDefaultId);
+                        currentDefaultId = selectedCollection.getId();
                         noteCollectionService.makeDefault(selectedCollection.getId());
                         configBuilder.editCollection(selectedCollection.getTitle(),
                                 noteCollectionService.findCollectionByTitle(
@@ -117,12 +125,19 @@ public class EditCollectionsPopup {
                         statusLabel.setText(selectedCollection.getTitle() +
                                 bundle.getString("nowDefaultLabel"));
                     }
+<<<<<<< HEAD
                     refreshCollectionsList();
                     defaultStatusLabel.setText(selectedCollection.isDefault()
                             ? bundle.getString("isDefaultLabel")
                             : bundle.getString("notDefaultLabel"));
                     makeDefaultButton.setText(selectedCollection.isDefault() ?
                             bundle.getString("undefaultLabel") : bundle.getString("defaultLabel"));
+=======
+                    defaultStatusLabel.setText(selectedCollection.isDefault() ? "Yes" : "No");
+                    makeDefaultButton.setText(selectedCollection.isDefault() ?
+                            "Un-Default" : "Make Default");
+                    refreshCollectionsList();
+>>>>>>> main
                 } catch (Exception ex) {
                     statusLabel.setText(bundle.getString("serverNotFoundLabel"));
                 }

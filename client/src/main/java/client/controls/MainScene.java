@@ -1,10 +1,6 @@
 package client.controls;
 
 import client.MyModule;
-import client.utils.NoteCollectionService;
-import client.utils.NoteStatusHandler;
-import client.utils.UserFeedbackUtils;
-import client.utils.NoteService;
 import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Guice;
@@ -34,9 +30,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
@@ -54,8 +47,6 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.List;
-import javafx.scene.image.Image;
 
 public class MainScene extends Application implements Initializable, Runnable {
 
@@ -297,7 +288,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp = switch (selectedLanguage.name()) {
+        String temp = switch (selectedLanguage.getName()) {
             case "Deutsch" -> "ge";
             case "Nederlands" -> "du";
             case "español" -> "sp";
@@ -770,15 +761,9 @@ public class MainScene extends Application implements Initializable, Runnable {
     the standard language
      */
     public void setLanguageBox(){
-        selectedLanguage = new LanguageItem("English",
-                new Image(getClass().getResource("/language_icons/GB.png").toExternalForm()));
-        languageComboBox.getItems().addAll(selectedLanguage,
-                new LanguageItem("Nederlands", new Image(getClass().getResource(
-                        "/language_icons/NL.png").toExternalForm())),
-                new LanguageItem("español", new Image(getClass().getResource(
-                        "/language_icons/ES.png").toExternalForm())),
-                new LanguageItem("Deutsch", new Image(getClass().getResource(
-                        "/language_icons/DE.png").toExternalForm())));
+        configBuilder.readFile();
+        selectedLanguage = configBuilder.getLanguage();
+        languageComboBox.getItems().addAll(LanguageItem.values());
         languageComboBox.getSelectionModel().select(selectedLanguage);
 
         setLanguage();
@@ -802,7 +787,7 @@ public class MainScene extends Application implements Initializable, Runnable {
                     setText(null);
                     setGraphic(null);
                 } else {
-                    imageView.setImage(item.image());
+                    imageView.setImage(item.getImage());
                     setGraphic(imageView);
                 }
             }
@@ -826,10 +811,10 @@ public class MainScene extends Application implements Initializable, Runnable {
                     setText(null);
                     setGraphic(null);
                 } else {
-                    imageView.setImage(item.image());
+                    imageView.setImage(item.getImage());
                     imageView.setFitHeight(18);
                     imageView.setPreserveRatio(true);
-                    label.setText(item.name());
+                    label.setText(item.getName());
                     setGraphic(hbox);
                 }
             }
@@ -842,6 +827,8 @@ public class MainScene extends Application implements Initializable, Runnable {
     public void changeLanguageBox() {
         languageComboBox.setOnAction(event -> {
             selectedLanguage = languageComboBox.getSelectionModel().getSelectedItem();
+            configBuilder.setLanguage(selectedLanguage);
+            configBuilder.writeFile();
             setLanguage();
         });
 
@@ -852,7 +839,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      to change the language of the app.
      */
     public void setLanguage(){
-        switch(selectedLanguage.name()){
+        switch(selectedLanguage.getName()){
             case "Deutsch":
                 loadTranslation(new Locale("ge"));
                 break;

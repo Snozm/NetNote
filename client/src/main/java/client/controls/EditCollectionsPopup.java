@@ -71,6 +71,7 @@ public class EditCollectionsPopup {
 
         // Add collection.
         addButton.setOnAction(e -> {
+            titleField.setDisable(false);
             collectionListView.getSelectionModel().clearSelection();
             titleField.clear();
             defaultStatusLabel.setText("No");
@@ -134,6 +135,7 @@ public class EditCollectionsPopup {
         deleteButton.setOnAction(e -> {
             if (selectedCollection != null) {
                 try {
+                    titleField.setDisable(true);
                     noteCollectionService.deleteCollection(selectedCollection.getId());
                     configBuilder.deleteCollection(selectedCollection.getTitle());
                     statusLabel.setText(bundle.getString("successfulDeleteLabel")+
@@ -230,6 +232,7 @@ public class EditCollectionsPopup {
                     if (newValue != null) {
                         selectedCollection = noteCollectionService.findCollectionByTitle(newValue);
                         if (selectedCollection != null) {
+                            titleField.setDisable(false);
                             titleField.setText(selectedCollection.getTitle());
                             defaultStatusLabel.setText(selectedCollection.isDefault() ?
                                     "Yes" : "No");
@@ -282,6 +285,7 @@ public class EditCollectionsPopup {
         layout.add(new Label(bundle.getString("editStatusLabel")), 1, 2);
         layout.add(statusLabel, 2, 2);
 
+        titleField.setDisable(true);
         // Buttons for actions.
         addButton = new Button(bundle.getString("addNewLabel"));
         deleteButton = new Button(bundle.getString("deleteLabel"));

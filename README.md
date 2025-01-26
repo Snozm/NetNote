@@ -40,6 +40,6 @@
   6. In the edit collections window every available button/textfield/listview can be reached via tab and the arrow keys move the cursor in the listview.
 
 ## Some warnings
-> Do not change the config.json file, as some functionality of the application relies on its content.
+> Do not change the Config.json file, as some functionality of the application relies on its content.
 
-> If a POJO error occurs, delete both the database and the config file. After that everything should work.
+> If a POJO error occurs, delete both the database and the Config.json file. After restarting the server everything should work.

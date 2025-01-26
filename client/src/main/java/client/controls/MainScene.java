@@ -828,7 +828,6 @@ public class MainScene extends Application implements Initializable, Runnable {
         languageComboBox.setOnAction(event -> {
             selectedLanguage = languageComboBox.getSelectionModel().getSelectedItem();
             configBuilder.setLanguage(selectedLanguage);
-            configBuilder.writeFile();
             setLanguage();
         });
 

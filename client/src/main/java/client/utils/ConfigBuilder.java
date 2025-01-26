@@ -60,6 +60,7 @@ public class ConfigBuilder {
      */
     public void setLanguage(LanguageItem language) {
         this.language = language;
+        writeFile();
     }
 
     /**

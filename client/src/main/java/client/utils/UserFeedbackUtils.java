@@ -1,15 +1,11 @@
 package client.utils;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.scene.layout.StackPane;
-import javafx.util.Duration;
 
 public class UserFeedbackUtils implements Runnable{
     private boolean feedback = false;
     private StackPane pane;
     private int milliseconds;
-    private Timeline feedbackTimeline;
 
     /**
      * Sets the feedback text
@@ -36,23 +32,6 @@ public class UserFeedbackUtils implements Runnable{
     }
 
     /**
-     * Shows the userFeedback popup using Timeline
-     * @param milliseconds - the amount of time the popup is shown
-     */
-    public void showFeedback(int milliseconds) {
-        if (feedbackTimeline != null) {
-            feedbackTimeline.stop(); // Stop any ongoing timeline
-        }
-
-        pane.setVisible(true); // Show the pane
-        feedbackTimeline = new Timeline(
-                new KeyFrame(Duration.millis(milliseconds), event -> pane.setVisible(false))
-        );
-        feedbackTimeline.setCycleCount(1); // Run only once
-        feedbackTimeline.play();
-    }
-
-    /**
      * Disables the userfeedback after a specified number of milliseconds
      */
     @Override
@@ -65,10 +44,10 @@ public class UserFeedbackUtils implements Runnable{
                 break;
             }
             if(feedback){
-                feedback = false;
                 try {
                     Thread.sleep(milliseconds);
-                    javafx.application.Platform.runLater(() -> pane.setVisible(false));
+                    pane.setVisible(false);
+                    feedback = false;
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;

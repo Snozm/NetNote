@@ -17,14 +17,14 @@ public class ConfigBuilder {
     @JsonProperty("collections")
     private List<NoteCollection> collections;
     @JsonProperty("language")
-    private LanguageItem language;
+    private String language;
 
     /**
      * Creates a new instance of the ConfigBuilder class
      */
     public ConfigBuilder() {
         collections = new ArrayList<>();
-        this.language = LanguageItem.ENGLISH;
+        this.language = "en";
     }
 
     /**
@@ -35,7 +35,7 @@ public class ConfigBuilder {
     public ConfigBuilder(NoteCollectionService noteCollectionService) {
         this.noteCollectionService = noteCollectionService;
         collections = new ArrayList<>();
-        this.language = LanguageItem.ENGLISH;
+        this.language = "en";
     }
 
     /**
@@ -50,17 +50,8 @@ public class ConfigBuilder {
      * Gets the language of the ConfigBuilder
      * @return the preferred language
      */
-    public LanguageItem getLanguage() {
+    public String getLanguage() {
         return language;
-    }
-
-    /**
-     * Sets the language of the config builder to a given one
-     * @param language the language to be recorded
-     */
-    public void setLanguage(LanguageItem language) {
-        this.language = language;
-        writeFile();
     }
 
     /**
@@ -92,7 +83,7 @@ public class ConfigBuilder {
                 try {
                     noteCollectionService.createCollectionDefault("All");
                     collections.add(new NoteCollection("All", true));
-                    language = LanguageItem.ENGLISH;
+                    language = "en";
                     writeFile();
                     return;
                 } catch (JsonProcessingException e) {

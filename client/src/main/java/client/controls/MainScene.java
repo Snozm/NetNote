@@ -1,6 +1,10 @@
 package client.controls;
 
 import client.MyModule;
+import client.utils.NoteCollectionService;
+import client.utils.NoteStatusHandler;
+import client.utils.UserFeedbackUtils;
+import client.utils.NoteService;
 import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Guice;
@@ -30,9 +34,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -47,6 +50,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.List;
 
 public class MainScene extends Application implements Initializable, Runnable {
 
@@ -92,7 +96,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     @FXML
     private TextField titleBox;
     @FXML
-    private ComboBox<LanguageItem> languageComboBox;
+    private ComboBox<String> languageComboBox;
 
     @FXML
     private VBox confirmationPane;
@@ -122,7 +126,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-    private LanguageItem selectedLanguage;
+    private String selectedLanguage;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -241,7 +245,6 @@ public class MainScene extends Application implements Initializable, Runnable {
                         textBox.setDisable(false);
                         titleBox.setDisable(false);
                         disabled = false;
-                        setSelectionComboBox();
                     }
                     updateNote();
                     if(myListView.getSelectionModel().getSelectedItem()!=null){
@@ -254,7 +257,6 @@ public class MainScene extends Application implements Initializable, Runnable {
                         }
                         currentNote = noteService.getNoteByTitle(title);
                         updateRender();
-                        setSelectionComboBox();
                     }
                     if(currentNote!=null){
                         forbiddenTitles.clear();
@@ -264,7 +266,6 @@ public class MainScene extends Application implements Initializable, Runnable {
                         if(!forbiddenTitles.contains(titleBox.getText())){
                             addNote();
                         }
-                        setSelectionComboBox();
                     }
                 });
     }
@@ -288,10 +289,10 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp = switch (selectedLanguage.getName()) {
-            case "Deutsch" -> "ge";
-            case "Nederlands" -> "du";
-            case "español" -> "sp";
+        String temp = switch (selectedLanguage) {
+            case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
+            case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
+            case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
             default -> "en";
         };
         ResourceBundle resourceBundle = ResourceBundle.getBundle(
@@ -535,7 +536,7 @@ public class MainScene extends Application implements Initializable, Runnable {
         popUpBackground.setFill(paint);
         userFeedback.setText(text);
         userFeedbackUtils.setMilliseconds(ms);
-        userFeedbackUtils.showFeedback(ms);
+        userFeedbackUtils.setFeedback(true);
     }
     /**
      * Tries to delete a note from the database, and shows an alert if it fails
@@ -761,64 +762,13 @@ public class MainScene extends Application implements Initializable, Runnable {
     the standard language
      */
     public void setLanguageBox(){
-        configBuilder.readFile();
-        selectedLanguage = configBuilder.getLanguage();
-        languageComboBox.getItems().addAll(LanguageItem.values());
+        selectedLanguage = "\uD83C\uDDEC\uD83C\uDDE7";
+        languageComboBox.getItems().addAll("\uD83C\uDDEC\uD83C\uDDE7"
+                , "\uD83C\uDDF3\uD83C\uDDF1"
+                , "\uD83C\uDDEA\uD83C\uDDF8"
+                , "\uD83C\uDDE9\uD83C\uDDEA");
         languageComboBox.getSelectionModel().select(selectedLanguage);
-
         setLanguage();
-        setSelectedLanguageCell();
-        setLanguageCells();
-    }
-
-    private void setSelectedLanguageCell() {
-        languageComboBox.setButtonCell(new ListCell<>() {
-            private final ImageView imageView = new ImageView();
-
-            {
-                imageView.setFitHeight(18);
-                imageView.setPreserveRatio(true);
-            }
-
-            @Override
-            protected void updateItem(LanguageItem item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setGraphic(null);
-                } else {
-                    imageView.setImage(item.getImage());
-                    setGraphic(imageView);
-                }
-            }
-        });
-    }
-
-    private void setLanguageCells() {
-        languageComboBox.setCellFactory(param -> new ListCell<>() {
-            private final HBox hbox = new HBox(5);
-            private final ImageView imageView = new ImageView();
-            private final Label label = new Label();
-
-            {
-                hbox.getChildren().addAll(imageView, label);
-            }
-
-            @Override
-            protected void updateItem(LanguageItem item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setGraphic(null);
-                } else {
-                    imageView.setImage(item.getImage());
-                    imageView.setFitHeight(18);
-                    imageView.setPreserveRatio(true);
-                    label.setText(item.getName());
-                    setGraphic(hbox);
-                }
-            }
-        });
     }
 
     /**
@@ -827,7 +777,6 @@ public class MainScene extends Application implements Initializable, Runnable {
     public void changeLanguageBox() {
         languageComboBox.setOnAction(event -> {
             selectedLanguage = languageComboBox.getSelectionModel().getSelectedItem();
-            configBuilder.setLanguage(selectedLanguage);
             setLanguage();
         });
 
@@ -838,14 +787,14 @@ public class MainScene extends Application implements Initializable, Runnable {
      to change the language of the app.
      */
     public void setLanguage(){
-        switch(selectedLanguage.getName()){
-            case "Deutsch":
+        switch(selectedLanguage){
+            case "\uD83C\uDDE9\uD83C\uDDEA":
                 loadTranslation(new Locale("ge"));
                 break;
-            case "Nederlands":
+            case "\uD83C\uDDF3\uD83C\uDDF1":
                 loadTranslation(new Locale("du"));
                 break;
-            case "español":
+            case "\uD83C\uDDEA\uD83C\uDDF8":
                 loadTranslation(new Locale("sp"));
                 break;
             default:

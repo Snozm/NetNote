@@ -35,7 +35,11 @@ import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -51,6 +55,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.List;
+import javafx.scene.image.Image;
 
 public class MainScene extends Application implements Initializable, Runnable {
 
@@ -96,7 +101,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     @FXML
     private TextField titleBox;
     @FXML
-    private ComboBox<String> languageComboBox;
+    private ComboBox<LanguageItem> languageComboBox;
 
     @FXML
     private VBox confirmationPane;
@@ -126,7 +131,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-    private String selectedLanguage;
+    private LanguageItem selectedLanguage;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -292,10 +297,10 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp = switch (selectedLanguage) {
-            case "\uD83C\uDDE9\uD83C\uDDEA" -> "ge";
-            case "\uD83C\uDDF3\uD83C\uDDF1" -> "du";
-            case "\uD83C\uDDEA\uD83C\uDDF8" -> "sp";
+        String temp = switch (selectedLanguage.name()) {
+            case "Deutsch" -> "ge";
+            case "Nederlands" -> "du";
+            case "español" -> "sp";
             default -> "en";
         };
         ResourceBundle resourceBundle = ResourceBundle.getBundle(
@@ -765,13 +770,70 @@ public class MainScene extends Application implements Initializable, Runnable {
     the standard language
      */
     public void setLanguageBox(){
-        selectedLanguage = "\uD83C\uDDEC\uD83C\uDDE7";
-        languageComboBox.getItems().addAll("\uD83C\uDDEC\uD83C\uDDE7"
-                , "\uD83C\uDDF3\uD83C\uDDF1"
-                , "\uD83C\uDDEA\uD83C\uDDF8"
-                , "\uD83C\uDDE9\uD83C\uDDEA");
+        selectedLanguage = new LanguageItem("English",
+                new Image(getClass().getResource("/language_icons/GB.png").toExternalForm()));
+        languageComboBox.getItems().addAll(selectedLanguage,
+                new LanguageItem("Nederlands", new Image(getClass().getResource(
+                        "/language_icons/NL.png").toExternalForm())),
+                new LanguageItem("español", new Image(getClass().getResource(
+                        "/language_icons/ES.png").toExternalForm())),
+                new LanguageItem("Deutsch", new Image(getClass().getResource(
+                        "/language_icons/DE.png").toExternalForm())));
         languageComboBox.getSelectionModel().select(selectedLanguage);
+
         setLanguage();
+        setSelectedLanguageCell();
+        setLanguageCells();
+    }
+
+    private void setSelectedLanguageCell() {
+        languageComboBox.setButtonCell(new ListCell<>() {
+            private final ImageView imageView = new ImageView();
+
+            {
+                imageView.setFitHeight(18);
+                imageView.setPreserveRatio(true);
+            }
+
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    imageView.setImage(item.image());
+                    setGraphic(imageView);
+                }
+            }
+        });
+    }
+
+    private void setLanguageCells() {
+        languageComboBox.setCellFactory(param -> new ListCell<>() {
+            private final HBox hbox = new HBox(5);
+            private final ImageView imageView = new ImageView();
+            private final Label label = new Label();
+
+            {
+                hbox.getChildren().addAll(imageView, label);
+            }
+
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    imageView.setImage(item.image());
+                    imageView.setFitHeight(18);
+                    imageView.setPreserveRatio(true);
+                    label.setText(item.name());
+                    setGraphic(hbox);
+                }
+            }
+        });
     }
 
     /**
@@ -790,14 +852,14 @@ public class MainScene extends Application implements Initializable, Runnable {
      to change the language of the app.
      */
     public void setLanguage(){
-        switch(selectedLanguage){
-            case "\uD83C\uDDE9\uD83C\uDDEA":
+        switch(selectedLanguage.name()){
+            case "Deutsch":
                 loadTranslation(new Locale("ge"));
                 break;
-            case "\uD83C\uDDF3\uD83C\uDDF1":
+            case "Nederlands":
                 loadTranslation(new Locale("du"));
                 break;
-            case "\uD83C\uDDEA\uD83C\uDDF8":
+            case "español":
                 loadTranslation(new Locale("sp"));
                 break;
             default:

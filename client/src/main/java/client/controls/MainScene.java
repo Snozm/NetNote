@@ -70,6 +70,15 @@ public class MainScene extends Application implements Initializable, Runnable {
     private TextArea textBox;
 
     @FXML
+    private Label labelAdd;
+
+    @FXML
+    private Label labelDelete;
+
+    @FXML
+    private Label labelRefresh;
+
+    @FXML
     private Button searchButton;
 
     @FXML
@@ -170,11 +179,11 @@ public class MainScene extends Application implements Initializable, Runnable {
         userFeedbackUtils.setPane(popUp);
         feedbackThread.setDaemon(true);
         feedbackThread.start();
-        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
         configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
         setLanguageBox();
         refreshCollections();
+        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox, getBundle());
         loadSelectionComboBox();
         changeLanguageBox();
         filterComboBoxSelection();
@@ -201,7 +210,9 @@ public class MainScene extends Application implements Initializable, Runnable {
                 String title = titleBox.getText();
                 if (currentNote != null && !title.trim().isEmpty() &&
                         forbiddenTitles.contains(title) && !newPropertyValue) {
-                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                    ResourceBundle resourceBundle = getBundle();
+                    showUserFeedback(Color.RED, titleBox.getText()
+                            + resourceBundle.getString("alreadyExistsFeedbackLabel"), 3000);
                     noteAdded = true;
                 }
                 if (currentNote == null || !title.equals(currentNote.getTitle())) {
@@ -488,7 +499,9 @@ public class MainScene extends Application implements Initializable, Runnable {
                 if (!forbiddenTitles.contains(titleBox.getText())) {
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
-                    showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
+                    ResourceBundle resourceBundle = getBundle();
+                    showUserFeedback(Color.GREEN, currentNote.getTitle()
+                            + resourceBundle.getString("noteAddedLabel"), 3000);
                     if (id < 0) {
                         return;
                     }
@@ -516,7 +529,8 @@ public class MainScene extends Application implements Initializable, Runnable {
             confirmationText.setText("Are you sure you want to delete: " 
                 + currentNote.getTitle() + "?");
         }else{
-            showUserFeedback(Color.RED, "No note selected!", 3000);
+            ResourceBundle resourceBundle = getBundle();
+            showUserFeedback(Color.RED, resourceBundle.getString("noNoteSelectedLabel"), 3000);
         }
     }
     /**
@@ -563,16 +577,11 @@ public class MainScene extends Application implements Initializable, Runnable {
             titleBox.setDisable(true);
             disabled = true;
             updateRender();
-            showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
+            ResourceBundle resourceBundle = getBundle();
+            showUserFeedback(Color.GREEN, title
+                    + resourceBundle.getString("wasDeletedFeedbackLabel"), 3000);
         } catch (WebApplicationException e) {
-            String temp = switch (selectedLanguage.name()) {
-                case "Deutsch" -> "ge";
-                case "Nederlands" -> "du";
-                case "español" -> "sp";
-                default -> "en";
-            };
-            ResourceBundle resourceBundle = ResourceBundle.getBundle(
-                    "client.appLanguage", new Locale(temp));
+            ResourceBundle resourceBundle = getBundle();
             NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
                     + e.getMessage(),"error");
         }
@@ -587,21 +596,17 @@ public class MainScene extends Application implements Initializable, Runnable {
             if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded ) {
                 if(!forbiddenTitles.contains(titleBox.getText())){
                     noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+                    noteStatusHandler.setResourceBundle(getBundle());
                     noteStatusHandler.setNoteSavedStatus();
                 }
             }
             if(forbiddenTitles.contains(titleBox.getText())){
-                showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                ResourceBundle resourceBundle = getBundle();
+                showUserFeedback(Color.RED, titleBox.getText()
+                        + resourceBundle.getString("alreadyExistsFeedbackLabel"), 3000);
             }
         } catch (WebApplicationException e) {
-            String temp = switch (selectedLanguage.name()) {
-                case "Deutsch" -> "ge";
-                case "Nederlands" -> "du";
-                case "español" -> "sp";
-                default -> "en";
-            };
-            ResourceBundle resourceBundle = ResourceBundle.getBundle(
-                    "client.appLanguage", new Locale(temp));
+            ResourceBundle resourceBundle = getBundle();
             NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
                     + e.getMessage(),"error");
         }
@@ -915,7 +920,9 @@ public class MainScene extends Application implements Initializable, Runnable {
                 textBox.setPromptText(bundle.getString("textLabel"));
                 collectionComboBox.setPromptText(bundle.getString("allLabel"));
                 searchButton.setText(bundle.getString("searchLabel"));
-
+                labelAdd.setText(bundle.getString("addNoteLabel"));
+                labelRefresh.setText(bundle.getString("refreshLabel"));
+                labelDelete.setText(bundle.getString("deleteLabel"));
             });
             refreshCollections();
         } catch (Exception e) {

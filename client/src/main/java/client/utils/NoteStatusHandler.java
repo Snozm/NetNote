@@ -8,12 +8,15 @@ import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.util.Duration;
 
+import java.util.ResourceBundle;
+
 public class NoteStatusHandler {
 
     private final Label statusLabel;
     private final TextArea textBox;
     private final TextField titleBox;
     private boolean isSavedState = false;
+    private ResourceBundle bundle;
 
 
     /**
@@ -23,12 +26,15 @@ public class NoteStatusHandler {
      * @param statusLabel The label UI component used to display the status of the note.
      * @param textBox The text area where the note's text content is edited.
      * @param titleBox The text field where the note's title is edited.
+     * @param bundle The ResourceBundle that contains the translations
      */
     public NoteStatusHandler(Label statusLabel,
-                             TextArea textBox, TextField titleBox) {
+                             TextArea textBox, TextField titleBox,
+                            ResourceBundle bundle) {
         this.statusLabel = statusLabel;
         this.textBox = textBox;
         this.titleBox = titleBox;
+        this.bundle = bundle;
 
         setNoNoteStatus();
 
@@ -43,7 +49,7 @@ public class NoteStatusHandler {
             return;
         }
         Platform.runLater(() -> {
-            statusLabel.setText("No Note Status");
+            statusLabel.setText(bundle.getString("noNoteStatusLabel"));
             statusLabel.setTextFill(Color.GRAY);
         });
     }
@@ -53,7 +59,7 @@ public class NoteStatusHandler {
      */
     private void setUpdatingNoteStatus() {
         Platform.runLater(() -> {
-            statusLabel.setText("Updating Note...");
+            statusLabel.setText(bundle.getString("updatingNoteStatusLabel"));
             statusLabel.setTextFill(Color.ORANGE);
         });
     }
@@ -64,7 +70,7 @@ public class NoteStatusHandler {
     public void setNoteSavedStatus() {
         isSavedState = true;
         Platform.runLater(() -> {
-            statusLabel.setText("Note Saved");
+            statusLabel.setText(bundle.getString("savedNoteStatusLabel"));
             statusLabel.setTextFill(Color.GREEN);
         });
 
@@ -92,4 +98,14 @@ public class NoteStatusHandler {
             }
         });
     }
+
+    /**
+     * Sets the ResourceBundle to the new bundle
+     * @param bundle The new ResourceBundle
+     */
+    public void setResourceBundle(ResourceBundle bundle) {
+        this.bundle = bundle;
+    }
+
+
 }

@@ -76,7 +76,7 @@
                     <children>
                         <ComboBox fx:id="selectionComboBox" minWidth="150.0" onShowing="#loadSelectionComboBox" prefWidth="300.0" />
                         <WebView fx:id="renderBox" minWidth="150.0" prefWidth="300.0" VBox.vgrow="ALWAYS" />
-                        <Label fx:id="statusLabel" alignment="CENTER" prefHeight="25.0" text="No Note Status" textFill="gray" />
+                        <Label fx:id="statusLabel" alignment="CENTER" prefHeight="25.0" text="%noNoteStatusLabel" textFill="gray" />
                     </children>
                 </VBox>
             </children>

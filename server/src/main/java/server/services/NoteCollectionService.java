@@ -85,6 +85,7 @@ public class NoteCollectionService {
         NoteCollection noteCollection = noteCollectionRepository.findById(id).orElse(null);
         if(noteCollection != null && noteCollection.isDefault()) {
             noteCollection.setNotDefault();
+            noteCollectionRepository.save(noteCollection);
         }
     }
 

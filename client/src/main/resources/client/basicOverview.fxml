@@ -46,17 +46,17 @@
                                 <!-- Add Button -->
                                 <VBox alignment="CENTER">
                                     <Button fx:id="requestAddNoteButton" onAction="#requestAddNote" prefHeight="30" prefWidth="75" text="+" />
-                                    <Label fx:id="labelAdd" text="Add Note" />
+                                    <Label fx:id="labelAdd" text="%addNoteLabel" />
                                 </VBox>
                                 <!-- Delete Button -->
                                 <VBox alignment="CENTER">
                                     <Button fx:id="deletionRequestedButton" onAction="#deletionRequested" prefHeight="30" prefWidth="75" text="-" />
-                                    <Label fx:id="labelDelete" text="Delete Note" />
+                                    <Label fx:id="labelDelete" text="%deleteNoteLabel" />
                                 </VBox>
                                 <!-- Undo Button -->
                                 <VBox alignment="CENTER">
                                     <Button fx:id="refreshNoteListButton" onAction="#refreshNoteList" prefHeight="30" prefWidth="75" text="⟳" />
-                                    <Label fx:id="labelRefresh" text="Refresh" />
+                                    <Label fx:id="labelRefresh" text="%refreshLabel" />
                                 </VBox>
                             </HBox>
                         </VBox>
@@ -76,7 +76,7 @@
                     <children>
                         <ComboBox fx:id="selectionComboBox" minWidth="150.0" onShowing="#loadSelectionComboBox" prefWidth="300.0" />
                         <WebView fx:id="renderBox" minWidth="150.0" prefWidth="300.0" VBox.vgrow="ALWAYS" />
-                        <Label fx:id="statusLabel" alignment="CENTER" prefHeight="25.0" text="No Note Status" textFill="gray" />
+                        <Label fx:id="statusLabel" alignment="CENTER" prefHeight="25.0" text="%noNoteStatusLabel" textFill="gray" />
                     </children>
                 </VBox>
             </children>
@@ -105,7 +105,7 @@
         </VBox>
 
         <!-- Feedback Pane -->
-        <StackPane fx:id="popUp" visible="false" pickOnBounds="false" prefWidth="100.0" prefHeight="35.0" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <StackPane fx:id="popUp" pickOnBounds="false" prefHeight="35.0" prefWidth="100.0" visible="false" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
             <children>
                 <Rectangle fx:id="popUpBackground" arcHeight="5.0" arcWidth="5.0" fill="#ff2525" height="35.0" opacity="0.75" stroke="BLACK" width="300.0" />
                 <Label fx:id="userFeedback" alignment="CENTER" prefHeight="35.0" prefWidth="300.0" textAlignment="CENTER">

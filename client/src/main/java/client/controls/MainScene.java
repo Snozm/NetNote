@@ -70,6 +70,18 @@ public class MainScene extends Application implements Initializable, Runnable {
     private TextArea textBox;
 
     @FXML
+    private Label labelAdd;
+
+    @FXML
+    private Label labelDelete;
+
+    @FXML
+    private Label labelRefresh;
+
+    @FXML
+    private Button searchButton;
+
+    @FXML
     private WebView renderBox;
 
     @FXML
@@ -122,7 +134,7 @@ public class MainScene extends Application implements Initializable, Runnable {
     private boolean noteAdded = true;
     private String currentCollection;
     private String collectionToAdd;
-    private LanguageItem selectedLanguage;
+    private LanguageItem selectedLanguage = LanguageItem.ENGLISH;
 
     // this string keeps track of the user's unique basic collection
     // this collection doesn't get displayed to the user and is purely for bookkeeping purposes
@@ -167,15 +179,15 @@ public class MainScene extends Application implements Initializable, Runnable {
         userFeedbackUtils.setPane(popUp);
         feedbackThread.setDaemon(true);
         feedbackThread.start();
-        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox);
         configBuilder = new ConfigBuilder(noteCollectionService);
         refreshNoteList();
         refreshCollections();
+        noteStatusHandler = new NoteStatusHandler(statusLabel, textBox, titleBox, getBundle());
         loadSelectionComboBox();
+        setLanguageBox();
         changeLanguageBox();
         filterComboBoxSelection();
         editComboBoxSelection();
-        setLanguageBox();
         addListenerToListView();
         addListenerToCollectionBox();
         scenePane.setOnKeyPressed(event -> {
@@ -198,7 +210,9 @@ public class MainScene extends Application implements Initializable, Runnable {
                 String title = titleBox.getText();
                 if (currentNote != null && !title.trim().isEmpty() &&
                         forbiddenTitles.contains(title) && !newPropertyValue) {
-                    showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                    ResourceBundle resourceBundle = getBundle();
+                    showUserFeedback(Color.RED, titleBox.getText()
+                            + resourceBundle.getString("alreadyExistsFeedbackLabel"), 3000);
                     noteAdded = true;
                 }
                 if (currentNote == null || !title.equals(currentNote.getTitle())) {
@@ -272,9 +286,10 @@ public class MainScene extends Application implements Initializable, Runnable {
     private void addListenerToCollectionBox() {
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    if ("Edit Collections...".equals(newValue)) {
+                    ResourceBundle resourceBundle = getBundle();
+                    if (resourceBundle.getString("editLabel").equals(newValue)) {
                         openEditCollectionsPopup();
-                    } else if ("All".equals(newValue)) {
+                    } else if (resourceBundle.getString("allLabel").equals(newValue)) {
                         currentCollection = null;
                         refreshNoteList();
                     } else {
@@ -288,14 +303,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Open the edit collections popup and refresh the collections after it's closed.
      */
     private void openEditCollectionsPopup() {
-        String temp = switch (selectedLanguage.getName()) {
-            case "Deutsch" -> "ge";
-            case "Nederlands" -> "du";
-            case "español" -> "sp";
-            default -> "en";
-        };
-        ResourceBundle resourceBundle = ResourceBundle.getBundle(
-                "client.appLanguage", new Locale(temp));
+        ResourceBundle resourceBundle = getBundle();
         EditCollectionsPopup popup = INJECTOR.getInstance(EditCollectionsPopup.class);
         popup.setResourceBundle(resourceBundle);
 
@@ -325,16 +333,17 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Refreshes the collectionComboBox.
      */
     public void refreshCollections() {
+        ResourceBundle resourceBundle = getBundle();
         collections.clear();
         configBuilder.readFile();
         collections.addAll(configBuilder.getCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
                 .toList());
-        collections.add("Edit Collections...");
+        collections.add(resourceBundle.getString("editLabel"));
         collectionComboBox.getItems().removeAll();
         collectionComboBox.getItems().setAll(collections);
-        collectionComboBox.getSelectionModel().select("All");
+        collectionComboBox.getSelectionModel().select(resourceBundle.getString("allLabel"));
     }
 
     /**
@@ -456,6 +465,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      * Requests to add a note into the database, and shows an alert if it fails
      */
     public void requestAddNote() {
+        ResourceBundle resourceBundle = getBundle();
         try {
             noteAdded = false;
             selectionComboBox.getSelectionModel().clearSelection();
@@ -476,19 +486,22 @@ public class MainScene extends Application implements Initializable, Runnable {
             forbiddenTitles.clear();
             forbiddenTitles.addAll(noteTitles);
         } catch (WebApplicationException e) {
-            NotificationPopup.showNotification(e.getMessage(),"error");
+            NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
+                    + e.getMessage(),"error");
         }
     }
     /**
      * Adds the requested note to the server
      */
-    public void addNote(){
+    public void addNote() {
         if (!titleBox.getText().trim().isEmpty()) {
             if (!noteAdded) {
-                if(!forbiddenTitles.contains(titleBox.getText())) {
+                if (!forbiddenTitles.contains(titleBox.getText())) {
                     currentNote = getNote();
                     long id = noteService.addNote(currentNote);
-                    showUserFeedback(Color.GREEN, currentNote.getTitle() + " was added!", 3000);
+                    ResourceBundle resourceBundle = getBundle();
+                    showUserFeedback(Color.GREEN, currentNote.getTitle()
+                            + resourceBundle.getString("noteAddedLabel"), 3000);
                     if (id < 0) {
                         return;
                     }
@@ -499,11 +512,12 @@ public class MainScene extends Application implements Initializable, Runnable {
                     currentNote.setId(id);
                 }
             }
+        } else if (titleBox.getText().isEmpty() || !titleBox.isFocused()) {
+            ResourceBundle resourceBundle = getBundle();
+            NotificationPopup.showNotification(resourceBundle.getString("emptyNoteTitleLabel")
+                    , "warning");
         }
-        else if(titleBox.getText().isEmpty() || !titleBox.isFocused())
-            NotificationPopup.showNotification("Title of the note cannot be empty!", "warning");
     }
-
     /**
      * Shows the user a confirmation window to be sure if the note that is selected 
      * needs to be deleted or not.
@@ -515,7 +529,8 @@ public class MainScene extends Application implements Initializable, Runnable {
             confirmationText.setText("Are you sure you want to delete: " 
                 + currentNote.getTitle() + "?");
         }else{
-            showUserFeedback(Color.RED, "No note selected!", 3000);
+            ResourceBundle resourceBundle = getBundle();
+            showUserFeedback(Color.RED, resourceBundle.getString("noNoteSelectedLabel"), 3000);
         }
     }
     /**
@@ -542,6 +557,7 @@ public class MainScene extends Application implements Initializable, Runnable {
      */
     public void deleteNote() {
         closeConfirmation();
+
         try {
             String title = getTitle();
             noteService.deleteNote(title);
@@ -561,9 +577,13 @@ public class MainScene extends Application implements Initializable, Runnable {
             titleBox.setDisable(true);
             disabled = true;
             updateRender();
-            showUserFeedback(Color.GREEN, title + " was deleted!", 3000);
+            ResourceBundle resourceBundle = getBundle();
+            showUserFeedback(Color.GREEN, title
+                    + resourceBundle.getString("wasDeletedFeedbackLabel"), 3000);
         } catch (WebApplicationException e) {
-            NotificationPopup.showNotification(e.getMessage(),"error");
+            ResourceBundle resourceBundle = getBundle();
+            NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
+                    + e.getMessage(),"error");
         }
     }
 
@@ -576,14 +596,19 @@ public class MainScene extends Application implements Initializable, Runnable {
             if (!titleBox.getText().trim().isEmpty() && currentNote != null && noteAdded ) {
                 if(!forbiddenTitles.contains(titleBox.getText())){
                     noteService.updateNote(this.getTitle(), textBox.getText(), currentNote.getId());
+                    noteStatusHandler.setResourceBundle(getBundle());
                     noteStatusHandler.setNoteSavedStatus();
                 }
             }
             if(forbiddenTitles.contains(titleBox.getText())){
-                showUserFeedback(Color.RED, titleBox.getText() + " already exists!", 3000);
+                ResourceBundle resourceBundle = getBundle();
+                showUserFeedback(Color.RED, titleBox.getText()
+                        + resourceBundle.getString("alreadyExistsFeedbackLabel"), 3000);
             }
         } catch (WebApplicationException e) {
-            NotificationPopup.showNotification(e.getMessage(),"error");
+            ResourceBundle resourceBundle = getBundle();
+            NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
+                    + e.getMessage(),"error");
         }
     }
 
@@ -670,8 +695,26 @@ public class MainScene extends Application implements Initializable, Runnable {
             noteTitles.addAll(noteService.searchForNotes(text));
             refreshNoteList();
         } catch (WebApplicationException e) {
-            NotificationPopup.showNotification(e.getMessage(),"error");
+            ResourceBundle resourceBundle = getBundle();
+            NotificationPopup.showNotification(resourceBundle.getString("errorLabel")
+                    + e.getMessage(),"error");
         }
+    }
+
+    /**
+     * Fetches the bundle active right now, so the text can be translated
+     * @return - the ResourceBundle with the specified properties file
+     */
+    public ResourceBundle getBundle(){
+        String temp = switch (selectedLanguage.getName()) {
+            case "Deutsch" -> "ge";
+            case "Nederlands" -> "du";
+            case "español" -> "sp";
+            default -> "en";
+        };
+        ResourceBundle resourceBundle = ResourceBundle.getBundle(
+                "client.appLanguage", new Locale(temp));
+        return resourceBundle;
     }
 
     /**
@@ -866,7 +909,10 @@ public class MainScene extends Application implements Initializable, Runnable {
             // Set the new resource bundle dynamically for the UI
             FXMLLoader loader = new FXMLLoader();
             loader.setResources(bundle);
-
+            noteStatusHandler.setResourceBundle(bundle);
+            collections.set(0, bundle.getString("allLabel"));
+            configBuilder.getCollections().get(0).setTitle(collections.get(0));
+            configBuilder.writeFile();
             // Update the text in individual UI components
             Platform.runLater(() -> {
                 setLabel(bundle.getString("notesLabel")); // Update label
@@ -874,11 +920,12 @@ public class MainScene extends Application implements Initializable, Runnable {
                 titleBox.setPromptText(bundle.getString("titleLabel"));
                 textBox.setPromptText(bundle.getString("textLabel"));
                 collectionComboBox.setPromptText(bundle.getString("allLabel"));
-                collections.set(0, bundle.getString("allLabel"));
-                collections.set(collections.size()-1, bundle.getString("editLabel"));
-                // Update search box
-                // Add more UI updates as needed
+                searchButton.setText(bundle.getString("searchLabel"));
+                labelAdd.setText(bundle.getString("addNoteLabel"));
+                labelRefresh.setText(bundle.getString("refreshLabel"));
+                labelDelete.setText(bundle.getString("deleteLabel"));
             });
+            refreshCollections();
         } catch (Exception e) {
             e.printStackTrace();
         }

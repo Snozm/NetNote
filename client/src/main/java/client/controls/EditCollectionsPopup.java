@@ -23,7 +23,7 @@ public class EditCollectionsPopup {
 
     private final NoteCollectionService noteCollectionService;
     private final ConfigBuilder configBuilder;
-    private final ObservableList<String> collections;
+    private ObservableList<String> collections;
     private ResourceBundle bundle;
 
     private Stage popupStage;
@@ -57,7 +57,6 @@ public class EditCollectionsPopup {
                 noteCollectionService.getAllCollections()
                         .stream()
                         .map(NoteCollection::getTitle)
-                        .filter(title -> !title.equals("All"))
                         .toList());
     }
 
@@ -65,6 +64,10 @@ public class EditCollectionsPopup {
      * Shows the edit collections popup.
      */
     public void showPopup() {
+        collections = FXCollections.observableArrayList(
+                collections.stream()
+                        .filter(x->!x.equals("All"))
+                        .toList());
         buildPopup();
 
         addListenerToListView();
@@ -77,7 +80,7 @@ public class EditCollectionsPopup {
             titleField.setDisable(false);
             collectionListView.getSelectionModel().clearSelection();
             titleField.clear();
-            defaultStatusLabel.setText("No");
+            defaultStatusLabel.setText(bundle.getString("notDefaultLabel"));
             statusLabel.setText(bundle.getString("statusPopupcreateLabel"));
         });
 
@@ -110,8 +113,8 @@ public class EditCollectionsPopup {
                         configBuilder.editCollection(selectedCollection.getTitle(),
                                 noteCollectionService.findCollectionByTitle(
                                         selectedCollection.getTitle()));
-                        statusLabel.setText("Collection: " + selectedCollection.getTitle() +
-                                " is no longer default.");
+                        statusLabel.setText(selectedCollection.getTitle() +
+                                bundle.getString("noLongerDefaultLabel"));
                     } else {
                         noteCollectionService.unDefault(currentDefaultId);
                         currentDefaultId = selectedCollection.getId();
@@ -119,19 +122,20 @@ public class EditCollectionsPopup {
                         configBuilder.editCollection(selectedCollection.getTitle(),
                                 noteCollectionService.findCollectionByTitle(
                                         selectedCollection.getTitle()));
-                        statusLabel.setText("Collection: " + selectedCollection.getTitle() +
-                                "is now default.");
+                        statusLabel.setText(selectedCollection.getTitle() +
+                                bundle.getString("nowDefaultLabel"));
                     }
-                    defaultStatusLabel.setText(selectedCollection.isDefault() ? "Yes" : "No");
+                    defaultStatusLabel.setText(selectedCollection.isDefault()
+                            ? bundle.getString("isDefaultLabel")
+                            : bundle.getString("notDefaultLabel"));
                     makeDefaultButton.setText(selectedCollection.isDefault() ?
-                            "Un-Default" : "Make Default");
+                            bundle.getString("undefaultLabel") : bundle.getString("defaultLabel"));
                     refreshCollectionsList();
                 } catch (Exception ex) {
-                    statusLabel.setText("Server not reachable. Failed to change default status: " +
-                            ex.getMessage());
+                    statusLabel.setText(bundle.getString("serverNotFoundLabel"));
                 }
             } else {
-                statusLabel.setText("No existing collection selected.");
+                statusLabel.setText(bundle.getString("noSelectedCollectionLabel"));
             }
         });
     }
@@ -197,7 +201,7 @@ public class EditCollectionsPopup {
                         selectedCollection.getTitle());
                 refreshCollectionsList();
             } catch (Exception ex) {
-                statusLabel.setText(bundle.getString("serverNotFoundLabel") + ex.getMessage());
+                statusLabel.setText(bundle.getString("serverNotFoundLabel"));
             }
         }
     }
@@ -243,20 +247,22 @@ public class EditCollectionsPopup {
                             titleField.setDisable(false);
                             titleField.setText(selectedCollection.getTitle());
                             defaultStatusLabel.setText(selectedCollection.isDefault() ?
-                                    "Yes" : "No");
+                                    bundle.getString("isDefaultLabel")
+                                    : bundle.getString("notDefaultLabel"));
                             statusLabel.setText(bundle.getString("selectedCollectionLabel") +
                                     selectedCollection.getTitle());
                             makeDefaultButton.setText(selectedCollection.isDefault() ?
-                                    "Un-Default" : "Make Default");
+                                    bundle.getString("undefaultLabel")
+                                    : bundle.getString("defaultLabel"));
                         } else {
-                            statusLabel.setText("Collection not found: " + newValue);
+                            statusLabel.setText(bundle.getString("noSelectedCollectionLabel"));
                         }
                     } else {
                         selectedCollection = null;
                         titleField.clear();
-                        defaultStatusLabel.setText("No");
+                        defaultStatusLabel.setText(bundle.getString("notDefaultLabel"));
                         statusLabel.setText(bundle.getString("noSelectedCollectionLabel"));
-                        makeDefaultButton.setText("Make Default");
+                        makeDefaultButton.setText(bundle.getString("defaultLabel"));
                     }
                 }
         );
@@ -288,7 +294,7 @@ public class EditCollectionsPopup {
 
         layout.add(new Label(bundle.getString("editTitleLabel")), 1, 0);
         layout.add(titleField, 2, 0);
-        layout.add(new Label("Default:"), 1, 1);
+        layout.add(new Label(bundle.getString("popupDefaultLabel")), 1, 1);
         layout.add(defaultStatusLabel, 2, 1);
         layout.add(new Label(bundle.getString("editStatusLabel")), 1, 2);
         layout.add(statusLabel, 2, 2);
@@ -314,7 +320,7 @@ public class EditCollectionsPopup {
         collections.addAll(noteCollectionService.getAllCollections()
                 .stream()
                 .map(NoteCollection::getTitle)
-                .filter(title -> !title.equals("All"))
+                .filter(title -> !title.equals(bundle.getString("allLabel")))
                 .toList());
     }
 

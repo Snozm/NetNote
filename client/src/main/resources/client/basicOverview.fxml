@@ -105,7 +105,7 @@
         </VBox>
 
         <!-- Feedback Pane -->
-        <StackPane fx:id="popUp" visible="false" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+        <StackPane fx:id="popUp" visible="false" pickOnBounds="false" prefWidth="100.0" prefHeight="35.0" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="350.0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
             <children>
                 <Rectangle fx:id="popUpBackground" arcHeight="5.0" arcWidth="5.0" fill="#ff2525" height="35.0" opacity="0.75" stroke="BLACK" width="300.0" />
                 <Label fx:id="userFeedback" alignment="CENTER" prefHeight="35.0" prefWidth="300.0" textAlignment="CENTER">

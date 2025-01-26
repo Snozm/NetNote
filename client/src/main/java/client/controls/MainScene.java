@@ -536,7 +536,7 @@ public class MainScene extends Application implements Initializable, Runnable {
         popUpBackground.setFill(paint);
         userFeedback.setText(text);
         userFeedbackUtils.setMilliseconds(ms);
-        userFeedbackUtils.setFeedback(true);
+        userFeedbackUtils.showFeedback(ms);
     }
     /**
      * Tries to delete a note from the database, and shows an alert if it fails

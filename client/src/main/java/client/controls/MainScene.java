@@ -276,7 +276,6 @@ public class MainScene extends Application implements Initializable, Runnable {
         collectionComboBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     ResourceBundle resourceBundle = getBundle();
-                    System.out.println(newValue + resourceBundle.getString("editLabel") + selectedLanguage);
                     if (resourceBundle.getString("editLabel").equals(newValue)) {
                         openEditCollectionsPopup();
                     } else if (resourceBundle.getString("allLabel").equals(newValue)) {

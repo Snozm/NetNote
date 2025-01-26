@@ -125,19 +125,12 @@ public class EditCollectionsPopup {
                         statusLabel.setText(selectedCollection.getTitle() +
                                 bundle.getString("nowDefaultLabel"));
                     }
-<<<<<<< HEAD
-                    refreshCollectionsList();
                     defaultStatusLabel.setText(selectedCollection.isDefault()
                             ? bundle.getString("isDefaultLabel")
                             : bundle.getString("notDefaultLabel"));
                     makeDefaultButton.setText(selectedCollection.isDefault() ?
                             bundle.getString("undefaultLabel") : bundle.getString("defaultLabel"));
-=======
-                    defaultStatusLabel.setText(selectedCollection.isDefault() ? "Yes" : "No");
-                    makeDefaultButton.setText(selectedCollection.isDefault() ?
-                            "Un-Default" : "Make Default");
                     refreshCollectionsList();
->>>>>>> main
                 } catch (Exception ex) {
                     statusLabel.setText(bundle.getString("serverNotFoundLabel"));
                 }

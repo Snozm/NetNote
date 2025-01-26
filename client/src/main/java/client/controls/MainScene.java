@@ -245,6 +245,7 @@ public class MainScene extends Application implements Initializable, Runnable {
                         textBox.setDisable(false);
                         titleBox.setDisable(false);
                         disabled = false;
+                        setSelectionComboBox();
                     }
                     updateNote();
                     if(myListView.getSelectionModel().getSelectedItem()!=null){
@@ -257,6 +258,7 @@ public class MainScene extends Application implements Initializable, Runnable {
                         }
                         currentNote = noteService.getNoteByTitle(title);
                         updateRender();
+                        setSelectionComboBox();
                     }
                     if(currentNote!=null){
                         forbiddenTitles.clear();
@@ -266,6 +268,7 @@ public class MainScene extends Application implements Initializable, Runnable {
                         if(!forbiddenTitles.contains(titleBox.getText())){
                             addNote();
                         }
+                        setSelectionComboBox();
                     }
                 });
     }

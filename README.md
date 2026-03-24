@@ -1,3 +1,5 @@
+# This is a clone of a repository belonging to TU Delft
+
 ## How to run the project:
 > first start up the server (server/Main.java) and then start up a client (client/controls/MainScene.java)
 
